@@ -24,3 +24,6 @@ A magical forest for the Overworld: always night, blue and bioluminescent, with 
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[mixins]]
+config="newbiomesplux.mixins.json"

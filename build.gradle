@@ -65,8 +65,11 @@ neoForge {
         }
     }
 
-    // The unit tests in src/test use the game's classes, without starting the game (no mixins, no registries).
-    addModdingDependenciesTo(sourceSets.test)
+    // The tests in src/test run with the game loaded, mixins included. WorldgenTest starts a server without a window.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 // localRuntime = present in the dev runs, never published as a dependency of the mod.
@@ -104,6 +107,7 @@ neoForge.ideSyncTask generateModMetadata
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    maxHeapSize = '3G'
     workingDir = temporaryDir   // the game's logger writes logs/ where it runs
 }
 

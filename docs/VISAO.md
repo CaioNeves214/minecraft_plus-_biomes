@@ -11,6 +11,8 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | :--- | :--- |
 | Mundo | O bioma fica no **Overworld** |
 | Zona 2 | **Paredão** que desce da floresta até o vale |
+| Altura das zonas | Zonas 1 e 2 **no nível da superfície** dos biomas em volta, sem subida para entrar; zona 3 **no subsolo**, um nível abaixo |
+| Zona 1 | Larga (cerca de 160 blocos) e **quase plana**, só com irregularidades leves: cabem mais árvores, o jogador se perde e nenhum mob fica preso |
 | Primeira etapa | Inclui a **árvore central** |
 | Mod de stealth | **Opcional**: o bioma funciona sozinho e ganha integração se o outro mod estiver instalado |
 | Raridade | O bioma **não precisa ser raro**; o que importa é sair íntegro, sem quebrar a experiência do jogador |
@@ -164,7 +166,6 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 ## Em aberto
 
 **Mundo**
-- Tamanho das zonas e altura do precipício.
 - Como se desce até a zona 3.
 
 **Arte**

@@ -1,6 +1,6 @@
 # Plano da etapa 1: o lugar
 
-**New Biomes Plux+**, `modid` `newbiomesplux`. Bloco A concluído; o próximo é o B.
+**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A e B concluídos, com o relevo aprovado pelo autor no jogo. O próximo é o C.
 
 **Objetivo:** criar um mundo novo, usar `/locate biome`, andar até a floresta e reconhecer os quatro conceitos no jogo.
 Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md) e as etapas seguintes, em
@@ -47,9 +47,10 @@ Todas ficam em um único arquivo de constantes. Raios contados a partir do centr
 | :--- | :--- |
 | Vale (zona 3) | 0 a 96 |
 | Paredão (zona 2) | 96 a 120, com a parede entre 112 e 116 |
-| Floresta (zona 1) | 120 até a borda, irregular entre 192 e 208 |
-| Altura do paredão | 24 |
-| Transição da floresta para o relevo natural | 136 a 164 |
+| Floresta (zona 1) | 120 até a borda, irregular entre 272 e 288: cerca de 160 de largura |
+| Altura do chão nas zonas 1 e 2 | A do terreno em volta, com ondulação de 1 bloco |
+| Profundidade do vale | 24 abaixo da superfície |
+| Encontro com o relevo natural | Os últimos 48 antes da borda |
 | Árvore central | 48 de altura, tronco com raio 8, copa com raio 30 |
 | Raízes | 6, arcos de até 4 de altura com vão livre de 2, até o raio 112 |
 | Cachoeiras | 3, na ponta de raízes alternadas, com poça de 3 de profundidade |
@@ -61,13 +62,18 @@ Um ruído suave desloca as bordas em até 4 blocos, para nada parecer desenhado 
 
 ### 1. Onde fica cada floresta
 
-Uma classe de localização divide o mundo em células de 1.024 blocos e, a partir da seed, tenta até 8 centros por célula.
-O centro fica a pelo menos 256 blocos da beira da célula. Por isso duas florestas nunca se encostam nem se cortam.
+Uma classe de localização divide o mundo em células de 1.024 blocos e, a partir da seed, tenta até 384 centros por
+célula, porque rios, mares e morros reprovam quase todos os lugares. Entre 20% e 25% das células têm floresta.
+O centro fica a pelo menos 304 blocos da beira da célula. Por isso duas florestas nunca se encostam nem se cortam.
 Nenhuma nasce em cima do ponto inicial do mundo.
 
-O centro só vale se 16 pontos em volta forem terra firme, com variação de altura de até 40 blocos. Se nenhuma tentativa
-servir, a célula fica sem floresta: melhor não ter do que sair quebrada. A altura da borda é a mediana desses pontos,
-com mínimo de 80. O resultado fica em cache seguro para várias threads.
+O centro só vale se, em 32 pontos na borda, o terreno variar no máximo 18 blocos, no máximo 8 pontos caírem na água
+(um rio pode cruzar, mas não é um litoral) e não houver morro encostado. Se nenhuma tentativa servir, a célula fica sem
+floresta: melhor não ter do que sair quebrada. **A altura das zonas 1 e 2 é a mediana desses pontos**, sem altura mínima.
+O resultado fica em cache seguro para várias threads.
+
+A altura desses pontos é a **estimada** pelo jogo, antes de cavernas. Ela costuma errar poucos blocos e custa 4 µs, contra
+2 ms da altura exata.
 
 Todo o resto (bioma, relevo, árvore) pergunta a essa classe. Por isso qualquer pedaço do mapa calcula a sua parte
 sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
@@ -83,12 +89,16 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 
 ### 3. Relevo
 
-- Um *carver* próprio, registrado nos três biomas, remodela cada chunk inteiro de uma vez. Não precisa de mixin.
+- Um *carver* próprio remodela cada chunk inteiro de uma vez. Não precisa de mixin.
+- **O jogador entra andando.** As zonas 1 e 2 seguem a altura do terreno em volta, e só o vale fica abaixo da superfície.
+  Na zona 1 quase todo degrau tem 1 bloco, sem água nem boca de caverna, para nenhum mob ficar preso.
 - Ele roda depois do relevo natural e antes da decoração dos vizinhos, então não corta árvores já geradas.
 - Corta acima e preenche abaixo da altura desejada, tapa cavernas perto da superfície e marca a área como já escavada,
   para as cavernas do jogo não furarem o paredão nem o vale.
-- **Limite importante:** o jogo escolhe o carver pelo bioma do canto do chunk. Com o ruído, o relevo para no raio 168 e
-  o bioma vai até 192 no mínimo. Essa folga de 24 blocos cobre a diagonal de um chunk (23) e não pode diminuir.
+- O jogo escolhe o carver pelo bioma do canto do chunk, que pode estar fora da floresta. Por isso um *biome modifier* põe
+  o nosso em todos os biomas do Overworld, sempre por último. Fora da floresta ele não faz nada.
+- Um rio ou mar que encosta na floresta para na borda, com a margem no nível da água.
+- Vilas e outras estruturas que tocariam o chão remodelado não são geradas. O comando `/place` continua livre.
 - O relevo só é moldado na geração. Depois disso são blocos comuns: o jogador cava, constrói e explode à vontade.
 - Cachoeiras saem como colunas de água já prontas, com a fonte no topo.
 
@@ -151,6 +161,12 @@ Cada uma termina com algo que dá para ver ou medir.
 
 O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 
+`./gradlew test` gera mundos de verdade, sem abrir janela, e confere em 5 seeds as três zonas e se dá para andar por
+99,5% da zona 1 sem degrau de 2 blocos, e o terreno de fora igual ao
+do jogo sem o mod.
+
+Provisório até as tarefas 6 a 8: grama, terra, pedra e musgo do jogo, cores dos biomas e nenhum mob nos três biomas.
+
 ### Quando trocar de nível
 
 | Bloco | Tarefas | Opus 5.5 | Motivo | Parada |
@@ -186,5 +202,5 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 | Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Menos halos, agrupados por região |
 | Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
-| Rio ou vila na borda da floresta | Água ou casas cortadas | Recusar o centro ou impedir vilas coladas à floresta |
+| Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |
 | Mundo já existente | A floresta só surge em áreas novas | Documentar; testar sempre em mundo novo |

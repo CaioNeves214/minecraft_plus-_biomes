@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_carvers",
+  "biomes": "#minecraft:is_overworld",
+  "carvers": "newbiomesplux:forest_terrain",
+  "step": "air"
+}

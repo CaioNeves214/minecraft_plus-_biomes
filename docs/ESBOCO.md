@@ -34,12 +34,12 @@ ou uma ideia melhor pode usar. O bioma responde com obstáculo e consequência, 
  ######################|                 _/ \___/ \___    | |
  ######################|___poça__________________________/   \___
  |                     |        |                             |
-192                   120       96                            0   blocos até o centro
+280                   120       96                            0   blocos até o centro
 ```
 
-- As proporções vêm do `game_design.png`. O bioma tem cerca de 384 blocos de diâmetro, com borda irregular.
+- As proporções vêm do `game_design.png`. A zona 1 foi dobrada a pedido do autor. O bioma tem cerca de 560 blocos de diâmetro, com borda irregular.
 - **Ida:** atravessar o vale agachado leva cerca de 75 segundos.
-- **Volta:** do baú à borda são 192 blocos, 35 segundos em linha reta correndo. Com curvas e paredão, 60 a 90 segundos.
+- **Volta:** do baú à borda são 280 blocos, 50 segundos em linha reta correndo. Com curvas e paredão, 75 a 110 segundos.
 - **Árvore:** 48 blocos de altura. A copa passa da borda do paredão, como no conceito 4.
 - **Seis raízes principais** saem da árvore em arcos de até 4 blocos e terminam no pé do paredão. **Cada raiz é uma
   rota de fuga**: na ponta dela há um cogumelo gigante e, acima, o começo de uma trilha na floresta.
