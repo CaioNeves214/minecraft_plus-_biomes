@@ -1,0 +1,26 @@
+### Gradle ###
+.gradle/
+build/
+
+### IDEs ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+### Minecraft ###
+run/
+**/src/generated/**/.cache/
+
+### Python ###
+__pycache__/
+*.pyc
+
+### Claude Code ###
+.claude/settings.local.json

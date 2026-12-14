@@ -1,0 +1,190 @@
+# Plano da etapa 1: o lugar
+
+**New Biomes Plux+**, `modid` `newbiomesplux`. Bloco A concluído; o próximo é o B.
+
+**Objetivo:** criar um mundo novo, usar `/locate biome`, andar até a floresta e reconhecer os quatro conceitos no jogo.
+Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md) e as etapas seguintes, em
+[ESBOCO.md](ESBOCO.md).
+
+## Premissas confirmadas
+
+| # | Premissa | Se mudar |
+| :--- | :--- | :--- |
+| P1 | Dentro da floresta é **sempre noite**, só no visual; o resto do mundo segue normal | Sai a tarefa 7, e de dia o bioma perde quase todo o brilho |
+| P2 | Pontas de cristal e "olhos" na copa são intencionais | Some um bloco e um detalhe da árvore |
+| P3 | A floresta não é rara: uma por célula de 1.024 blocos, com várias tentativas de achar um lugar onde ela caiba **inteira** | Ajuste de um número |
+| P4 | Nenhum bloco ou regra do bioma impede cavar, voar, usar pérola ou construir | Contraria a visão |
+
+## O que entra e o que fica fora
+
+**Entra:** três zonas com relevo, árvore central com raízes, uma árvore de floresta, uma planta (cogumelo azul),
+cachoeiras, céu, névoa, halos e esporos.
+
+**Fica fora:** mobs, vaga-lumes, baú e loot, grito e fase vermelha, cogumelos que lançam, outras plantas, pedra
+própria no paredão (usa pedra e musgo do jogo), sons e integração com o mod de stealth.
+
+### Blocos novos
+
+Cada um existe como bloco no inventário criativo, para testar. Nenhum outro item é criado.
+
+| Bloco | Uso | Luz |
+| :--- | :--- | :--- |
+| Solo azul | Superfície das zonas 1 e 3 | 0 |
+| Tronco | Árvore da floresta, árvore central e raízes | 0 |
+| Folhas azuis | Copas | 0 |
+| Folhas roxas | Copas | 0 |
+| Cortina luminosa | Trepadeira pendente das copas | 9 |
+| Cristal | Pontas e olhos da árvore central | 10 |
+| Cogumelo azul | A planta da etapa | 7 |
+
+Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5.
+
+## Medidas
+
+Todas ficam em um único arquivo de constantes. Raios contados a partir do centro, em blocos.
+
+| Medida | Valor |
+| :--- | :--- |
+| Vale (zona 3) | 0 a 96 |
+| Paredão (zona 2) | 96 a 120, com a parede entre 112 e 116 |
+| Floresta (zona 1) | 120 até a borda, irregular entre 192 e 208 |
+| Altura do paredão | 24 |
+| Transição da floresta para o relevo natural | 136 a 164 |
+| Árvore central | 48 de altura, tronco com raio 8, copa com raio 30 |
+| Raízes | 6, arcos de até 4 de altura com vão livre de 2, até o raio 112 |
+| Cachoeiras | 3, na ponta de raízes alternadas, com poça de 3 de profundidade |
+| Árvore da floresta | 14 a 20 de altura, copa com raio de até 7 |
+
+Um ruído suave desloca as bordas em até 4 blocos, para nada parecer desenhado com compasso.
+
+## Como funciona
+
+### 1. Onde fica cada floresta
+
+Uma classe de localização divide o mundo em células de 1.024 blocos e, a partir da seed, tenta até 8 centros por célula.
+O centro fica a pelo menos 256 blocos da beira da célula. Por isso duas florestas nunca se encostam nem se cortam.
+Nenhuma nasce em cima do ponto inicial do mundo.
+
+O centro só vale se 16 pontos em volta forem terra firme, com variação de altura de até 40 blocos. Se nenhuma tentativa
+servir, a célula fica sem floresta: melhor não ter do que sair quebrada. A altura da borda é a mediana desses pontos,
+com mínimo de 80. O resultado fica em cache seguro para várias threads.
+
+Todo o resto (bioma, relevo, árvore) pergunta a essa classe. Por isso qualquer pedaço do mapa calcula a sua parte
+sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
+
+### 2. Bioma
+
+- São **três biomas internos**, um por zona. O jogo já envia o bioma ao cliente, então névoa, cor e plantas por zona
+  funcionam sem rede própria.
+- O Overworld não aceita biomas de mod por dados sem substituir a lista inteira. Um mixin em `MultiNoiseBiomeSource`
+  devolve os nossos dentro do círculo e não interfere fora dele. Ele também os inclui na lista de biomas possíveis,
+  para `/locate` e a decoração funcionarem.
+- O mixin só age no Overworld. O Nether usa a mesma classe.
+
+### 3. Relevo
+
+- Um *carver* próprio, registrado nos três biomas, remodela cada chunk inteiro de uma vez. Não precisa de mixin.
+- Ele roda depois do relevo natural e antes da decoração dos vizinhos, então não corta árvores já geradas.
+- Corta acima e preenche abaixo da altura desejada, tapa cavernas perto da superfície e marca a área como já escavada,
+  para as cavernas do jogo não furarem o paredão nem o vale.
+- **Limite importante:** o jogo escolhe o carver pelo bioma do canto do chunk. Com o ruído, o relevo para no raio 168 e
+  o bioma vai até 192 no mínimo. Essa folga de 24 blocos cobre a diagonal de um chunk (23) e não pode diminuir.
+- O relevo só é moldado na geração. Depois disso são blocos comuns: o jogador cava, constrói e explode à vontade.
+- Cachoeiras saem como colunas de água já prontas, com a fonte no topo.
+
+### 4. Árvore central
+
+- Uma estrutura comum alcança 8 chunks e não é necessária aqui. A árvore é uma **lista de formas** (tronco, galhos,
+  raízes, copa) calculada uma vez a partir da seed, e cada chunk desenha só o pedaço que cai nele.
+- A copa é oca, com casca de 2 a 3 blocos, para não pesar. As folhas não apodrecem.
+- No tronco há uma câmara vazia de 5×5 com duas saídas, reservada para o baú.
+
+### 5. Árvore da floresta e cogumelo
+
+- Tronco 2×2 com galhos curtos, copa azul ou roxa e cortinas luminosas, como no conceito 2.
+- Copas próximas, para fechar a mata, com seis trilhas menos densas, uma acima de cada raiz.
+- O cogumelo aparece em grupos na floresta e espalhado no vale.
+
+### 6. Névoa
+
+| Zona | Começa | Fecha |
+| :--- | :--- | :--- |
+| Floresta | 2 | 32 |
+| Paredão | 48 | 192 |
+| Vale | 24 | 160 |
+
+- Distância e cor vêm dos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. A cor parte de `#253561`.
+- A passagem de uma zona para outra é gradual, e a árvore se revela nos últimos blocos antes da borda.
+- A distância de visão do jogador limita tudo: ver a árvore da borda exige pelo menos 8 chunks.
+
+### 7. Noite local
+
+- Um mixin em `ClientLevel` leva a hora **vista pelo jogador** para a noite em cerca de 3 segundos ao entrar, e devolve
+  ao sair. Céu, estrelas, lua e claridade acompanham.
+- À noite o jogo escurece a cor do céu do bioma até o preto. O mesmo mixin corrige para `#263C5B`.
+- O servidor não muda: plantações, camas e mobs seguem o horário real. O relógio do jogador mostra noite lá dentro.
+
+### 8. Halos e esporos
+
+- O cliente procura blocos luminosos até 48 blocos do jogador, em fatias por tick, e desenha um halo em cada um com
+  mistura aditiva e sem aplicar a névoa.
+- **De perto o halo é pequeno e fraco; de longe é maior e difuso.** Troncos e terreno tapam o halo.
+- Limite de 400 halos, com os mais próximos primeiro e os vizinhos agrupados. O jogador pode reduzir na configuração.
+- Os esporos usam a partícula de ambiente do próprio bioma, com textura nova.
+
+## Tarefas
+
+Cada uma termina com algo que dá para ver ou medir.
+
+| # | Tarefa | Pronto quando | Modelo |
+| :--- | :--- | :--- | :--- |
+| 1 | Projeto: `shell.nix`, Gradle, `git init`, mod vazio. Sem a biblioteca de animação nem as verificações de pose do outro mod. Sodium, Lithium e FerriteCore só em desenvolvimento | O jogo abre com o mod na lista | Opus 5.5 High |
+| 2 | Localização das florestas, com testes automáticos | Mesma seed dá os mesmos centros, em qualquer ordem | Opus 5.5 Extra High |
+| 3 | Três biomas e o mixin | `/locate biome` acha a floresta e F3 mostra as três zonas em anéis | Opus 5.5 Extra High |
+| 4 | Relevo, ainda com blocos do jogo | Vista de cima: três zonas completas, sem buracos nem emendas entre chunks | Opus 5.5 Extra High |
+| 5 | **Halos, com blocos provisórios.** Vem cedo por ser o maior risco | Luzes visíveis além da névoa, com Sodium ligado | Opus 5.5 Extra High |
+| 6 | Paleta e texturas pelo kit de arte | O autor aprova a direção, a paleta e cada textura | Opus 5.5 High |
+| 7 | Névoa, cor do céu e noite local | Ao meio-dia, entrar escurece e sair clareia, sem salto | Opus 5.5 High |
+| 8 | Árvore da floresta, cogumelo e esporos | Comparação com o conceito 2 | Opus 5.5 High |
+| 9 | Árvore central, raízes e cachoeiras | Comparação com os conceitos 1, 3 e 4 | Opus 5.5 Extra High |
+| 10 | Ajuste fino e medição | Todos os critérios abaixo | Opus 5.5 High |
+
+O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
+
+### Quando trocar de nível
+
+| Bloco | Tarefas | Opus 5.5 | Motivo | Parada |
+| :--- | :--- | :--- | :--- | :--- |
+| A | 1 | High | Adapta um projeto que já funciona | Não |
+| B | 2 a 4 | **Extra High** | Geração do mundo: um erro aqui compromete o resto | Conferir no jogo |
+| C | 5 | **Extra High** | Halos na névoa, o maior risco técnico | Conferir no jogo |
+| D | 6 a 8 | High | O que mais conta é o autor olhar e ajustar | Aprovar texturas; conferir no jogo |
+| E | 9 | **Extra High** | Geometria grande, dividida entre chunks | Conferir no jogo |
+| F | 10 | High | Medir e corrigir | Critérios de aceitação |
+
+Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra High.
+
+## Critérios de aceitação
+
+1. Em 5 seeds, toda floresta encontrada tem as três zonas e a árvore.
+2. **Caminho guiado:** dá para descer ao vale e voltar à floresta em modo sobrevivência, sem itens, pela cachoeira.
+3. **Liberdade:** nas três zonas, cavar até embaixo da árvore, voar com élitro, usar pérola do fim, construir e explodir
+   funcionam como em qualquer bioma.
+4. Dá para correr por cima de cada raiz, da árvore ao pé do paredão, e passar agachado por baixo dos arcos.
+5. Na floresta, um cogumelo a 40 blocos aparece só como um brilho difuso.
+6. Da borda, com 12 chunks de visão, a árvore aparece inteira.
+7. Gerar a floresta leva no máximo 25% mais tempo que gerar uma floresta comum.
+8. Ligar os halos custa no máximo 10% dos quadros por segundo no computador do autor.
+9. Fora da floresta, relevo e biomas são idênticos aos da mesma seed sem o mod. Árvores e minérios podem mudar de
+   lugar, porque o jogo sorteia a decoração pela lista completa de biomas.
+10. Servidor dedicado inicia sem erro.
+
+## Riscos
+
+| Risco | Sinal | Saída |
+| :--- | :--- | :--- |
+| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Menos halos, agrupados por região |
+| Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
+| Shader packs | Halos somem | Documentar como não suportado nesta etapa |
+| Rio ou vila na borda da floresta | Água ou casas cortadas | Recusar o centro ou impedir vilas coladas à floresta |
+| Mundo já existente | A floresta só surge em áreas novas | Documentar; testar sempre em mundo novo |

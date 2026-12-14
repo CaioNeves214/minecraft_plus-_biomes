@@ -1,0 +1,193 @@
+# Visão: floresta mágica
+
+**New Biomes Plux+** (`newbiomesplux`). Mod para Minecraft 1.21.1 (NeoForge) com um bioma novo: uma floresta noturna, azul e bioluminescente, pensada para
+jogo furtivo. Este arquivo registra **só o que foi pedido**. O que aparece nas imagens e não foi dito em texto está
+marcado como "visto no conceito". O que falta definir está em [Em aberto](#em-aberto). Propostas ainda não aprovadas
+ficam em [ESBOCO.md](ESBOCO.md).
+
+## Decisões tomadas
+
+| Tema | Decisão |
+| :--- | :--- |
+| Mundo | O bioma fica no **Overworld** |
+| Zona 2 | **Paredão** que desce da floresta até o vale |
+| Primeira etapa | Inclui a **árvore central** |
+| Mod de stealth | **Opcional**: o bioma funciona sozinho e ganha integração se o outro mod estiver instalado |
+| Raridade | O bioma **não precisa ser raro**; o que importa é sair íntegro, sem quebrar a experiência do jogador |
+| Hora do dia | Dentro da floresta é sempre noite, só no visual |
+| Copa da árvore | Os "olhos" e as pontas de cristal são intencionais |
+| Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
+| Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
+| Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
+
+## Referências
+
+| Arquivo | Para que serve |
+| :--- | :--- |
+| [game_design.png](../game_design.png) | **Referência principal de game design**: as três zonas em anéis |
+| [conceito-1](referencias/conceito-1-arvore-vista-da-floresta.png) | Árvore central vista de dentro da floresta |
+| [conceito-2](referencias/conceito-2-zona1-floresta.png) | Zona 1, floresta fechada |
+| [conceito-3](referencias/conceito-3-zona3-vale-raizes.png) | Zona 3, vale, raízes e árvore central |
+| [conceito-4](referencias/conceito-4-zona2-borda-do-precipicio.png) | Zona 2, vista da borda do precipício |
+| [ref-ruinas](referencias/ref-ruinas-atmosfera.png), [ref-cachoeira](referencias/ref-cachoeira.png) | Enviadas sem explicação (ver Em aberto) |
+| [ref-fantasma-voxel](referencias/ref-fantasma-voxel.png), [ref-fantasma-translucido](referencias/ref-fantasma-translucido.png) | Referências do fantasma |
+
+As quatro imagens de conceito são o **critério de chegada**: comparar o jogo com elas responde se o objetivo foi atingido.
+
+## Direção artística
+
+- Tudo é azul, escuro e bioluminescente. As cores do bioma são as das imagens de conceito.
+- Blocos, plantas, folhas, madeira e mobs têm textura nova, dentro do padrão do Minecraft. Blocos e árvores existentes
+  (carvalho, pinheiro, araucária) servem para estudar o padrão, não para copiar.
+- A intenção é surpreender: levar os conceitos ao limite do que o jogo permite e depois refinar.
+
+Cores medidas nas imagens de conceito (aproximadas; a paleta final ainda será aprovada):
+
+| Uso | Cor |
+| :--- | :--- |
+| Sombras | `#141E27`, `#1C232D` |
+| Céu noturno | `#263C5B` |
+| Névoa e horizonte | `#253561`, `#2F4D79` |
+| Grama e solo | `#154462`, `#1D4C6C` |
+| Folhagem azul | `#0D325A` a `#2D5C92` |
+| Folhagem roxa | `#1E1E41` a `#4A479D`, luz `#8E60B0` |
+| Brilho (cogumelos, flores, insetos) | `#2B8EAD`, `#57C3DE`, `#5FE5EB` |
+| Madeira | `#272A27`, `#4C3621` |
+
+## Game design
+
+O bioma é jogado se escondendo. Foi pensado para uso junto com o mod de stealth, porque os mobs são super hostis e o
+jogador precisa não ser visto. **Todo bioma gerado tem as três zonas**, em anéis, com a árvore no centro.
+
+A partida tem duas fases, para não ser algo comum nem enjoativo:
+
+1. **Exploração e stealth**: atravessar as zonas 1, 2 e 3 sem ser visto e chegar ao baú.
+2. **Fuga**: com o tesouro em mãos, fazer o caminho inverso (3, 2, 1) e sair do bioma, que se fecha contra o jogador.
+
+### Guiar sem proibir
+
+**O mod não pode limitar a criatividade do jogador.** O bioma é uma experiência guiada, com um caminho pré-definido, mas
+quem quiser outro caminho pode usar os recursos que conquistou.
+
+- Ir por baixo, voar com élitro e usar pérola do fim: **tudo funciona**.
+- Proibido no design: "élitro não funciona aqui", "pérola não funciona aqui", "blocos embaixo da árvore são
+  indestrutíveis". Isso quebra a imersão e a criatividade.
+- O que pode: **obstáculos e consequências** que tornam o atalho mais difícil que o caminho guiado.
+- Para quem não tem esses recursos, o caminho guiado precisa funcionar por completo.
+
+Exemplos dados pelo autor:
+
+| O jogador | O que acontece |
+| :--- | :--- |
+| Voa até o centro e pega o tesouro | Pode, e a partida segue |
+| Quebra o baú em vez de abrir | Pode. A floresta se volta contra ele do mesmo jeito, a tela fica preta e os itens caem no chão. Com o inventário cheio, não há tempo de organizar: os fantasmas estão vindo |
+| Monta funil, baús e carrinho por baixo | Mérito dele |
+
+### Zona 1: floresta densa
+
+- Anel externo. Mata fechada, com animais, insetos e cogumelos, tudo bioluminescente.
+- Névoa pesada, azul-escura, que dificulta a visão.
+- **O jogador enxerga luzes através da névoa**: cogumelos, folhas das árvores, borboletas batendo as asas e vaga-lumes azuis.
+- A luz chega ofuscada pela névoa. De longe, não dá para saber se vem de um bicho, de uma borboleta ou de um cogumelo.
+- Os cogumelos soltam esporos: partículas azuis brilhando no ar por toda a floresta.
+
+### Zona 2: precipício
+
+- Anel em volta da zona 3.
+- Da borda, o jogador olha para baixo e vê o precipício, a zona 3 e a árvore. **Descobrir como descer faz parte do jogo.**
+- Visto no conceito: paredão de pedra com musgo e veios azuis, e cachoeiras.
+
+### Zona 3: vale e árvore central
+
+- Vale plano, em nível mais baixo que a zona 1.
+- A única irregularidade são as raízes da árvore, em arco e parábola, com no máximo 4 blocos de altura.
+- O jogador se esgueira entre as raízes para chegar à árvore.
+- Na árvore há um **baú do tesouro**, protegido pelos fantasmas.
+- Visto no conceito: poças com brilho, cristais, cogumelos e flores pelo vale.
+
+### Árvore central
+
+- Obrigatória em todo bioma gerado.
+- Visto no conceito: tronco grosso e retorcido, copa azul e roxa com trepadeiras brilhantes pendentes, pontas de cristal
+  e pontos de luz que lembram olhos.
+
+### A fuga (ideia em desenvolvimento)
+
+O que já foi pedido, na ordem em que acontece:
+
+1. O jogador abre o baú, pega os itens e **fecha o baú**.
+2. O baú muda de textura e fica vermelho. Tranca, não abre mais e fica inquebrável. Isso vale só **depois** de fechado.
+3. O jogador ouve um **grito muito alto dos fantasmas**, feito para dar desespero.
+4. Ao olhar para fora, os fantasmas estão **vermelhos** e correm atrás dele.
+5. O bioma entra em colapso e vira uma prisão: mobs e floresta se fecham contra o jogador.
+6. O jogador refaz o caminho pelas zonas 3, 2 e 1 e sai do bioma com o tesouro.
+
+**A fuga não pode ser uma sentença de morte.** A estrutura do bioma deve facilitar a saída, e o jogador deve ter
+caminhos, artifícios e ferramentas para escapar.
+
+## Mobs
+
+**Regra de processo: antes de gerar qualquer mob, parar e perguntar ao autor**, que tem referências.
+Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
+
+### Fantasma de cogumelo (zona 3, perto da árvore)
+
+**Aparência**
+- Esqueleto fantasma tomado por um fungo: caveira, costelas à mostra e cogumelos saindo delas.
+- Veste trapos: túnica rasgada que também cobre a cabeça. Não tem pernas.
+- Tudo nele, inclusive roupa e cogumelos, é azul, translúcido e brilha forte no escuro, visível de longe.
+- Emite um grunhido espectral que dá medo.
+
+**Movimento**
+- Flutua; não há animação de andar. Braços esticados para a frente.
+- Parado: braços e cabeça se mexem um pouco e o corpo sobe e desce, de forma fluida.
+
+**Comportamento**
+- Não pode ser acertado e causa muito dano.
+- É um pouco cego e um pouco surdo: demora a notar o jogador, mas enxerga de perto.
+- Tem uma aura azul de poucos blocos. Ficar nela por 1 ou 2 segundos faz o fantasma detectar e perseguir o jogador.
+- O jogador escapa distraindo o fantasma ou se escondendo nas raízes.
+- Na fase de fuga fica vermelho, grita e persegue o jogador.
+
+### Vida da zona 1
+
+- Borboletas bioluminescentes, com modelo novo.
+- Vaga-lumes azuis, como partícula.
+- Animais e outros insetos, ainda sem definição.
+
+## O que não quero
+
+- Mobs que sejam variações de modelos existentes ou modelos repetidos.
+- Texturas reaproveitadas do jogo.
+- Regras que desliguem itens ou ações do jogador dentro do bioma.
+
+## Em aberto
+
+**Mundo**
+- Tamanho das zonas e altura do precipício.
+- Como se desce até a zona 3.
+
+**Arte**
+- O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha) e de `ref-cachoeira`.
+- Cristais no chão, poças brilhantes e cachoeiras: aparecem nas imagens, mas não no texto.
+- Nomes do bioma, dos blocos e do fantasma.
+- Sons e música, além do grunhido.
+
+**Jogo**
+- Loot do baú, e se ele se renova ou é individual por jogador.
+- Se há mobs hostis na zona 1 ou só na zona 3.
+- Quais animais e insetos vivem na zona 1.
+- Como distrair o fantasma, quantos existem e quando ele desiste da perseguição.
+- Se algo afeta o fantasma (poção, flecha, luz) ou se nada o atinge.
+- Se esvaziar o baú por funil também acorda a floresta ou se o jogador sai sem ser notado.
+
+**Fuga**
+- Quais são os caminhos, artifícios e ferramentas que ajudam a escapar.
+- Como a floresta se fecha, e se o terreno volta ao normal depois.
+- O que encerra a fuga além de sair do bioma, e se existe limite de tempo.
+- O que acontece com o tesouro e com o bioma se o jogador morrer.
+- Se fechar o baú sem pegar nada também dispara a fuga.
+- Se os fantasmas perseguem o jogador para fora do bioma.
+- Como funciona com vários jogadores.
+- Se a floresta volta a ser azul depois.
+- O que acontece com itens que o jogador deixar dentro do baú ao fechar, já que ele não abre mais.
