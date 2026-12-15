@@ -1,0 +1,32 @@
+id = "particle/spore"
+perfil = "particula"
+familia = "brilho"
+uso = "Esporo que flutua no ar da floresta; o jogo tinge com a cor do brilho"
+luz = "neutra"
+ancoras = ["minecraft:particle/glow", "minecraft:particle/spark_0", "minecraft:particle/generic_0"]
+
+[simbolos]
+a = "luz.1"
+b = "luz.2"
+c = "luz.3"
+d = "luz.4"
+
+[[quadro]]
+grade = """
+........
+...ab...
+..bccb..
+.acddca.
+.bcddcb.
+..bccb..
+...ba...
+........
+"""
+
+[[excecao]]
+regra = "P10"
+motivo = "ponto de luz: o centro é a própria fonte, como a partícula glow do jogo"
+
+[[excecao]]
+regra = "P13"
+motivo = "partícula de 8 px: um ponto de luz com halo, não uma peça de planta; brilho menor que o das pontas de cristal é de propósito"

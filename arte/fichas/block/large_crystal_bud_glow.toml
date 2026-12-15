@@ -1,0 +1,38 @@
+id = "block/large_crystal_bud_glow"
+perfil = "planta"
+familia = "cristal"
+uso = "Cristal azul do chão, 3ª fase: brilho já colorido, em degradê até o quase branco nas pontas e no contorno de cima"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/large_amethyst_bud", "minecraft:block/amethyst_cluster", "minecraft:block/glowstone"]
+
+[simbolos]
+1 = "brilho_azul.1"
+2 = "brilho_azul.2"
+3 = "brilho_azul.3"
+4 = "brilho_azul.4"
+5 = "brilho_azul.5"
+6 = "brilho_azul.6"
+
+[[quadro]]
+grade = """
+................
+................
+................
+................
+................
+......6.........
+.....544........
+.....424........
+....43113.......
+....43433.......
+.....464....446.
+.54..343...6434.
+.4322.2...3432..
+..343.11.11..2..
+..454.......234.
+...43.....1122..
+"""
+
+[[excecao]]
+regra = "P12"
+motivo = "base e brilho são camadas da mesma peça, desenhadas uma sobre a outra"

@@ -1,0 +1,6 @@
+resumo = "Partes que não brilham das plantas e do cristal: caules, cabos e veios"
+bioma = "floresta"
+
+[rampas]
+caule = ["#11202A", "#1C3440", "#2C4C5A", "#486C78"]
+pedra = ["#0E1626", "#172640", "#22385A"]

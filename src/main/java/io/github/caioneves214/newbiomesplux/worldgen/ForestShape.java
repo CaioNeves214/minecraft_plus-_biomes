@@ -16,7 +16,10 @@ public final class ForestShape {
     private final SimplexNoise crags;
     private final SimplexNoise border;
 
+    private final long seed;
+
     public ForestShape(long seed) {
+        this.seed = seed;
         LegacyRandomSource random = new LegacyRandomSource(seed ^ 0x6E6577626C75654CL);
         this.curves = new SimplexNoise(random);
         this.crags = new SimplexNoise(random);
@@ -71,6 +74,28 @@ public final class ForestShape {
         double waves = smoothstep((bent - ForestSizes.CLIFF_RADIUS) / ForestSizes.WAVE_START) * ForestSizes.WAVE_HEIGHT * sample(this.curves, x, z, 24.0);
         double floor = Mth.lerp(outwards, forest.rimY(), forest.borderYTowards(x, z)) + waves;
         return (int)Math.round(Mth.lerp(naturalShare(border), floor, naturalY));
+    }
+
+    /** Direction of one of the central tree's roots, in radians from +X towards +Z. Each forest has its own turn. */
+    public double rootAngle(Forest forest, int root) {
+        long hash = Mth.getSeed(forest.x(), (int)(this.seed ^ this.seed >>> 32), forest.z());
+        double turn = (hash >>> 11) / (double)(1L << 53);
+        return 2.0 * Math.PI * (turn + root) / ForestSizes.ROOTS;
+    }
+
+    /** Blocks from a column to the line of the nearest root, out to the border; the trails follow these lines. */
+    public double trailDistance(Forest forest, int x, int z) {
+        double dx = x - forest.x();
+        double dz = z - forest.z();
+        double nearest = Double.MAX_VALUE;
+        for (int root = 0; root < ForestSizes.ROOTS; root++) {
+            double angle = this.rootAngle(forest, root);
+            double along = dx * Math.cos(angle) + dz * Math.sin(angle);
+            double across = Math.abs(-dx * Math.sin(angle) + dz * Math.cos(angle));
+            nearest = Math.min(nearest, along > 0.0 ? across : Math.hypot(dx, dz));
+        }
+
+        return nearest;
     }
 
     /** Y of the lowest block of the solid crust: caves are closed from there up to the ground. */

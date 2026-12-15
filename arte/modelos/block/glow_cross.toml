@@ -1,0 +1,3 @@
+[[excecao]]
+regra = "M06"
+motivo = "camada de brilho sobre a base, na mesma geometria, como a cobertura do bloco de grama do jogo: o jogo desenha a segunda por cima sem piscar"

@@ -1,0 +1,31 @@
+# Configuração de arte do New Biomes Plux+. É aprovada pelo autor (`arte.py aprovar config`):
+# qualquer mudança aqui derruba a aprovação e o `verificar` passa a bloquear (C03).
+
+[mod]
+id = "newbiomesplux"
+
+# Caminhos: os padrões do kit (arte/fichas, arte/paletas, docs/texturas/README.md...).
+[caminhos]
+
+# Bloco cheio: solo, tronco, folhas, cristal.
+[perfis.bloco]
+tamanho = [16, 16]
+categoria_vanilla = "block"
+
+# Planta em cruz ou pendente: cogumelo e cortina. Recorte binário, sem alfa parcial.
+[perfis.planta]
+tamanho = [16, 16]
+categoria_vanilla = "block"
+
+# Partícula pequena: os esporos. O vanilla não mede partículas; a categoria mais próxima é a de item.
+[perfis.particula]
+tamanho = [8, 8]
+categoria_vanilla = "item"
+
+[gui]
+escalas = [1, 2, 3, 4]
+
+[severidade]
+
+[modelos]
+ignorar = []

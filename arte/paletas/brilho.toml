@@ -1,0 +1,5 @@
+resumo = "Camada de brilho dos blocos luminosos. Neutra: o jogo tinge com a cor do bloco"
+bioma = "floresta"
+
+[rampas]
+luz = ["#6A6A6A", "#959595", "#C2C2C2", "#FFFFFF"]

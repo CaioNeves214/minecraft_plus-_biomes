@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:block/warped_fungus"
+    "layer0": "newbiomesplux:block/blue_mushroom",
+    "layer1": "newbiomesplux:block/blue_mushroom_glow"
   }
 }

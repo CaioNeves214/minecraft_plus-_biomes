@@ -1,0 +1,6 @@
+resumo = "Cristal azul: o corpo escuro, que não brilha, e o brilho em degradê do azul fundo ao quase branco"
+bioma = "floresta"
+
+[rampas]
+cristal = ["#0A0B26", "#0E1840", "#13285C", "#1A3C78"]
+brilho_azul = ["#1B3FA0", "#2A66D8", "#4C9DFF", "#7DBDFF", "#ABD6FF", "#D6EDFF"]

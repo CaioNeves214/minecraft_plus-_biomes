@@ -1,0 +1,33 @@
+id = "block/blue_soil_top"
+perfil = "bloco"
+familia = "solo"
+uso = "Topo do solo azul: tufos com ponta clara e sombra no pé, sobre chão levemente irregular"
+luz = "neutra"
+ancoras = ["minecraft:block/grass_block_top", "minecraft:block/moss_block", "minecraft:block/warped_nylium"]
+
+[simbolos]
+a = "grama.1"
+b = "grama.2"
+c = "grama.3"
+d = "grama.4"
+e = "grama.5"
+
+[[quadro]]
+grade = """
+bcdcdacbccbbbccb
+bbbaedebccceebcb
+bbcccedbcedeebcc
+cccbbcbddddceede
+eccbcaabcbabbcce
+cbbcddbcccbcbbcc
+bbbcdcbcccbccbcc
+bccbccbbdddabbcb
+ecbbccbcceccbccc
+dcbbccbccabbbcdd
+baccecccdabbbbdd
+bbcdddeebcacbbcc
+bbccaeddecdcbbcb
+ccbcbcbbaccdcbcc
+dcbecbbacaccbbdd
+cedddccbcbbbbcdc
+"""

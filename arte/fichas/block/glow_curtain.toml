@@ -1,0 +1,31 @@
+id = "block/glow_curtain"
+perfil = "planta"
+familia = "planta"
+uso = "Cortina luminosa pendente das copas; mistério: fios finos com ar entre eles. Aqui caules e folhas (não brilham)"
+luz = "neutra"
+ancoras = ["minecraft:block/cave_vines_plant", "minecraft:block/weeping_vines_plant", "minecraft:block/hanging_roots"]
+
+[simbolos]
+u = "caule.1"
+v = "caule.2"
+w = "caule.3"
+
+[[quadro]]
+grade = """
+...vw...w...ww..
+...wvw..ww.wvv..
+...wvu..vvwu.w..
+...vv...w.u..w..
+.ww....w......v.
+wvwv...v......ww
+u.vv...ww....wvv
+...ww.wvw....vv.
+...wvwu.v....w..
+..v..u..ww..ww..
+..w....wvvwwv...
+...w...vv.uuw...
+..wv..ww....ww..
+.wvw.wv.w...vvw.
+.u.w.u..v...vwu.
+....v....w...w..
+"""

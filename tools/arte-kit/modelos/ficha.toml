@@ -3,7 +3,7 @@
 id = "item/exemplo"
 perfil = "item"                 # perfis em arte.toml
 familia = "exemplo"             # arte/paletas/exemplo.toml
-uso = "onde aparece no jogo"
+uso = "onde aparece no jogo e o que deve fazer o jogador sentir"
 luz = "topo-esquerda"           # ou "neutra"
 ancoras = ["minecraft:item/iron_sword", "minecraft:item/shears", "minecraft:item/bucket"]
 

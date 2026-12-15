@@ -237,6 +237,11 @@ class TestP(ComMod):
         self.assertFalse(self.com("P11", grade=bom, perfil="bloco", fid="block/pedra"))
         self.assertFalse(self.com("P11", grade=rampa))  # item não vira mosaico
 
+    def test_p14_luz_em_degrade(self):
+        self.assertFalse(self.com("P14"))                            # a gema: claro cercado de claros
+        pontos = cheio(lambda x, y: ("e" if (x % 4, y % 4) == (1, 1) else "a") if 2 <= x < 14 and 2 <= y < 14 else ".")
+        self.assertTrue(self.com("P14", grade=pontos, luz="neutra"))  # pontos claros soltos no escuro
+
     def test_p12_silhueta_repetida(self):
         self.mod.ficha(fid="item/outra", simbolos=dict(SIMBOLOS, c="metal.4"))
         self.assertTrue(self.com("P12"))

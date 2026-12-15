@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "newbiomesplux:block/blue_soil_top",
+    "side": "newbiomesplux:block/blue_soil_side",
+    "bottom": "newbiomesplux:block/blue_soil_bottom"
+  }
+}

@@ -1,0 +1,6 @@
+resumo = "Tronco da árvore da floresta, da árvore central e das raízes"
+bioma = "floresta"
+
+[rampas]
+casca = ["#141615", "#202321", "#2C2D29", "#3A3327", "#4C3621"]
+cerne = ["#2A2019", "#45331F", "#5E4630", "#7A5E42"]

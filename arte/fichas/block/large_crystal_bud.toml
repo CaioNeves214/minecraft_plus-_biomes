@@ -1,0 +1,36 @@
+id = "block/large_crystal_bud"
+perfil = "planta"
+familia = "cristal"
+uso = "Cristal azul do chão, 3ª fase; mistério: corpo escuro e luz que se junta nas pontas. Aqui a raiz e as faces de sombra (não brilham)"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/large_amethyst_bud", "minecraft:block/amethyst_cluster", "minecraft:block/pointed_dripstone_up_tip"]
+
+[simbolos]
+a = "cristal.1"
+b = "cristal.2"
+c = "cristal.3"
+d = "cristal.4"
+
+[[quadro]]
+grade = """
+................
+................
+................
+................
+................
+......d.........
+.....ddd........
+.....ddd........
+....ddddd.......
+....ddddd.......
+....ddddd...ddd.
+.dd..dddc..dddd.
+.dddddddc.dddd..
+..dddcddcddccd..
+..dddbddbaccddd.
+...ddacbaadddd..
+"""
+
+[[excecao]]
+regra = "P12"
+motivo = "base e brilho são camadas da mesma peça, desenhadas uma sobre a outra"

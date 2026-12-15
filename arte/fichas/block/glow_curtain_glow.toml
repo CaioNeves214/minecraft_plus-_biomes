@@ -1,0 +1,38 @@
+id = "block/glow_curtain_glow"
+perfil = "planta"
+familia = "luminoso"
+uso = "Cortina luminosa: gotas de luz espaçadas nos fios, como as larvas que brilham nas cavernas, e folhas com brilho fraco; a luz das gotas se espalha pelas folhas vizinhas"
+luz = "neutra"
+ancoras = ["minecraft:block/cave_vines_lit", "minecraft:block/glow_lichen", "minecraft:block/glowstone"]
+
+[simbolos]
+1 = "ciano.1"
+2 = "ciano.2"
+3 = "ciano.3"
+4 = "ciano.4"
+5 = "ciano.5"
+6 = "ciano.6"
+
+[[quadro]]
+grade = """
+...22.......22..
+...332...2.21...
+...653...121....
+...54.....1.....
+.23...........2.
+2365..........32
+2.54...2.....653
+...32.21.....54.
+...2121.2....3..
+.....1..32..22..
+.......65322....
+.......54.212...
+..2...23....33..
+.21..21.2...653.
+.1...1......543.
+.............3..
+"""
+
+[[excecao]]
+regra = "P09"
+motivo = "a luz vem das gotas espalhadas pelos fios, não de um lado do bloco"

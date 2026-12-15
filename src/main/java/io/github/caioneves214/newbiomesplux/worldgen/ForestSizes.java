@@ -27,6 +27,15 @@ public final class ForestSizes {
     /** Natural ground deeper than this below its surroundings is the mouth of a cave or a ravine, which is closed. */
     public static final int PIT_DEPTH = 6;
 
+    // Trees and trails
+    /** Roots of the central tree, evenly spaced. Above each one a trail crosses the forest, with fewer trees. */
+    public static final int ROOTS = 6;
+    /** Width of each trail. */
+    public static final int TRAIL_WIDTH = 10;
+    public static final int TREE_MIN_HEIGHT = 14;
+    public static final int TREE_MAX_HEIGHT = 20;
+    public static final int CANOPY_MAX_RADIUS = 7;
+
     // Placement
     public static final int CELL = 1024;
     /** Distance from a centre to the edge of its cell. Above {@link #BORDER_MAX}, so a forest never leaves its cell. */

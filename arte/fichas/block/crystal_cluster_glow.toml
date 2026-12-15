@@ -1,0 +1,38 @@
+id = "block/crystal_cluster_glow"
+perfil = "planta"
+familia = "cristal"
+uso = "Cristal azul do chão, 4ª fase, adulta: a única que o jogador coleta: brilho já colorido, em degradê até o quase branco nas pontas e no contorno de cima"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/amethyst_cluster", "minecraft:block/amethyst_cluster", "minecraft:block/glowstone"]
+
+[simbolos]
+1 = "brilho_azul.1"
+2 = "brilho_azul.2"
+3 = "brilho_azul.3"
+4 = "brilho_azul.4"
+5 = "brilho_azul.5"
+6 = "brilho_azul.6"
+
+[[quadro]]
+grade = """
+................
+......6.........
+.....55.........
+....5424........
+....4314........
+....44313.......
+....46413.......
+....3431.......6
+.....33......444
+64...321....4314
+4333.321...464.3
+3343..2...33432.
+3464..1..2.2....
+.343..1...11.345
+.4322......2223.
+..2..1....1..22.
+"""
+
+[[excecao]]
+regra = "P12"
+motivo = "base e brilho são camadas da mesma peça, desenhadas uma sobre a outra"

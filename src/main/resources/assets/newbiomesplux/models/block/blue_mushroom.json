@@ -1,7 +1,7 @@
 {
-  "parent": "minecraft:block/cross",
-  "render_type": "minecraft:cutout",
+  "parent": "newbiomesplux:block/glow_cross",
   "textures": {
-    "cross": "minecraft:block/warped_fungus"
+    "cross": "newbiomesplux:block/blue_mushroom",
+    "glow": "newbiomesplux:block/blue_mushroom_glow"
   }
 }

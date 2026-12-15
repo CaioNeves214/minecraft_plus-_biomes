@@ -1,0 +1,37 @@
+id = "block/forest_log_top"
+perfil = "bloco"
+familia = "madeira"
+uso = "Topo do tronco, com os anéis"
+luz = "neutra"
+ancoras = ["minecraft:block/dark_oak_log_top", "minecraft:block/oak_log_top", "minecraft:block/spruce_log_top"]
+
+[simbolos]
+p = "casca.1"
+q = "casca.2"
+r = "casca.3"
+s = "casca.4"
+t = "casca.5"
+k = "cerne.1"
+l = "cerne.2"
+m = "cerne.3"
+n = "cerne.4"
+
+[[quadro]]
+grade = """
+qrqqrqpqrqqrqrqq
+rkkkkkkkkkkkkkkq
+qklllllmllllllkr
+qklmmmmmmmmmmlkq
+rkmmllllllllmlkq
+qklmlkkkkkklmlkr
+qklmlkmmmmkllmkq
+rklmlkmnnmklmlkq
+qklmlkmnmmklmlkr
+qkmmlkmmmmklmlkq
+rklmlkkkklklmlkq
+qklmmlllllllmlkr
+qklmmmlmmmmmmlkq
+rkllllllllmlllkq
+qkkkkkkkkkkkkkkr
+qrqqrqqrpqqrqrqq
+"""

@@ -19,7 +19,7 @@ CATEGORIAS = {
     "mob_effect": "mob_effect/",
 }
 PREFIXO_MODELOS = "assets/minecraft/models/"
-METRICAS = ("cores", "orfaos", "contraste", "ocupacao", "luz", "travesseiro", "banding", "emenda")
+METRICAS = ("cores", "orfaos", "contraste", "ocupacao", "luz", "travesseiro", "banding", "emenda", "halo")
 
 
 def medir_categoria(zf, prefixo):

@@ -1,0 +1,42 @@
+id = "block/forest_leaves"
+perfil = "bloco"
+familia = "folhas"
+uso = "Copas: folhas pendentes, claras junto ao talo e escuras na ponta; a variante roxa troca a rampa"
+luz = "neutra"
+ancoras = ["minecraft:block/jungle_leaves", "minecraft:block/mangrove_leaves", "minecraft:block/oak_leaves"]
+
+[simbolos]
+f = "azul.1"
+g = "azul.2"
+h = "azul.3"
+i = "azul.4"
+j = "azul.5"
+
+[[quadro]]
+grade = """
+ihighjiggghhg..i
+ighgjjihhhhg....
+..gfjiihh.......
+ih...iihg......i
+hiig.ighf...i..h
+hihhgihf...jjhhh
+.ihhghhg...jihgf
+i.hhfhhf...iihgg
+hi..fhhhhh.jiggi
+hg..ggfhhgjji.ii
+hhjjjf.ggfjii.hh
+hhjjih.gff.iifgf
+.fjiih.f..hihf..
+i.jhgg...hhgg..i
+ihjhig...gggf.jj
+ihiih..hhfiii..i
+"""
+
+[[variante]]
+id = "purple"
+[variante.simbolos]
+f = "roxo.1"
+g = "roxo.2"
+h = "roxo.3"
+i = "roxo.4"
+j = "roxo.5"

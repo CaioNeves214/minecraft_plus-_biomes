@@ -1,0 +1,41 @@
+id = "block/blue_soil_side"
+perfil = "bloco"
+familia = "solo"
+uso = "Lado do solo azul: a grama do topo pende sobre a mesma terra da base"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/grass_block_side", "minecraft:block/mycelium_side", "minecraft:block/podzol_side"]
+
+[simbolos]
+w = "terra.1"
+x = "terra.2"
+y = "terra.3"
+z = "terra.4"
+a = "grama.1"
+b = "grama.2"
+c = "grama.3"
+d = "grama.4"
+e = "grama.5"
+
+[[quadro]]
+grade = """
+cdbccecbbcdcccbc
+bcdcbbcdcccdbccb
+cbcbabcbbcbabcbc
+baabawbaabwabbaa
+awwbwxawwaxwbaww
+wwxaxxwwxwxxawyx
+wyywywwyxxzxwxxy
+xxywwwxxzxyywzyw
+yyxxwzxwywwwzwwx
+yyxxxywywzxyywyx
+wyyxxyxxyzywxzzw
+zyzxxxxxwywwywwx
+ywybwxxxxwxxyyxx
+wxwwxxzxyzxxyyxx
+xxyxxxyywyywxyxx
+yyaaxxwwywywxxxy
+"""
+
+[[excecao]]
+regra = "P11"
+motivo = "lado do solo não se repete na vertical: em cima é grama, embaixo é terra"

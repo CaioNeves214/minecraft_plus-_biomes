@@ -1,7 +1,11 @@
 # Plano da etapa 1: o lugar
 
 **New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B e C concluídos, com o relevo, os halos e a névoa aprovados pelo
-autor no jogo. O próximo é o bloco D.
+autor no jogo. Bloco D: direção de arte, paletas e texturas aprovadas pelo autor e publicadas no mod
+([inventário](texturas/README.md)); falta conferir no jogo. A cortina e o cogumelo têm a luz em degradê, desenhada em
+cor. O cristal deixou de ser bloco: o cubo antigo saiu do código, e as texturas das quatro fases (broto pequeno, médio,
+grande e aglomerado) estão prontas; criar os quatro blocos e gerá-los no mundo é o próximo passo. A ametista do jogo já
+nasce no chão da floresta e do vale, rara e em qualquer fase, e o geodo de ametista saiu da floresta.
 
 **Objetivo:** criar um mundo novo, usar `/locate biome`, andar até a floresta e reconhecer os quatro conceitos no jogo.
 Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md) e as etapas seguintes, em
@@ -35,10 +39,12 @@ Cada um existe como bloco no inventário criativo, para testar. Nenhum outro ite
 | Folhas azuis | Copas | 0 |
 | Folhas roxas | Copas | 0 |
 | Cortina luminosa | Trepadeira pendente das copas | 9 |
-| Cristal | Pontas e olhos da árvore central | 10 |
+| Cristal azul, em quatro fases (próximo passo; só as texturas existem) | Chão da floresta e do vale; nas pontas da copa, em aberto | 10 |
 | Cogumelo azul | A planta da etapa | 7 |
 
-Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5.
+Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5. A camada é cinza,
+desenhada por cima da base com luz cheia, e o cliente a tinge com a cor de cada bloco (`GlowColors`). Os esporos seguem
+a mesma regra.
 
 ## Medidas
 
@@ -175,9 +181,10 @@ O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 99,5% da zona 1 sem degrau de 2 blocos, e o terreno de fora igual ao
 do jogo sem o mod.
 
-Provisório até as tarefas 6 a 8: grama, terra, pedra e musgo do jogo, cores dos biomas e nenhum mob nos três biomas. Do
-bloco C, também o cogumelo azul e o cristal, com texturas do jogo, a distribuição dos cogumelos e a névoa, que ainda
-não tem a noite local e deixa ver as estrelas.
+Provisório: terra, pedra e musgo do jogo embaixo do solo azul e no paredão, e nenhum mob nos três biomas. As texturas
+aprovadas ficam no próprio mod; o pacote de rascunho `run/resourcepacks/arte-rascunho` serve só para conferir peças
+novas antes da aprovação. A densidade das árvores (5 tentativas por
+chunk), a das cortinas e a dos esporos são primeiras escolhas, para ajustar olhando.
 
 O Sodium é carregado de `run/mods`, para onde o Gradle o copia. Pelo caminho comum de dependências ele aparecia na lista
 de mods sem estar ativo. O servidor de desenvolvimento usa `run/server`.

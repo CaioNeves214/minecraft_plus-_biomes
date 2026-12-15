@@ -1,0 +1,40 @@
+# Gerado por `arte.py aprovar`. Só o usuário aprova; não edite à mão.
+
+[arquivos]
+"arte/DIRECAO.md" = "ec64d7c7e88a325d630a5565d95ce97cb4e789f9eb943c496d060fb1baa2ef1a"
+"arte/arte.toml" = "001ffa93bdde03201fc4a0c7cbbea33d4fa1345e44b5ac3eb57fede3a5712f24"
+"arte/paletas/brilho.toml" = "02530912b6b4e3786972d5300c2d557efb3bfa696b863b0b29bd7fde42eba2cf"
+"arte/paletas/cristal.toml" = "f8b97aeca9940c5dcbfd295cdc013658a38a8f7c440ed8796c40c10246c8d2ed"
+"arte/paletas/folhas.toml" = "812a899fe66a583abd60caf6468bd4806383bb216cdad4fd8370d4a574722bab"
+"arte/paletas/luminoso.toml" = "88c01f271b9f04f788d4d36f3eef6ed0e78d74b8fa7a4431304dfafbcdcc55b5"
+"arte/paletas/madeira.toml" = "168fb57e67fde39caa1913c89c8ff67a3168a278ec55a214fe8e957e0a6c69ba"
+"arte/paletas/planta.toml" = "140271e193b14ef5b7af6f268558946191285b4ad5184d69f9357b528a0fd970"
+"arte/paletas/solo.toml" = "032d15124a01e9c4f63f9385e5f8783af9b7d1ce16a8144d2f9ab92ef9198576"
+
+[familias.brilho]
+peca = "particle/spore"
+pixels = "5ba0dc605825df296a0e7117df08fe5dbf96df50a2f7ec05e05628192db8da95"
+
+[familias.cristal]
+peca = "block/crystal_cluster_glow"
+pixels = "23dd0463721f9a112a93f9d823199d3ddb1a93642d1a5d5a726f6a353a2df63e"
+
+[familias.folhas]
+peca = "block/forest_leaves"
+pixels = "6754c81b14c637fabe6445521e26c29942215a8e744dbe3fecbd6f3c613775cf"
+
+[familias.luminoso]
+peca = "block/blue_mushroom_glow"
+pixels = "78bd6000d7933d10e30d5e22401a834fc4cb811f58421325fd0beffe26e673d6"
+
+[familias.madeira]
+peca = "block/forest_log_top"
+pixels = "b6761317891f59376586787b11a9dcb0faec9fd2c9cf535e6fda76b7511899c5"
+
+[familias.planta]
+peca = "block/blue_mushroom"
+pixels = "01280c8db48b9f0fd5971cd84ad47610d9cb9f95fdbb600af88e7e025f118924"
+
+[familias.solo]
+peca = "block/blue_soil_bottom"
+pixels = "3bbb8f0f07673d724a58f0aa327742cbfcf3520a80f77ed30b94e1ad20103a63"

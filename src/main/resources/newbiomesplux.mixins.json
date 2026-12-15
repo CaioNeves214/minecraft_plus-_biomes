@@ -10,6 +10,9 @@
     "MultiNoiseBiomeSourceMixin",
     "RandomStateMixin"
   ],
+  "client": [
+    "client.ClientLevelMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

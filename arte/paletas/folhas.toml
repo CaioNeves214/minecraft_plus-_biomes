@@ -1,0 +1,6 @@
+resumo = "Copas: folhas azuis e roxas, a mesma grade com rampas trocadas"
+bioma = "floresta"
+
+[rampas]
+azul = ["#0C1F44", "#0D325A", "#1B4677", "#2D5C92", "#3A78B8"]
+roxo = ["#141331", "#24224F", "#343172", "#4A479D", "#6E5FB6"]

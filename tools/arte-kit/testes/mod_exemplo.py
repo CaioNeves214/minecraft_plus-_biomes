@@ -66,6 +66,7 @@ def vanilla():
         "travesseiro": [.2] * 94 + [.8] + [.9] * 5,                      # p95 = 0,8
         "banding": [0.0] * 94 + [.1] + [.3] * 5,
         "emenda": [],
+        "halo": [.1] * 9 + [.3] + [.7] * 90,                          # p10 = 0,3
     }
     bloco = dict(amostras, ocupacao=[1.0] * 100, emenda=[.8] * 94 + [1.7] + [2.5] * 5)
     return {"categorias": {"item": {"n": 100, "amostras": amostras}, "block": {"n": 100, "amostras": bloco}},

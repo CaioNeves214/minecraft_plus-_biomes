@@ -21,6 +21,8 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
+| Cristal azul | **Não é bloco**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase |
+| Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
 
 ## Referências
 
@@ -170,8 +172,9 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 **Arte**
 - O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha) e de `ref-cachoeira`.
-- Cristais no chão, poças brilhantes e cachoeiras: aparecem nas imagens, mas não no texto.
-- Nomes do bioma, dos blocos e do fantasma.
+- Poças brilhantes e cachoeiras: aparecem nas imagens, mas não no texto.
+- As pontas de cristal da copa da árvore central: usar o cristal azul do chão, outra peça ou só um detalhe da árvore.
+- Nomes do bioma, dos blocos, do cristal azul e do fantasma.
 - Sons e música, além do grunhido.
 
 **Jogo**

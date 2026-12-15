@@ -18,6 +18,10 @@ Definições (calibradas contra os PNGs vanilla do 1.21.1; ver `calibrar.py`):
   mesmo início e fim, com 3 ou mais pixels, cuja luminância só sobe ou só desce.
 - emenda: maior degrau médio de luminância entre bordas opostas (a emenda do mosaico) dividido
   pelo maior degrau médio entre linhas/colunas vizinhas de dentro. Só em imagem toda opaca.
+- halo: entre os pixels mais claros (os 15% de cima da faixa de luminância da peça), a média da luminância dos
+  vizinhos opacos (8 vizinhos), na escala 0..1 da faixa da própria peça. Perto de 1 = o claro vem cercado de claros
+  (luz em degradê); baixo = ponto claro solto no escuro (luz que liga e desliga). None se a peça tem uma luminância só
+  ou nenhum pixel claro tem vizinho opaco.
 - IoU: interseção / união de duas silhuetas.
 - tira vertical de quadros quadrados: travesseiro, banding e emenda são do pior quadro.
 - percentil: posto mais próximo (nearest-rank), o que a calibração usa.
@@ -231,7 +235,31 @@ def quadros_quadrados(img):
     return [img]
 
 
-CASAS = {"orfaos": 4, "contraste": 1, "ocupacao": 4, "luz": 2, "travesseiro": 3, "banding": 4, "emenda": 3}
+CASAS = {"orfaos": 4, "contraste": 1, "ocupacao": 4, "luz": 2, "travesseiro": 3, "banding": 4, "emenda": 3,
+         "halo": 3}
+
+
+def halo(img, topo=0.15):
+    w, h = img.largura, img.altura
+    lum = [luminancia(p) if p[3] > 0 else None for p in img.pixels]
+    opacos = [v for v in lum if v is not None]
+    if not opacos:
+        return None
+    lo, hi = min(opacos), max(opacos)
+    faixa = hi - lo
+    if faixa < 1e-9:
+        return None
+    norm = [None if v is None else (v - lo) / faixa for v in lum]
+    medias = []
+    for i, v in enumerate(norm):
+        if v is None or v < 1 - topo:
+            continue
+        x, y = i % w, i // w
+        viz = [norm[(y + dy) * w + x + dx] for dx, dy in VIZINHOS_8
+               if 0 <= x + dx < w and 0 <= y + dy < h and norm[(y + dy) * w + x + dx] is not None]
+        if viz:
+            medias.append(sum(viz) / len(viz))
+    return sum(medias) / len(medias) if medias else None
 
 
 def arredondar(m):
@@ -253,4 +281,5 @@ def medir(img, quadros=None):
         "travesseiro": max(map(travesseiro, quadros)),
         "banding": max(map(banding, quadros)),
         "emenda": max(emendas) if emendas else None,
+        "halo": halo(img),
     }

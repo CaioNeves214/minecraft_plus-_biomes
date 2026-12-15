@@ -35,14 +35,17 @@ um PNG por variante (`<id>_<variante>`); 16 PNGs `<id>_dir00..15` (`[direcoes]`)
 
 ### Ciclo de entrega
 
-1. **Ficha** em `arte/fichas/<id>.toml`; o caminho tem de bater com o `id`.
-2. **`verificar`** até não sobrar bloqueio. Cada linha é `ID | local | medido | esperado | como corrigir`.
-3. **`prancha`**: a peça a 8× sobre três fundos, silhueta, escalas da GUI, mosaico (bloco), demais saídas e
+1. **Pesquisa** (regra 11 da direção): de 5 a 6 fontes sobre o objeto real ou o parente real dele, numa nota em
+   `arte/pesquisa/<id>.md` a partir de `modelos/pesquisa.md`; sem parente real, pergunte ao usuário em que se basear.
+   Depois, as âncoras vanilla.
+2. **Ficha** em `arte/fichas/<id>.toml`; o caminho tem de bater com o `id`.
+3. **`verificar`** até não sobrar bloqueio. Cada linha é `ID | local | medido | esperado | como corrigir`.
+4. **`prancha`**: a peça a 8× sobre três fundos, silhueta, escalas da GUI, mosaico (bloco), demais saídas e
    âncoras vanilla. Com `--cega`, a peça entre 3 âncoras em posição sorteada; a resposta fica em
    `build/arte/gabaritos/` e não deve ser mostrada a quem inspeciona.
-4. **`aprovar`** grava na trava `arte/aprovados.lock`. O usuário aprova a direção, o `arte.toml`, cada paleta e
+5. **`aprovar`** grava na trava `arte/aprovados.lock`. O usuário aprova a direção, o `arte.toml`, cada paleta e
    **uma peça de referência por família**. Mudou o arquivo, ou os pixels da referência, a aprovação cai.
-5. **`promover`** recusa qualquer bloqueio; depois grava os PNGs (e `.mcmeta`) e a linha do inventário.
+6. **`promover`** recusa qualquer bloqueio; depois grava os PNGs (e `.mcmeta`) e a linha do inventário.
 
 Para trocar um PNG `[[legado]]`, apague a entrada do `arte.toml` e aprove o arquivo de novo antes de promover.
 
@@ -51,7 +54,10 @@ Para trocar um PNG `[[legado]]`, apague a entrada do `arte.toml` e aprove o arqu
 O catálogo está em `artekit/regras2d.py` (`CATALOGO`): **P** pixels, **R** paletas, **C** contrato do
 repositório. `ERRO` é arquivo que nem dá para avaliar, e sempre bloqueia.
 
-- Os limites de P06 a P11 vêm das amostras de `vanilla.json`, pela `categoria_vanilla` do perfil (p95 ou p5).
+- Os limites de P06 a P11 e P14 vêm das amostras de `vanilla.json`, pela `categoria_vanilla` do perfil (p95 ou p5;
+  na P14, o p10). A P14 mede o halo: entre os pixels mais claros, a luz média dos vizinhos. Baixo = ponto claro
+  solto no escuro, a luz que liga e desliga. Mede cada PNG sozinho: numa camada de brilho, a base em volta não conta.
+  Depois de atualizar o kit, rode `calibrar` de novo; o `vanilla.json` antigo não tem as amostras da P14.
 - `[severidade]` no `arte.toml` troca `A` (avisa) e `B` (bloqueia). O kit recusa `B` em regra estatística que
   reprove mais de 1% da categoria vanilla, e recusa rebaixar regra C.
 - `[[excecao]]` na ficha só perdoa aviso. Exceção para regra que bloqueia é `ERRO`.

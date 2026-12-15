@@ -19,8 +19,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
- * The fog of each zone, with a gradual passage between them and from the world outside. The night and the sky's colour
- * are still missing.
+ * The fog of each zone, with a gradual passage between them and from the world outside. It also tells
+ * {@link LocalNight} when the player is in the forest.
  *
  * <p>The fog follows the share of each zone around the camera, so it thickens step by step on the way in and thins on the
  * way to the valley. On top of that it takes about a second to settle, for whoever arrives too fast: by teleport or with an
@@ -69,7 +69,9 @@ final class ForestFog {
         ClientLevel level = Minecraft.getInstance().level;
         float[] target = level == null ? outside() : shares(level, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
         this.previous = this.current;
-        if (level != this.level) {
+        boolean arrived = level != this.level;
+        LocalNight.tick(1.0F - target[0], arrived);
+        if (arrived) {
             // A new world, or a new dimension: no fog left over from the last one.
             this.level = level;
             this.previous = target;

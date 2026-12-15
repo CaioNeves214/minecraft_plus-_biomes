@@ -1,0 +1,5 @@
+resumo = "Luz desenhada em cor, para degradê até o quase branco: cortina e cogumelo (versão nova)"
+bioma = "floresta"
+
+[rampas]
+ciano = ["#0C3B50", "#13647E", "#2B8EAD", "#57C3DE", "#9DE6F0", "#D9F9FB"]

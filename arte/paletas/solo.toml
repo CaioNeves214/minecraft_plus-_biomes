@@ -1,0 +1,6 @@
+resumo = "Solo azul das zonas 1 e 3: grama no topo e terra embaixo"
+bioma = "floresta"
+
+[rampas]
+grama = ["#0F2742", "#154462", "#1D5272", "#2A6888", "#3A859C"]
+terra = ["#16120F", "#241C17", "#33271E", "#453222"]

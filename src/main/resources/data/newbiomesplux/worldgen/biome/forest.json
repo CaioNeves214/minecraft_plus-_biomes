@@ -14,6 +14,12 @@
       "offset": 2.0,
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
+    },
+    "particle": {
+      "options": {
+        "type": "newbiomesplux:spore"
+      },
+      "probability": 0.012
     }
   },
   "spawners": {},
@@ -28,9 +34,7 @@
   "features": [
     [],
     [],
-    [
-      "minecraft:amethyst_geode"
-    ],
+    [],
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
@@ -68,8 +72,10 @@
     [],
     [],
     [
+      "newbiomesplux:forest_trees",
       "minecraft:glow_lichen",
-      "newbiomesplux:forest_blue_mushrooms"
+      "newbiomesplux:forest_blue_mushrooms",
+      "newbiomesplux:forest_amethyst"
     ]
   ]
 }

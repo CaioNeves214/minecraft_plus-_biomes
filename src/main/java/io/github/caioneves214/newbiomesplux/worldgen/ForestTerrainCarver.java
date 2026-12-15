@@ -1,6 +1,7 @@
 package io.github.caioneves214.newbiomesplux.worldgen;
 
 import com.mojang.serialization.Codec;
+import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -33,7 +34,6 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  * same random numbers as without the mod, and the mask set here keeps later caves from piercing the new ground.
  */
 public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> {
-    private static final BlockState SURFACE = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState SOIL = Blocks.DIRT.defaultBlockState();
     private static final BlockState ROCK = Blocks.STONE.defaultBlockState();
     private static final BlockState MOSSY_ROCK = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
@@ -118,6 +118,7 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             chunk.setBlockState(pos.setY(y), AIR, false);
         }
 
+        BlockState surface = ForestBlocks.BLUE_SOIL.get().defaultBlockState();
         boolean wall = bent >= ForestSizes.WALL_INNER && bent < ForestSizes.WALL_OUTER + 2;
         boolean keepSurface = blend && groundY == naturalY;
         // Starts under the natural soil, so that a raised floor does not bury a layer of grass.
@@ -129,7 +130,10 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             if (wall && !(top && bent >= ForestSizes.WALL_OUTER)) {
                 chunk.setBlockState(pos, this.cliff(x, y, z), false);
             } else if (top && !(keepSurface && chunk.getBlockState(pos).blocksMotion())) {
-                chunk.setBlockState(pos, depth == 0 ? SURFACE : SOIL, false);
+                chunk.setBlockState(pos, depth == 0 ? surface : SOIL, false);
+            } else if (depth == 0 && chunk.getBlockState(pos).is(Blocks.GRASS_BLOCK)) {
+                // The natural ground kept near the border still turns blue.
+                chunk.setBlockState(pos, surface, false);
             } else if (!top && !isRock(chunk.getBlockState(pos))) {
                 chunk.setBlockState(pos, ROCK, false);
             }

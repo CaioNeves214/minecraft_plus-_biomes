@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      { "model": "newbiomesplux:block/blue_soil" },
+      { "model": "newbiomesplux:block/blue_soil", "y": 90 },
+      { "model": "newbiomesplux:block/blue_soil", "y": 180 },
+      { "model": "newbiomesplux:block/blue_soil", "y": 270 }
+    ]
+  }
+}

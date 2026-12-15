@@ -1,0 +1,38 @@
+id = "block/blue_soil_bottom"
+perfil = "bloco"
+familia = "solo"
+uso = "Base do solo azul: terra escura em torrões, com grãos de mineral azul"
+luz = "neutra"
+ancoras = ["minecraft:block/dirt", "minecraft:block/coarse_dirt", "minecraft:block/rooted_dirt"]
+
+[simbolos]
+w = "terra.1"
+x = "terra.2"
+y = "terra.3"
+z = "terra.4"
+a = "grama.1"
+b = "grama.2"
+
+[[quadro]]
+grade = """
+yxxyxxxxwxwxxxxw
+xxxzwxxyyxxyxzxa
+wyxyywxyxxaaxyyy
+yaawwxxxxxxxywww
+zxxxxxxyyxxyxxwy
+ywxzxxxwxbxxyxyx
+wyyyywwyxxzxxxxy
+xxywwwxxzxyywzyw
+yyxxwzxwywwwzwwx
+yyxxxywywzxyywyx
+wyyxxyxxyzywxzzw
+zyzxxxxxwywwywwx
+ywybwxxxxwxxyyxx
+wxwwxxzxyzxxyyxx
+xxyxxxyywyywxyxx
+yyaaxxwwywywxxxy
+"""
+
+[[excecao]]
+regra = "P14"
+motivo = "aprovada pelo autor antes da P14: o claro de cada torrão assenta na sombra dele (halo 0,32; a terra do jogo tem 0,45). Rever se o autor quiser a terra com a luz em degradê"

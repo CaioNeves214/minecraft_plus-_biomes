@@ -19,5 +19,7 @@ public final class NewBiomesPluxClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         HaloRenderer.register(modBus, NeoForge.EVENT_BUS);
         ForestFog.register(NeoForge.EVENT_BUS);
+        GlowColors.register(modBus);
+        SporeParticle.register(modBus);
     }
 }

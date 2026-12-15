@@ -49,6 +49,17 @@ class TestMedidas(unittest.TestCase):
         self.assertLess(medidas.luz_diagonal(escuro_e), 0)
         self.assertIsNone(medidas.luz_diagonal(Imagem(1, 1, [B])))
 
+    def test_halo(self):
+        # claro cercado de claros (degradê) contra claro solto no escuro
+        C = (200, 200, 200, 255)
+        degrade = Imagem(5, 5, [P] * 5 + [P, C, C, C, P] + [P, C, B, C, P] + [P, C, C, C, P] + [P] * 5)
+        solto = Imagem(3, 3, [P, P, P, P, B, P, P, P, P])
+        self.assertGreater(medidas.halo(degrade), 0.7)
+        self.assertEqual(medidas.halo(solto), 0.0)
+        self.assertIsNone(medidas.halo(Imagem(2, 1, [P, P])))          # uma luminância só
+        self.assertIsNone(medidas.halo(Imagem(3, 1, [B, T, P])))       # o claro não tem vizinho opaco
+        self.assertIn("halo", medidas.medir(degrade))
+
 
 if __name__ == "__main__":
     unittest.main()

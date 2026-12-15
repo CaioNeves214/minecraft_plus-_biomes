@@ -1,0 +1,33 @@
+id = "block/forest_log"
+perfil = "bloco"
+familia = "madeira"
+uso = "Lado do tronco: árvore da floresta, árvore central e raízes"
+luz = "neutra"
+ancoras = ["minecraft:block/dark_oak_log", "minecraft:block/oak_log", "minecraft:block/spruce_log"]
+
+[simbolos]
+p = "casca.1"
+q = "casca.2"
+r = "casca.3"
+s = "casca.4"
+t = "casca.5"
+
+[[quadro]]
+grade = """
+qrspqrsrqpqrstrq
+qrspqrtrqpqrssrq
+qssqprsrqpqrtrqq
+qrsqprsrqqprsrqp
+prsqqrsrpqprsrqp
+prtqqsrrpqqrsqqp
+qrsqqsrqpqqrtqrp
+qrsrqrrqpqrrsqrq
+qrsrprrqqqrssqrq
+qsrrprsqqprrsprq
+qsrqpqsrqprtspqq
+qrrqprsrqqrsrpqr
+qrsqprtrqqrsrpqr
+pqsqqrsrpqrsqpqr
+pqsrqrsrpqrsqqrr
+qrsrqrsrqpqrsrrq
+"""

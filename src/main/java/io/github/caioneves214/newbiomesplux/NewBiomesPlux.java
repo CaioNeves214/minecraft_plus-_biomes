@@ -2,10 +2,13 @@ package io.github.caioneves214.newbiomesplux;
 
 import com.mojang.logging.LogUtils;
 import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
+import io.github.caioneves214.newbiomesplux.particle.ForestParticles;
 import io.github.caioneves214.newbiomesplux.worldgen.ForestTerrainCarver;
+import io.github.caioneves214.newbiomesplux.worldgen.ForestTreeFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,15 +21,19 @@ public final class NewBiomesPlux {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     private static final DeferredRegister<WorldCarver<?>> CARVERS = DeferredRegister.create(Registries.CARVER, MODID);
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
 
     static {
         CARVERS.register("forest_terrain", ForestTerrainCarver::new);
+        FEATURES.register("forest_tree", ForestTreeFeature::new);
     }
 
     public NewBiomesPlux(IEventBus modBus) {
         LOGGER.info("New Biomes Plux+ loading");
         CARVERS.register(modBus);
+        FEATURES.register(modBus);
         ForestBlocks.register(modBus);
+        ForestParticles.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

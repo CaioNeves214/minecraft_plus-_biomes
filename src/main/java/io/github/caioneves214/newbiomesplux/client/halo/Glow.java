@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 record Glow(int color, float size, float height) {
     private static final Map<Block, Glow> BY_BLOCK = Map.of(
         ForestBlocks.BLUE_MUSHROOM.get(), new Glow(0x57C3DE, 0.9F, 0.4F),
-        ForestBlocks.CRYSTAL.get(), new Glow(0x5FE5EB, 1.6F, 0.5F)
+        ForestBlocks.GLOW_CURTAIN.get(), new Glow(0x5FE5EB, 1.1F, 0.5F)
     );
 
     /** Null for the blocks without a halo. */

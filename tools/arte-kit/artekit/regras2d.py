@@ -35,6 +35,7 @@ CATALOGO = {
     "P11": ("A", "emenda do mosaico"),
     "P12": ("A", "silhueta repetida"),
     "P13": ("A", "peça destoa da família"),
+    "P14": ("A", "luz em degradê: o pixel claro vem cercado de claros"),
     "R01": ("B", "rampa de 3 a 6 tons com luminância crescente"),
     "R02": ("A", "passos e matiz da rampa"),
     "R03": ("A", "famílias quase iguais"),
@@ -48,7 +49,7 @@ CATALOGO = {
 }
 ERRO = "ERRO"  # arquivo que nem dá para avaliar; sempre bloqueia
 
-ESTATISTICAS = ("P06", "P07", "P08", "P09", "P10", "P11")
+ESTATISTICAS = ("P06", "P07", "P08", "P09", "P10", "P11", "P14")
 LIMITE_VANILLA = 0.01
 RE_NOME_RECURSO = re.compile(r"^[a-z0-9_./-]+\.png$")  # o que o Minecraft aceita
 IOU_MAX = 0.95
@@ -98,7 +99,7 @@ class Limites:
         if not cat or not cat.get("n"):
             raise ConfigErro("vanilla.json", onde, f"sem amostras para o perfil '{perfil.nome}'")
         self.am = cat["amostras"]
-        if "travesseiro" not in self.am:
+        if "travesseiro" not in self.am or "halo" not in self.am:
             raise ConfigErro("vanilla.json", onde, "gerado por versão antiga; rode `arte.py calibrar`")
         p = medidas.percentil
         self.cores_a = p(self.am["cores"], .95)
@@ -111,6 +112,8 @@ class Limites:
         self.travesseiro = p(self.am["travesseiro"], .95)
         self.banding = p(self.am["banding"], .95)
         self.emenda = p(self.am["emenda"], .95) if self.am["emenda"] else None
+        # mais exigente que as outras (p10, não p5): a luz em degradê é direção deste kit, não só média do jogo
+        self.halo = p(self.am["halo"], .10) if self.am["halo"] else None
 
     def taxa(self, regra, severidade="A"):
         """Maior fração das amostras vanilla que a regra reprova nessa severidade."""
@@ -129,6 +132,7 @@ class Limites:
             "P10": lambda: sum((f("travesseiro", lambda x: x > self.travesseiro),
                                 f("banding", lambda x: x > self.banding))),
             "P11": lambda: f("emenda", lambda x: self.emenda is not None and x > self.emenda),
+            "P14": lambda: f("halo", lambda x: self.halo is not None and x < self.halo),
         }[regra]()
 
 
@@ -210,7 +214,7 @@ def p03_alfa(alvo, local, img, perfil):
 
 
 def regras_estatisticas(alvo, local, img, perfil, lim, luz=None, quadros=None):
-    """P06 a P11 sobre uma imagem. `luz`: a declarada na ficha (None = não avaliar a P09)."""
+    """P06 a P11 e P14 sobre uma imagem. `luz`: a declarada na ficha (None = não avaliar a P09)."""
     if medidas.vazia(img):
         return [achado(ERRO, alvo, local, "imagem toda transparente", "algum pixel opaco", "desenhe a peça")]
     m = medidas.arredondar(medidas.medir(img, quadros))
@@ -249,6 +253,9 @@ def regras_estatisticas(alvo, local, img, perfil, lim, luz=None, quadros=None):
             and m["emenda"] > lim.emenda:
         add("P11", f"emenda {_n(m['emenda'])}x o maior degrau interno", f"até {_n(lim.emenda)} (p95 {cat})",
             "aproxime os tons das bordas opostas; confira o mosaico na prancha")
+    if lim.halo is not None and m["halo"] is not None and m["halo"] < lim.halo:
+        add("P14", f"halo {_n(m['halo'])}: o claro encosta no escuro", f"pelo menos {_n(lim.halo)} (p10 {cat})",
+            "cerque cada pixel claro com os tons claros da rampa; o escuro vem só depois deles")
     return out
 
 

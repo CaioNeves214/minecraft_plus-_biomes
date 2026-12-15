@@ -1,0 +1,36 @@
+id = "block/crystal_cluster"
+perfil = "planta"
+familia = "cristal"
+uso = "Cristal azul do chão, 4ª fase, adulta: a única que o jogador coleta; mistério: corpo escuro e luz que se junta nas pontas. Aqui a raiz e as faces de sombra (não brilham)"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/amethyst_cluster", "minecraft:block/amethyst_cluster", "minecraft:block/pointed_dripstone_up_tip"]
+
+[simbolos]
+a = "cristal.1"
+b = "cristal.2"
+c = "cristal.3"
+d = "cristal.4"
+
+[[quadro]]
+grade = """
+................
+......d.........
+.....dd.........
+....dddd........
+....dddd........
+....ddddd.......
+....ddddd.......
+....ddddd......d
+....ddddd....ddd
+dd..ddddd...dddd
+ddddddddc..ddddd
+ddddcdddc.ddddd.
+ddddccddcdcdddc.
+.dddccdcdbddcddd
+.ddddbdbbaddddd.
+..dcbdbaaaddddd.
+"""
+
+[[excecao]]
+regra = "P12"
+motivo = "base e brilho são camadas da mesma peça, desenhadas uma sobre a outra"
