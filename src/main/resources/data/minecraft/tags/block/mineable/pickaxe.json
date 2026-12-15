@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "newbiomesplux:small_crystal_bud",
+    "newbiomesplux:medium_crystal_bud",
+    "newbiomesplux:large_crystal_bud",
+    "newbiomesplux:crystal_cluster"
+  ]
+}

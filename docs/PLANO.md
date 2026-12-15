@@ -1,11 +1,11 @@
 # Plano da etapa 1: o lugar
 
-**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B e C concluídos, com o relevo, os halos e a névoa aprovados pelo
-autor no jogo. Bloco D: direção de arte, paletas e texturas aprovadas pelo autor e publicadas no mod
-([inventário](texturas/README.md)); falta conferir no jogo. A cortina e o cogumelo têm a luz em degradê, desenhada em
-cor. O cristal deixou de ser bloco: o cubo antigo saiu do código, e as texturas das quatro fases (broto pequeno, médio,
-grande e aglomerado) estão prontas; criar os quatro blocos e gerá-los no mundo é o próximo passo. A ametista do jogo já
-nasce no chão da floresta e do vale, rara e em qualquer fase, e o geodo de ametista saiu da floresta.
+**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B, C e D concluídos, com o relevo, os halos, a névoa, as
+texturas, a noite local, as árvores da floresta e o cristal aprovados pelo autor no jogo. O próximo é o bloco E (tarefa 9).
+No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
+cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
+crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
+jogo também nasce no chão da floresta e do vale, rara e em qualquer fase, e o geodo de ametista saiu da floresta.
 
 **Objetivo:** criar um mundo novo, usar `/locate biome`, andar até a floresta e reconhecer os quatro conceitos no jogo.
 Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md) e as etapas seguintes, em
@@ -39,7 +39,7 @@ Cada um existe como bloco no inventário criativo, para testar. Nenhum outro ite
 | Folhas azuis | Copas | 0 |
 | Folhas roxas | Copas | 0 |
 | Cortina luminosa | Trepadeira pendente das copas | 9 |
-| Cristal azul, em quatro fases (próximo passo; só as texturas existem) | Chão da floresta e do vale; nas pontas da copa, em aberto | 10 |
+| Cristal azul, em quatro fases | Chão da floresta e do vale; nas pontas da copa, em aberto | 4, 6, 8 e 10, crescendo com a fase |
 | Cogumelo azul | A planta da etapa | 7 |
 
 Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5. A camada é cinza,
@@ -184,7 +184,8 @@ do jogo sem o mod.
 Provisório: terra, pedra e musgo do jogo embaixo do solo azul e no paredão, e nenhum mob nos três biomas. As texturas
 aprovadas ficam no próprio mod; o pacote de rascunho `run/resourcepacks/arte-rascunho` serve só para conferir peças
 novas antes da aprovação. A densidade das árvores (5 tentativas por
-chunk), a das cortinas e a dos esporos são primeiras escolhas, para ajustar olhando.
+chunk), a das cortinas, a dos esporos e a dos cristais (uma mancha a cada 2 chunks, cerca de 1 cristal por chunk) são
+primeiras escolhas, para ajustar olhando.
 
 O Sodium é carregado de `run/mods`, para onde o Gradle o copia. Pelo caminho comum de dependências ele aparecia na lista
 de mods sem estar ativo. O servidor de desenvolvimento usa `run/server`.

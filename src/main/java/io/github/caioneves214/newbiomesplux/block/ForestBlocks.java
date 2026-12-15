@@ -2,6 +2,7 @@ package io.github.caioneves214.newbiomesplux.block;
 
 import io.github.caioneves214.newbiomesplux.NewBiomesPlux;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -64,6 +65,19 @@ public final class ForestBlocks {
             .lightLevel(state -> 7)
             .pushReaction(PushReaction.DESTROY)
     );
+    /** The blue crystal, in its four stages. Only the grown cluster drops anything: itself. */
+    public static final DeferredBlock<AmethystClusterBlock> SMALL_CRYSTAL_BUD = crystal(
+        "small_crystal_bud", 6.0F, 4.0F, 4, SoundType.SMALL_AMETHYST_BUD, false
+    );
+    public static final DeferredBlock<AmethystClusterBlock> MEDIUM_CRYSTAL_BUD = crystal(
+        "medium_crystal_bud", 8.0F, 3.0F, 6, SoundType.MEDIUM_AMETHYST_BUD, false
+    );
+    public static final DeferredBlock<AmethystClusterBlock> LARGE_CRYSTAL_BUD = crystal(
+        "large_crystal_bud", 11.0F, 2.0F, 8, SoundType.LARGE_AMETHYST_BUD, false
+    );
+    public static final DeferredBlock<AmethystClusterBlock> CRYSTAL_CLUSTER = crystal(
+        "crystal_cluster", 15.0F, 1.0F, 10, SoundType.AMETHYST_CLUSTER, true
+    );
 
     static {
         ITEMS.registerSimpleBlockItem(BLUE_SOIL);
@@ -72,9 +86,36 @@ public final class ForestBlocks {
         ITEMS.registerSimpleBlockItem(PURPLE_LEAVES);
         ITEMS.registerSimpleBlockItem(GLOW_CURTAIN);
         ITEMS.registerSimpleBlockItem(BLUE_MUSHROOM);
+        ITEMS.registerSimpleBlockItem(SMALL_CRYSTAL_BUD);
+        ITEMS.registerSimpleBlockItem(MEDIUM_CRYSTAL_BUD);
+        ITEMS.registerSimpleBlockItem(LARGE_CRYSTAL_BUD);
+        ITEMS.registerSimpleBlockItem(CRYSTAL_CLUSTER);
     }
 
     private ForestBlocks() {
+    }
+
+    /**
+     * Grows on any face, like the game's amethyst, whose block it reuses: shape, water, sounds and the chime when hit.
+     *
+     * @param height how tall the stage is drawn, in pixels
+     * @param inset  how far its outline stays from the sides of the block, in pixels
+     */
+    private static DeferredBlock<AmethystClusterBlock> crystal(
+        String name, float height, float inset, int light, SoundType sound, boolean drops
+    ) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLUE)
+            .forceSolidOn()
+            .noOcclusion()
+            .sound(sound)
+            .strength(1.5F)
+            .lightLevel(state -> light)
+            .pushReaction(PushReaction.DESTROY);
+        if (!drops) {
+            properties.noLootTable();
+        }
+        return BLOCKS.registerBlock(name, props -> new AmethystClusterBlock(height, inset, props), properties);
     }
 
     public static void register(IEventBus modBus) {

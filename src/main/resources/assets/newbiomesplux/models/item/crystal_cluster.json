@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "newbiomesplux:block/crystal_cluster",
+    "layer1": "newbiomesplux:block/crystal_cluster_glow"
+  },
+  "display": {
+    "head": {
+      "translation": [
+        0,
+        14,
+        -5
+      ]
+    }
+  }
+}

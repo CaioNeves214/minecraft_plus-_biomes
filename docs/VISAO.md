@@ -21,7 +21,7 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
-| Cristal azul | **Não é bloco**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase |
+| Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase |
 | Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
 
 ## Referências

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -20,9 +21,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -169,6 +172,51 @@ class WorldgenTest {
             BoundingBox mineshaft = village.moved(-60, 40 - forest.rimY(), 0);
             assertFalse(forests.collidesWith(mineshaft), "under the forest floor");
             assertTrue(forests.collidesWith(mineshaft.moved(-170, 0, 0)), "through the valley");
+        }
+    }
+
+    /** Under the canopies too: the crystals look for the ground below the leaves. */
+    @Test
+    void crystalsGrowOnTheGroundOfTheForestAndTheValley() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forests forests = forestsOf(level);
+            Forest forest = nearestForest(forests);
+            Set<Block> crystals = Set.of(
+                ForestBlocks.SMALL_CRYSTAL_BUD.get(), ForestBlocks.MEDIUM_CRYSTAL_BUD.get(),
+                ForestBlocks.LARGE_CRYSTAL_BUD.get(), ForestBlocks.CRYSTAL_CLUSTER.get()
+            );
+            Map<String, Integer> found = new HashMap<>();
+            Set<Block> stages = new HashSet<>();
+
+            // A band three chunks wide, from the middle of the valley to the edge of the forest.
+            ChunkPos centre = new ChunkPos(new BlockPos(forest.x(), 0, forest.z()));
+            int chunks = 0;
+            for (int dx = 0; dx <= ForestSizes.BORDER_MAX / 16; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    ChunkAccess chunk = level.getChunk(centre.x + dx, centre.z + dz);
+                    chunks++;
+                    for (BlockPos pos : BlockPos.betweenClosed(
+                        chunk.getPos().getMinBlockX(), forest.valleyY() - 4, chunk.getPos().getMinBlockZ(),
+                        chunk.getPos().getMaxBlockX(), forest.rimY() + 8, chunk.getPos().getMaxBlockZ()
+                    )) {
+                        BlockState state = chunk.getBlockState(pos);
+                        if (crystals.contains(state.getBlock())) {
+                            String where = state + " at " + pos;
+                            assertTrue(chunk.getBlockState(pos.below()).is(BlockTags.DIRT), "not on the ground: " + where);
+                            // A patch can spill a few blocks past the edge of the forest, as the game's own do.
+                            ForestZone zone = forests.shape().zoneAt(forest, pos.getX(), pos.getZ());
+                            found.merge(zone == null ? "OUTSIDE" : zone.name(), 1, Integer::sum);
+                            stages.add(state.getBlock());
+                        }
+                    }
+                }
+            }
+
+            System.out.println("Crystals in " + chunks + " chunks: " + found);
+            assertTrue(found.getOrDefault("FOREST", 0) >= chunks / 4, "too few in the forest: " + found);
+            assertTrue(found.getOrDefault("VALLEY", 0) > 0, "none in the valley: " + found);
+            assertEquals(crystals, stages, "every stage grows");
         }
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "newbiomesplux:block/glow_cross",
+  "textures": {
+    "cross": "newbiomesplux:block/medium_crystal_bud",
+    "glow": "newbiomesplux:block/medium_crystal_bud_glow"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/amethyst_bud",
+  "textures": {
+    "layer0": "newbiomesplux:block/medium_crystal_bud",
+    "layer1": "newbiomesplux:block/medium_crystal_bud_glow"
+  }
+}

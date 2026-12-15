@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.Vec3;
@@ -114,9 +115,13 @@ final class HaloFinder {
         for (int y = 0; y < SectionPos.SECTION_SIZE; y++) {
             for (int z = 0; z < SectionPos.SECTION_SIZE; z++) {
                 for (int x = 0; x < SectionPos.SECTION_SIZE; x++) {
-                    Glow glow = Glow.of(section.getBlockState(x, y, z));
+                    BlockState state = section.getBlockState(x, y, z);
+                    Glow glow = Glow.of(state);
                     if (glow != null) {
-                        lights.add(new Halo(glow, pos.minBlockX() + x + 0.5, pos.minBlockY() + y + glow.height(), pos.minBlockZ() + z + 0.5, 1, false));
+                        Vec3 light = glow.lightIn(state);
+                        lights.add(new Halo(
+                            glow, pos.minBlockX() + x + light.x, pos.minBlockY() + y + light.y, pos.minBlockZ() + z + light.z, 1, false
+                        ));
                     }
                 }
             }

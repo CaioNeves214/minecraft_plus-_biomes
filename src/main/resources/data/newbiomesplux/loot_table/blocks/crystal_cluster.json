@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "newbiomesplux:blocks/crystal_cluster",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "newbiomesplux:crystal_cluster"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}
