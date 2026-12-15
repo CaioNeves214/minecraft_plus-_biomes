@@ -51,6 +51,7 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            gameDirectory = project.file('run/server')   // apart from the client's, where Sodium is: it breaks a server
         }
 
         configureEach {
@@ -73,12 +74,15 @@ neoForge {
 }
 
 // localRuntime = present in the dev runs, never published as a dependency of the mod.
+// devSodium = the same, but loaded from run/mods, as players have it. On the classpath the game takes Sodium's outer jar
+// for the mod: it shows up in the mod list, but the real mod inside never loads.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    devSodium
 }
 
 dependencies {
-    localRuntime "maven.modrinth:sodium:${sodium_version}"
+    devSodium "maven.modrinth:sodium:${sodium_version}"
     localRuntime "maven.modrinth:lithium:${lithium_version}"
     localRuntime "maven.modrinth:ferrite-core:${ferritecore_version}"
 
@@ -104,6 +108,16 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+var copySodium = tasks.register('copySodium', Copy) {
+    from configurations.devSodium
+    into 'run/mods'
+    rename { 'sodium-dev.jar' }   // one name for every version, so that an update replaces the old one
+}
+neoForge.ideSyncTask copySodium
+tasks.named { it == 'runClient' }.configureEach {
+    dependsOn copySodium
+}
 
 tasks.named('test', Test) {
     useJUnitPlatform()

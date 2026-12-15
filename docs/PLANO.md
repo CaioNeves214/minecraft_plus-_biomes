@@ -1,6 +1,7 @@
 # Plano da etapa 1: o lugar
 
-**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A e B concluídos, com o relevo aprovado pelo autor no jogo. O próximo é o C.
+**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B e C concluídos, com o relevo, os halos e a névoa aprovados pelo
+autor no jogo. O próximo é o bloco D.
 
 **Objetivo:** criar um mundo novo, usar `/locate biome`, andar até a floresta e reconhecer os quatro conceitos no jogo.
 Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md) e as etapas seguintes, em
@@ -124,7 +125,10 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 | Vale | 24 | 160 |
 
 - Distância e cor vêm dos eventos `ViewportEvent.RenderFog` e `ComputeFogColor`. A cor parte de `#253561`.
-- A passagem de uma zona para outra é gradual, e a árvore se revela nos últimos blocos antes da borda.
+- A passagem de uma zona para outra é gradual. Entrando, a névoa engrossa ao longo de uns 48 blocos. Rumo ao vale, ela
+  começa a abrir uns 36 blocos antes da borda e chega aberta nela, para o fundo e a árvore já aparecerem e o buraco não
+  parecer sem fundo. Entre o paredão e o vale, a passagem leva 16 blocos. Depois de um teletransporte, leva cerca de um
+  segundo e meio para assentar.
 - A distância de visão do jogador limita tudo: ver a árvore da borda exige pelo menos 8 chunks.
 
 ### 7. Noite local
@@ -136,10 +140,16 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 
 ### 8. Halos e esporos
 
-- O cliente procura blocos luminosos até 48 blocos do jogador, em fatias por tick, e desenha um halo em cada um com
-  mistura aditiva e sem aplicar a névoa.
-- **De perto o halo é pequeno e fraco; de longe é maior e difuso.** Troncos e terreno tapam o halo.
-- Limite de 400 halos, com os mais próximos primeiro e os vizinhos agrupados. O jogador pode reduzir na configuração.
+- O cliente procura blocos luminosos até 48 blocos do jogador, em fatias por tick, e desenha um halo em cada um. Uma luz
+  nova leva até meio segundo para ganhar o seu.
+- Cada halo é uma esfera de ar iluminado. Um shader soma a luz entre o olho e o que estiver desenhado em cada ponto da
+  tela. Por isso troncos e terreno tapam o halo, e o chão o corta com suavidade. A luz se soma sem estourar para o branco.
+- **Quem abre o halo é a névoa.** No ar limpo ele é pequeno e fraco; onde a névoa esconde o bloco, é maior e difuso. No
+  vale as luzes são pontos nítidos, como nos conceitos 3 e 4, e o clarão só existe na floresta.
+- De longe, luzes vizinhas da mesma cor viram um halo só. Cegueira, escuridão, lava e neve fofa escondem os halos.
+- Limite de 400 halos, com os mais próximos primeiro. O jogador pode reduzir na configuração, e 0 desliga. Passando do
+  limite, o alcance encolhe: conferir na tarefa 8, quando as copas tiverem cortinas.
+- A cor do halo fica separada da textura do bloco, para a fase vermelha.
 - Os esporos usam a partícula de ambiente do próprio bioma, com textura nova.
 
 ## Tarefas
@@ -165,7 +175,12 @@ O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 99,5% da zona 1 sem degrau de 2 blocos, e o terreno de fora igual ao
 do jogo sem o mod.
 
-Provisório até as tarefas 6 a 8: grama, terra, pedra e musgo do jogo, cores dos biomas e nenhum mob nos três biomas.
+Provisório até as tarefas 6 a 8: grama, terra, pedra e musgo do jogo, cores dos biomas e nenhum mob nos três biomas. Do
+bloco C, também o cogumelo azul e o cristal, com texturas do jogo, a distribuição dos cogumelos e a névoa, que ainda
+não tem a noite local e deixa ver as estrelas.
+
+O Sodium é carregado de `run/mods`, para onde o Gradle o copia. Pelo caminho comum de dependências ele aparecia na lista
+de mods sem estar ativo. O servidor de desenvolvimento usa `run/server`.
 
 ### Quando trocar de nível
 
@@ -199,7 +214,7 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 
 | Risco | Sinal | Saída |
 | :--- | :--- | :--- |
-| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Menos halos, agrupados por região |
+| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. Medir de novo com as árvores |
 | Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
 | Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |

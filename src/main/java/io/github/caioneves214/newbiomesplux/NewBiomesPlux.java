@@ -1,6 +1,7 @@
 package io.github.caioneves214.newbiomesplux;
 
 import com.mojang.logging.LogUtils;
+import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import io.github.caioneves214.newbiomesplux.worldgen.ForestTerrainCarver;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,7 @@ public final class NewBiomesPlux {
     public NewBiomesPlux(IEventBus modBus) {
         LOGGER.info("New Biomes Plux+ loading");
         CARVERS.register(modBus);
+        ForestBlocks.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

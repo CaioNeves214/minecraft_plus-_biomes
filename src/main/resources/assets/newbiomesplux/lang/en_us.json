@@ -1,0 +1,9 @@
+{
+  "block.newbiomesplux.blue_mushroom": "Blue Mushroom",
+  "block.newbiomesplux.crystal": "Crystal",
+  "newbiomesplux.configuration.title": "New Biomes Plux+",
+  "newbiomesplux.configuration.section.newbiomesplux.client.toml": "Graphics",
+  "newbiomesplux.configuration.section.newbiomesplux.client.toml.title": "Graphics",
+  "newbiomesplux.configuration.maxHalos": "Light halos",
+  "newbiomesplux.configuration.maxHalos.tooltip": "How many halos of light to draw at most, nearest first. 0 turns them off."
+}
