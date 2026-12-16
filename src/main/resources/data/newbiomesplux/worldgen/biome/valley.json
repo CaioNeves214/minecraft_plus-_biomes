@@ -75,7 +75,9 @@
       "minecraft:glow_lichen",
       "newbiomesplux:valley_blue_mushrooms",
       "newbiomesplux:valley_amethyst",
-      "newbiomesplux:valley_crystals"
+      "newbiomesplux:valley_crystals",
+      "newbiomesplux:valley_grass",
+      "newbiomesplux:valley_ferns"
     ]
   ]
 }

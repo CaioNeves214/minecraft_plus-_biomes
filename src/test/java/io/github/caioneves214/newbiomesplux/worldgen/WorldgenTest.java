@@ -608,6 +608,66 @@ public class WorldgenTest {
         }
     }
 
+    /**
+     * The game's short grass and ferns, one block tall, on the ground of the three zones, under the canopies too. Never the
+     * tall ones, two blocks high.
+     */
+    @Test
+    void grassAndFernsGrowInTheThreeZones() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forests forests = forestsOf(level);
+            Forest forest = nearestForest(forests);
+            Map<String, Integer> grass = new HashMap<>();
+            Map<String, Integer> ferns = new HashMap<>();
+            Map<String, Integer> ground = new HashMap<>();
+            int underLeaves = 0;
+
+            // A band three chunks wide, from the middle of the valley to the edge of the forest.
+            ChunkPos centre = new ChunkPos(new BlockPos(forest.x(), 0, forest.z()));
+            for (int dx = 0; dx <= ForestSizes.BORDER_MIN / 16; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    ChunkAccess chunk = level.getChunk(centre.x + dx, centre.z + dz);
+                    for (BlockPos pos : BlockPos.betweenClosed(
+                        chunk.getPos().getMinBlockX(), forest.valleyY() - 4, chunk.getPos().getMinBlockZ(),
+                        chunk.getPos().getMaxBlockX(), forest.rimY() + 8, chunk.getPos().getMaxBlockZ()
+                    )) {
+                        BlockState state = chunk.getBlockState(pos);
+                        assertFalse(state.is(Blocks.TALL_GRASS) || state.is(Blocks.LARGE_FERN), () -> "a plant two blocks tall at " + pos);
+                        ForestZone zone = forests.shape().zoneAt(forest, pos.getX(), pos.getZ());
+                        if (zone == null) {
+                            continue;
+                        }
+                        if (state.is(ForestBlocks.BLUE_SOIL.get()) && chunk.getBlockState(pos.above()).isAir()) {
+                            ground.merge(zone.name(), 1, Integer::sum);
+                        }
+                        boolean isGrass = state.is(Blocks.SHORT_GRASS);
+                        boolean isFern = state.is(Blocks.FERN);
+                        if (isGrass || isFern) {
+                            assertTrue(chunk.getBlockState(pos.below()).is(BlockTags.DIRT), () -> state + " not on the ground at " + pos);
+                            (isGrass ? grass : ferns).merge(zone.name(), 1, Integer::sum);
+                            // Leaves above it, within a tree's height: it grew in the shade of a canopy.
+                            for (int up = 2; up <= ForestSizes.TREE_MAX_HEIGHT && pos.getY() + up < forest.rimY() + 8; up++) {
+                                if (chunk.getBlockState(pos.above(up)).is(BlockTags.LEAVES)) {
+                                    underLeaves++;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            System.out.println("Plants: short grass " + grass + ", ferns " + ferns + ", open ground " + ground + ", under leaves " + underLeaves);
+            for (ForestZone zone : ForestZone.values()) {
+                assertTrue(grass.getOrDefault(zone.name(), 0) > 0, "no short grass in the " + zone);
+                assertTrue(ferns.getOrDefault(zone.name(), 0) > 0, "no ferns in the " + zone);
+            }
+            assertTrue(grass.get("FOREST") > ferns.get("FOREST"), "more ferns than grass");
+            assertTrue(underLeaves > 20, "only " + underLeaves + " plants under the canopies");
+        }
+    }
+
     @Test
     void onlyTheNoiseOverworldHasForests() throws Exception {
         try (WorldgenTestServer server = WorldgenTestServer.start(this.folder.resolve("normal"), WorldPresets.NORMAL, 1L)) {

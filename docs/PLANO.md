@@ -27,7 +27,8 @@ Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md)
 ## O que entra e o que fica fora
 
 **Entra:** três zonas com relevo, árvore central com raízes, uma árvore de floresta, uma planta (cogumelo azul),
-cachoeiras, céu, névoa, halos e esporos.
+cachoeiras, céu, névoa, halos e esporos. Nas três zonas, a grama baixa e a samambaia do jogo, de 1 bloco, tingidas de
+azul pela cor do bioma: a grama na densidade da planície, a samambaia mais rara. Nenhuma planta de 2 blocos.
 
 **Fica fora:** mobs, vaga-lumes, baú e loot, grito e fase vermelha, cogumelos que lançam, outras plantas, pedra
 própria no paredão (usa pedra e musgo do jogo), sons e integração com o mod de stealth.
@@ -176,6 +177,8 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 - Copas próximas, para fechar a mata, com seis trilhas menos densas, uma acima de cada raiz.
 - O cogumelo aparece em grupos na floresta e espalhado no vale. No vale, cogumelos, cristais e ametista procuram o chão
   também embaixo da copa da árvore central.
+- Grama baixa e samambaia cobrem o chão das três zonas, também embaixo das copas, depois dos cogumelos e cristais, para
+  não tomar o lugar deles.
 
 ### 6. Névoa
 

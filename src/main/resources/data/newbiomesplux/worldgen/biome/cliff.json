@@ -72,7 +72,9 @@
     [],
     [],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "newbiomesplux:cliff_grass",
+      "newbiomesplux:cliff_ferns"
     ]
   ]
 }

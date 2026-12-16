@@ -76,7 +76,9 @@
       "minecraft:glow_lichen",
       "newbiomesplux:forest_blue_mushrooms",
       "newbiomesplux:forest_amethyst",
-      "newbiomesplux:forest_crystals"
+      "newbiomesplux:forest_crystals",
+      "newbiomesplux:forest_grass",
+      "newbiomesplux:forest_ferns"
     ]
   ]
 }
