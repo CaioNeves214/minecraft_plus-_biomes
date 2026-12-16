@@ -42,11 +42,11 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * A real server with a new world, for tests only: no window, no network, no players, no ticks. Same approach as the
  * game's own GameTestServer, but with the terrain of a normal world instead of a flat one.
  */
-final class WorldgenTestServer extends MinecraftServer {
+public final class WorldgenTestServer extends MinecraftServer {
     private final LocalSampleLogger tickTimes = new LocalSampleLogger(1);
 
     /** Starts on the calling thread, which becomes the server's thread. Close it when done. */
-    static WorldgenTestServer start(Path folder, ResourceKey<WorldPreset> preset, long seed) throws Exception {
+    public static WorldgenTestServer start(Path folder, ResourceKey<WorldPreset> preset, long seed) throws Exception {
         LevelStorageSource.LevelStorageAccess storage = LevelStorageSource.createDefault(folder).createAccess("world");
         PackRepository packs = ServerPacksSource.createPackRepository(storage);
         packs.reload();

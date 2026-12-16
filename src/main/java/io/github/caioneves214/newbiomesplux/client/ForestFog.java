@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
@@ -94,10 +95,23 @@ final class ForestFog {
             return;
         }
 
+        float[] fog = distances(shares, event.getNearPlaneDistance(), event.getFarPlaneDistance());
+        if (fog != null) {
+            event.setNearPlaneDistance(fog[0]);
+            event.setFarPlaneDistance(fog[1]);
+            event.setFogShape(FogShape.SPHERE);
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * Where the fog starts and where it hides everything, from the share of each zone around the camera and the game's
+     * own fog. Null when the game's fog is already closer: blindness, darkness and the like close the view further.
+     */
+    @Nullable
+    static float[] distances(float[] shares, float gameStart, float gameEnd) {
         // Mixed by ratio rather than by difference: from 192 to 32 blocks, halfway is 78, not 112. Otherwise the fog would
         // only show in the last steps.
-        float gameStart = event.getNearPlaneDistance();
-        float gameEnd = event.getFarPlaneDistance();
         double start = shares[0] * Math.log1p(gameStart);
         double end = shares[0] * Math.log1p(gameEnd);
         for (int i = 0; i < ZONES.length; i++) {
@@ -107,13 +121,7 @@ final class ForestFog {
         }
 
         float far = (float)Math.expm1(end);
-        // Blindness, darkness and the like close the view further: theirs wins.
-        if (far < gameEnd) {
-            event.setNearPlaneDistance(Math.min((float)Math.expm1(start), far));
-            event.setFarPlaneDistance(far);
-            event.setFogShape(FogShape.SPHERE);
-            event.setCanceled(true);
-        }
+        return far < gameEnd ? new float[] {Math.min((float)Math.expm1(start), far), far} : null;
     }
 
     private void setColor(ViewportEvent.ComputeFogColor event) {
@@ -151,7 +159,7 @@ final class ForestFog {
      * the forest, the wide one how open the fog is toward the valley, and the narrow one whether it is the cliff's fog or
      * the valley's, when it has either.
      */
-    private static float[] shares(ClientLevel level, Vec3 eye) {
+    static float[] shares(LevelReader level, Vec3 eye) {
         int reach = Math.max(ENTRY_RADIUS, OPENING_RADIUS);
         int entrySamples = 0;
         int inForest = 0;

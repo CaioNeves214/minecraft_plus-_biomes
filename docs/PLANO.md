@@ -4,7 +4,8 @@
 texturas, a noite local, as árvores da floresta, o cristal, a árvore central, as raízes e as cachoeiras aprovados pelo
 autor no jogo (seções 3 e 4). As raízes e as cachoeiras estão na segunda versão, pedida pelo autor: raízes enterradas
 que afloram como barricadas, e cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do
-próprio jogo. Falta o bloco F: ajuste fino e medição.
+próprio jogo. O bloco F está em andamento: os critérios 1 a 7, 9 e 10 estão medidos e cumpridos ([medição](#medição-do-bloco-f)).
+Falta o autor medir o 8 no jogo, com o medidor de halos.
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -45,6 +46,9 @@ Cada um existe como bloco no inventário criativo, para testar. Nenhum outro ite
 | Cristal azul, em quatro fases | Chão da floresta e do vale; olhos da árvore central | 4, 6, 8 e 10, crescendo com a fase |
 | Cogumelo azul | A planta da etapa | 7 |
 | Folhas com veios de luz, azuis e roxas | Traçados de luz na copa da árvore central | 8 |
+
+Além deles, a **luz da copa** (`canopy_light`), sem item: a luz invisível do jogo, nível 15, mas que cede como o ar.
+A do jogo segura explosão como rocha-matriz e trava pistão, e ninguém veria por quê (bloco F, critério 3).
 
 Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5. A camada é cinza,
 desenhada por cima da base com luz cheia, e o cliente a tinge com a cor de cada bloco (`GlowColors`). Os esporos seguem
@@ -145,7 +149,7 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
   por baixo, como nos conceitos. As cortinas pendem em fios, cheias na borda da copa e ralas embaixo do meio dela.
 - **Olhos:** dois pares de cristais embutidos na copa, um par em cada bulbo, olhando para lados opostos.
 - **A copa chama o jogador.** Da borda do vale ela é a coisa mais brilhante do lugar, como nos conceitos:
-  - **luz por dentro:** a luz invisível do próprio jogo, a cada 3 blocos, logo por dentro da casca de folhas, para o
+  - **luz por dentro:** a luz da copa, invisível como a do jogo, a cada 3 blocos, logo por dentro da casca de folhas, para o
     roxo e o azul aparecerem à noite;
   - **traçados de luz:** linhas sinuosas de folhas com veios de luz, um fungo luminoso que corre sobre as folhas,
     roxas nas folhas roxas e azuis nas azuis. A camada de brilho é neutra e o jogo a tinge, então fica vermelha na fuga;
@@ -186,7 +190,7 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
   começa a abrir uns 36 blocos antes da borda e chega aberta nela, para o fundo e a árvore já aparecerem e o buraco não
   parecer sem fundo. Entre o paredão e o vale, a passagem leva 16 blocos. Depois de um teletransporte, leva cerca de um
   segundo e meio para assentar.
-- A distância de visão do jogador limita tudo: ver a árvore da borda exige pelo menos 8 chunks.
+- A distância de visão do jogador limita tudo: ver a árvore inteira da borda exige 10 chunks (medido no bloco F).
 
 ### 7. Noite local
 
@@ -242,6 +246,15 @@ raízes em pelo menos 85% do vale a até 12 blocos e em todo o vale a até 30, o
 três cachoeiras com água sem falha do fundo do poço à borda, bacia e rocha para sair no alto. Com `NBP_PICTURES`,
 o teste também desenha o mapa da cobertura de cada seed.
 
+O mesmo `./gradlew test` confere os critérios 3, 5 e 6. Um jogador sem janela, em sobrevivência, cava em cada zona,
+atravessa o tronco e passa por baixo dele, constrói, explode TNT, joga pérola e plana de élitro, e cada bloco do mod quebra
+e resiste a explosão como o do jogo que ele representa (`FreedomTest`). A névoa e os chunks desenhados são calculados
+como o cliente faz, sobre os biomas de um mundo de verdade (`ForestViewTest`). O critério 7 leva 6 minutos e depende do
+relógio, então só roda quando pedido: `NBP_MEASURE=1 ./gradlew test --tests '*GenerationCostTest' --rerun`.
+O critério 8 é medido no jogo, parado diante da cena, com `/newbiomesplux halometer`. O comando desliga e liga os halos
+em turnos de 8 segundos durante um minuto e diz no chat quanto eles custam. Durante a medição ele tira o limite de
+quadros e a sincronia vertical, e depois os devolve.
+
 `NBP_PICTURES=<pasta> ./gradlew test --tests '*ForestPicturesTest' --rerun` desenha a árvore de uma seed (`NBP_SEED`,
 1 se faltar) dos pontos de vista dos conceitos, de dia e à noite, mais as raízes na altura dos olhos e do alto, uma
 cachoeira de frente, dos lados, da borda e de cima, junto do riacho, um mapa visto de cima e um corte lateral. É um
@@ -285,11 +298,23 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
    lugar, porque o jogo sorteia a decoração pela lista completa de biomas.
 10. Servidor dedicado inicia sem erro.
 
+### Medição do bloco F
+
+| # | Como | Resultado |
+| :--- | :--- | :--- |
+| 1, 2, 4, 9 | Blocos B a E | Cumpridos |
+| 3 | `FreedomTest`, seed 1 | Cumprido. Todo bloco do mod quebra no mesmo tempo, com cada ferramenta, e resiste a explosão como o do jogo. Duas correções: o solo azul tinha a dureza da terra (0,5) e passou à da grama (0,6); a luz invisível da copa segurava explosão e travava pistão, e virou a luz da copa. Da rocha-matriz ao céu, nada é inquebrável nem obstáculo invisível. TNT abre cratera nas três zonas, no tronco, sobre a copa e dentro dela. A pérola leva quem a joga na floresta, da borda ao vale e contra o tronco. O élitro atravessa a floresta inteira pelo alto e desce da borda ao vale |
+| 5 | `ForestViewTest` e `HaloTest`, 5 seeds | Cumprido. No fundo da floresta a névoa fecha em 32 blocos, então o cogumelo a 40 some. O halo dele continua a aparecer, com cerca de 3 blocos de raio, 3,3 vezes o do ar limpo |
+| 6 | `ForestViewTest`, 5 seeds, 16 pontos da borda | Cumprido. A árvore inteira cabe em 10 chunks de visão, nada dela passa do fim da névoa, e o terreno não esconde nenhum bloco do contorno. A névoa da borda ainda cobre muito: 52% a 70% no meio da árvore e até 96% nas folhas mais distantes. Por isso a copa de trás aparece sobretudo pelos halos de longe |
+| 7 | `GenerationCostTest`, 3 seeds, 1.129 chunks cada | Cumprido. A floresta mágica levou 8% menos tempo que a área mais coberta de floresta comum perto do spawn, que é de 29% a 65% floresta: +2%, −9% e −16% por seed |
+| 8 | `/newbiomesplux halometer` | Falta o autor medir no jogo |
+| 10 | `./gradlew runServer`, com o EULA aceito pelo autor | Cumprido. O servidor subiu em 4 s e desligou salvando, sem erro do mod |
+
 ## Riscos
 
 | Risco | Sinal | Saída |
 | :--- | :--- | :--- |
-| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. A árvore central tem cerca de 2.000 blocos de cortina e 2.700 de traçados, mas no máximo 41 luzes a até 24 blocos de quem anda embaixo dela (seed 1); os traçados e os brilhos usam a cota dos halos de longe. Medir de novo com as árvores |
+| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. A árvore central tem cerca de 2.000 blocos de cortina e 2.700 de traçados, mas no máximo 41 luzes a até 24 blocos de quem anda embaixo dela (seed 1); os traçados e os brilhos usam a cota dos halos de longe. Medir de novo com as árvores, no jogo, com `/newbiomesplux halometer` (critério 8) |
 | Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
 | Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |

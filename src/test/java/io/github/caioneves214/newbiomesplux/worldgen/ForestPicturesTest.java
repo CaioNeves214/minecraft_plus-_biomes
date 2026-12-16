@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -119,8 +118,8 @@ class ForestPicturesTest {
                 for (int y = forest.valleyY() - 3; y <= forest.valleyY() + ForestSizes.TREE_HEIGHT + 2; y++) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
                     // The invisible light inside the canopy has no halo.
-                    inner += state.is(Blocks.LIGHT) ? 1 : 0;
-                    if (state.getLightEmission(level, pos) > 0 && !state.is(Blocks.LIGHT)) {
+                    inner += state.is(ForestBlocks.CANOPY_LIGHT.get()) ? 1 : 0;
+                    if (state.getLightEmission(level, pos) > 0 && !state.is(ForestBlocks.CANOPY_LIGHT.get())) {
                         lights.add(pos.immutable());
                         curtains += state.is(ForestBlocks.GLOW_CURTAIN.get()) && Math.hypot(x - forest.x(), z - forest.z()) < ForestSizes.CANOPY_RADIUS + 6 ? 1 : 0;
                         threads += state.is(ForestBlocks.GLOWING_BLUE_LEAVES.get()) || state.is(ForestBlocks.GLOWING_PURPLE_LEAVES.get()) ? 1 : 0;

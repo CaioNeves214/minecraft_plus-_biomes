@@ -48,7 +48,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Generates real worlds and checks the forests in them. Slow: a few seconds per seed. */
-class WorldgenTest {
+public class WorldgenTest {
     /** From almost anywhere in the valley, a root to hide behind is at most this many blocks away. */
     private static final int COVER_REACH = 12;
     /** And nowhere farther than this. */
@@ -623,7 +623,7 @@ class WorldgenTest {
         }
     }
 
-    static Forests forestsOf(ServerLevel level) {
+    public static Forests forestsOf(ServerLevel level) {
         Forests forests = Forests.of(level.getChunkSource().randomState());
         assertNotNull(forests);
         return forests;
@@ -634,7 +634,7 @@ class WorldgenTest {
         ((ForestsHolder)level.getChunkSource().getGenerator().getBiomeSource()).newbiomesplux$setForests(null);
     }
 
-    static Forest nearestForest(Forests forests) {
+    public static Forest nearestForest(Forests forests) {
         Forest nearest = null;
         for (int x = -4; x < 4; x++) {
             for (int z = -4; z < 4; z++) {

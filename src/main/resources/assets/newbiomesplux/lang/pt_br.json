@@ -1,0 +1,6 @@
+{
+  "newbiomesplux.halometer.start": "Medindo os halos por %s segundos, desligados e ligados alternadamente. Fique parado e não mexa na tela.",
+  "newbiomesplux.halometer.busy": "Os halos já estão sendo medidos.",
+  "newbiomesplux.halometer.cancelled": "A medição dos halos parou antes do fim.",
+  "newbiomesplux.halometer.result": "Halos: %s FPS desligados, %s FPS ligados, %s halos. Custam %s%% dos quadros (+%s ms por quadro); rodadas de %s%% a %s%%. O plano aceita até 10%%."
+}

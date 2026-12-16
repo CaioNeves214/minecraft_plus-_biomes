@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -24,9 +25,10 @@ public final class ForestBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NewBiomesPlux.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NewBiomesPlux.MODID);
 
+    /** The forest's grass block: as hard as the game's, but it never spreads nor turns to dirt. */
     public static final DeferredBlock<Block> BLUE_SOIL = BLOCKS.registerSimpleBlock(
         "blue_soil",
-        BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.COLOR_BLUE).sound(SoundType.GRASS)
+        BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.COLOR_BLUE).sound(SoundType.GRASS).strength(0.6F)
     );
     /** The earth under the blue soil, without its grass: cold and grey-blue, like soil soaked in water. */
     public static final DeferredBlock<Block> BLUE_DIRT = BLOCKS.registerSimpleBlock(
@@ -83,6 +85,16 @@ public final class ForestBlocks {
             .sound(SoundType.FUNGUS)
             .lightLevel(state -> 7)
             .pushReaction(PushReaction.DESTROY)
+    );
+    /**
+     * The light inside the central tree's crown, which lights its leaves from within at night. It is the game's invisible
+     * light, but it gives way like air: explosions go through it and pistons push into it. The game's own stops an
+     * explosion like bedrock and stops a piston, which nobody could see or understand. It has no item.
+     */
+    public static final DeferredBlock<LightBlock> CANOPY_LIGHT = BLOCKS.registerBlock(
+        "canopy_light",
+        LightBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT).strength(0.0F).pushReaction(PushReaction.DESTROY).noLootTable()
     );
     /** The blue crystal, in its four stages. Only the grown cluster drops anything: itself. */
     public static final DeferredBlock<AmethystClusterBlock> SMALL_CRYSTAL_BUD = crystal(

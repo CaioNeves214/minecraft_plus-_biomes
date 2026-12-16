@@ -47,6 +47,10 @@ public final class HaloRenderer {
     private static final int FAR_SHARE = 4;
     /** How much of the forest's fog is around the camera, from 0 to 1, as {@code ForestFog} last saw it. */
     private static volatile float forestShare;
+    /** Set by {@link HaloMeter}, which turns the halos off and on to measure what they cost. */
+    private static boolean paused;
+    /** How many halos there were at the last tick, for the meter. */
+    private static int count;
     private final HaloFinder finder = new HaloFinder();
     private final Glints glints = new Glints();
     private List<Halo> halos = List.of();
@@ -66,10 +70,20 @@ public final class HaloRenderer {
         forestShare = share;
     }
 
+    /** Off as if the limit were 0, finder and glints included, so that the meter counts all they cost. */
+    static void pause(boolean pause) {
+        paused = pause;
+    }
+
+    static int count() {
+        return count;
+    }
+
     public static void register(IEventBus modBus, IEventBus gameBus) {
         HaloRenderer renderer = new HaloRenderer();
         modBus.addListener(renderer::loadShader);
         Glints.register(modBus);
+        HaloMeter.register(gameBus);
         gameBus.addListener(renderer::tick);
         gameBus.addListener(renderer::draw);
     }
@@ -86,10 +100,11 @@ public final class HaloRenderer {
     private void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         int limit = ClientConfig.MAX_HALOS.get();
-        if (minecraft.level == null || limit == 0) {
+        if (minecraft.level == null || limit == 0 || paused) {
             this.finder.clear();
             this.glints.clear();
             this.halos = List.of();
+            count = 0;
             return;
         }
 
@@ -102,6 +117,7 @@ public final class HaloRenderer {
         halos.addAll(this.finder.far(eye, far - Math.min(glints.size(), far / 2)));
         halos.addAll(glints.subList(0, Math.min(glints.size(), far / 2)));
         this.halos = halos;
+        count = halos.size();
     }
 
     private void draw(RenderLevelStageEvent event) {

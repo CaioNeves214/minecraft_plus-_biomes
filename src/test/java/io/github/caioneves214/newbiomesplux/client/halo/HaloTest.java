@@ -1,11 +1,14 @@
 package io.github.caioneves214.newbiomesplux.client.halo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
 
 class HaloTest {
@@ -21,11 +24,21 @@ class HaloTest {
         }
     }
 
-    /** Criterion 5 of the plan: a mushroom 40 blocks away, beyond the fog of the forest, still shows. */
+    /**
+     * Criterion 5 of the plan: in the forest a mushroom 40 blocks away shows only as a soft glow. Its block is gone in the
+     * fog, which closes before 40 blocks there ({@code ForestViewTest}), but its halo still shows, and it is wide: several
+     * blocks across, where the mushroom is less than one.
+     */
     @Test
-    void lightsShowBeyondTheFog() {
-        Halo alone = HaloFinder.groups(List.of(light(BLUE, 0, 0, 0))).getFirst();
-        assertTrue(alone.strength(40.0, HaloFinder.RANGE, 1.0F) > 0.3F);
+    void aMushroomFortyBlocksAwayIsOnlyASoftGlow() {
+        Glow mushroom = Glow.of(((Block)ForestBlocks.BLUE_MUSHROOM.get()).defaultBlockState());
+        assertNotNull(mushroom);
+        Halo alone = HaloFinder.groups(List.of(light(mushroom, 0, 0, 0))).getFirst();
+        double distance = 40.0;
+        assertTrue(distance < HaloFinder.RANGE && alone.isDrawnAt(distance));
+        assertTrue(alone.strength(distance, HaloFinder.RANGE, 1.0F) > 0.3F);
+        assertTrue(alone.radius(1.0F) > 2.5F, "a halo " + alone.radius(1.0F) + " blocks wide");
+        assertTrue(alone.radius(1.0F) > 3.0F * alone.radius(0.0F), "as small in the fog as in the clear air");
         assertEquals(0.0F, alone.strength(HaloFinder.RANGE, HaloFinder.RANGE, 1.0F));
     }
 

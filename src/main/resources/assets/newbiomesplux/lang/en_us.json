@@ -3,6 +3,7 @@
   "block.newbiomesplux.blue_mushroom": "Blue Mushroom",
   "block.newbiomesplux.blue_soil": "Blue Soil",
   "block.newbiomesplux.blue_dirt": "Blue Dirt",
+  "block.newbiomesplux.canopy_light": "Canopy Light",
   "block.newbiomesplux.crystal_cluster": "Blue Crystal Cluster",
   "block.newbiomesplux.forest_log": "Forest Log",
   "block.newbiomesplux.glow_curtain": "Glowing Curtain",
@@ -16,5 +17,9 @@
   "newbiomesplux.configuration.section.newbiomesplux.client.toml": "Graphics",
   "newbiomesplux.configuration.section.newbiomesplux.client.toml.title": "Graphics",
   "newbiomesplux.configuration.maxHalos": "Light halos",
-  "newbiomesplux.configuration.maxHalos.tooltip": "How many halos of light to draw at most, nearest first. 0 turns them off."
+  "newbiomesplux.configuration.maxHalos.tooltip": "How many halos of light to draw at most, nearest first. 0 turns them off.",
+  "newbiomesplux.halometer.start": "Measuring the halos for %s seconds: off and on by turns. Stand still and keep the screen as it is.",
+  "newbiomesplux.halometer.busy": "The halos are already being measured.",
+  "newbiomesplux.halometer.cancelled": "Halo measurement stopped before the end.",
+  "newbiomesplux.halometer.result": "Halos: %s FPS off, %s FPS on, %s halos. They cost %s%% of the frames (+%s ms per frame); rounds from %s%% to %s%%. The plan allows 10%%."
 }

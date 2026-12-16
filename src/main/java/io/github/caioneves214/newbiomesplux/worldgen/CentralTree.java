@@ -255,7 +255,7 @@ public final class CentralTree {
                 lowest = Math.min(lowest, y);
             } else if (distance > -ForestSizes.CANOPY_SHELL - INNER_LIGHT_DEPTH && x % INNER_LIGHT_SPACING == 0
                 && y % INNER_LIGHT_SPACING == 0 && z % INNER_LIGHT_SPACING == 0) {
-                set(chunk, pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, INNER_LIGHT));
+                set(chunk, pos, ForestBlocks.CANOPY_LIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, INNER_LIGHT));
             }
         }
 
