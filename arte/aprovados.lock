@@ -21,7 +21,7 @@ pixels = "23dd0463721f9a112a93f9d823199d3ddb1a93642d1a5d5a726f6a353a2df63e"
 
 [familias.folhas]
 peca = "block/forest_leaves"
-pixels = "6754c81b14c637fabe6445521e26c29942215a8e744dbe3fecbd6f3c613775cf"
+pixels = "e16b0a5642bf43d8b212e6235d19b8f4aa37c2a6f54f6ffd73825696a651b82e"
 
 [familias.luminoso]
 peca = "block/blue_mushroom_glow"

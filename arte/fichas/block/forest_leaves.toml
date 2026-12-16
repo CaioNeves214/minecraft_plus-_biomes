@@ -1,9 +1,9 @@
 id = "block/forest_leaves"
 perfil = "bloco"
 familia = "folhas"
-uso = "Copas: folhas pendentes, claras junto ao talo e escuras na ponta; a variante roxa troca a rampa"
+uso = "Copas: folhas inteiras, claras junto ao talo e escuras na ponta e na borda de baixo; as de trás um tom mais escuras. Buracos pequenos e espalhados, nas frestas entre folhas. Os fios de luz da árvore central caem sempre sobre folha. A variante roxa troca a rampa. Mistério: base escura, luz rara"
 luz = "neutra"
-ancoras = ["minecraft:block/jungle_leaves", "minecraft:block/mangrove_leaves", "minecraft:block/oak_leaves"]
+ancoras = ["minecraft:block/oak_leaves", "minecraft:block/azalea_leaves", "minecraft:block/cherry_leaves"]
 
 [simbolos]
 f = "azul.1"
@@ -14,22 +14,22 @@ j = "azul.5"
 
 [[quadro]]
 grade = """
-ihighjiggghhg..i
-ighgjjihhhhg....
-..gfjiihh.......
-ih...iihg......i
-hiig.ighf...i..h
-hihhgihf...jjhhh
-.ihhghhg...jihgf
-i.hhfhhf...iihgg
-hi..fhhhhh.jiggi
-hg..ggfhhgjji.ii
-hhjjjf.ggfjii.hh
-hhjjih.gff.iifgf
-.fjiih.f..hihf..
-i.jhgg...hhgg..i
-ihjhig...gggf.jj
-ihiih..hhfiii..i
+j.hhh.hih.ffgfgj
+i..ffghg.j..f.hi
+hii..gf.ji...fhh
+ghg..f.ii.jiihfg
+.f.ii.hhihiiihh.
+.ijj..ghg..hghf.
+.iihihffg....g..
+hhg.ggfffii..hi.
+ffhh.....hh..hh.
+..ggi.jji..ggggi
+..ffh.iiihh.ffgh
+.gfg...hhhf.hh.g
+jgihgf.iigiih.g.
+jih.j.gghhihhg.j
+iigjjhi.h..ggf.i
+gg.iihgf.gg..ffh
 """
 
 [[variante]]
