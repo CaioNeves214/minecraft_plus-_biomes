@@ -82,7 +82,6 @@ Quem corre sempre vence. Quem para ou erra o caminho sente a pressão.
 - Nenhum item é desligado. Quem guardou um élitro para a volta foi esperto.
 - O colapso fecha o que ficou **atrás**, nunca o caminho à frente.
 - Há sempre pelo menos duas rotas abertas.
-- Correr sobre uma raiz dá um impulso de velocidade.
 - O anel fere e atrasa, mas não mata na hora. O fantasma vermelho bate mais fraco que o azul e espera entre os golpes.
 - As luzes azuis também **pulsam na direção da saída**, para quem não distingue bem as cores.
 

@@ -85,7 +85,7 @@ class WorldgenTest {
                     int crustTop;
                     if (bent < ForestSizes.CLIFF_RADIUS || waterfall != Integer.MIN_VALUE) {
                         // The tree, its roots and the water stand on the ground; nothing of the terrain is left above it.
-                        // The waterfalls have their stones and plants, the grotto and the spring in the rock.
+                        // The waterfalls have their stones and plants, and the spring in the rock.
                         top = tree.groundY(x, z, shape.groundY(forest, x, z, 0));
                         BlockState above = chunk.getBlockState(pos.set(x, top + 1, z));
                         assertTrue(waterfall != Integer.MIN_VALUE || above.isAir() || above.getFluidState().is(FluidTags.WATER) || isTree(above),
@@ -230,11 +230,7 @@ class WorldgenTest {
             BlockPos bank = waterfall.bank();
             assertTrue(blockAt(level, chunks, bank.getX(), bank.getY(), bank.getZ()).blocksMotion(), where + ": no bank");
             assertTrue(blockAt(level, chunks, bank.getX(), bank.getY() + 1, bank.getZ()).isAir(), where + ": no room on the bank");
-            // The grotto behind the fall, and the basin halfway down.
-            BlockPos grotto = waterfall.grotto();
-            for (int h = 0; h <= 1; h++) {
-                assertFalse(blockAt(level, chunks, grotto.getX(), grotto.getY() + h, grotto.getZ()).blocksMotion(), where + ": no grotto");
-            }
+            // The basin halfway down.
             BlockPos basin = waterfall.basin();
             assertTrue(blockAt(level, chunks, basin.getX(), basin.getY(), basin.getZ()).getFluidState().is(FluidTags.WATER), where + ": no basin");
         }

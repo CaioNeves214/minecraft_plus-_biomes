@@ -1,10 +1,10 @@
 # Plano da etapa 1: o lugar
 
-**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B, C e D concluídos, com o relevo, os halos, a névoa, as
-texturas, a noite local, as árvores da floresta e o cristal aprovados pelo autor no jogo. O bloco E (tarefa 9) está
-feito e espera a conferência do autor no jogo: árvore central, raízes e cachoeiras, descritos nas seções 3 e 4. A pedido
-do autor, as raízes e as cachoeiras já estão na segunda versão: raízes enterradas que afloram como barricadas, e
-cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do próprio jogo.
+**New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A a E concluídos, com o relevo, os halos, a névoa, as
+texturas, a noite local, as árvores da floresta, o cristal, a árvore central, as raízes e as cachoeiras aprovados pelo
+autor no jogo (seções 3 e 4). As raízes e as cachoeiras estão na segunda versão, pedida pelo autor: raízes enterradas
+que afloram como barricadas, e cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do
+próprio jogo. Falta o bloco F: ajuste fino e medição.
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -121,8 +121,6 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
     para a água sair reta.
   - **Segunda queda**, separada da principal por uma coluna de rocha: cai numa bacia na metade do paredão e dali para o
     poço. Do outro lado, um fio d'água brota de uma fonte na rocha.
-  - **Gruta** atrás da queda principal, com entrada pelo lado do poço: frutas brilhantes penduradas no teto, líquen
-    brilhante nas paredes e a cortina de água na frente. É um esconderijo.
   - **Poço** de 4 de fundo onde a água cai, mais raso nas bordas, com cascalho embaixo da queda e argila na beira. Um
     riacho escoa o poço para o vale.
   - **Em volta, lá embaixo:** pedras com musgo, samambaias e capim com a cor azul do lugar, terra azul, trepadeiras e
@@ -130,8 +128,6 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
     e folhas-gotejantes na beira. Nada duro nem flutuando onde o jogador cai.
   - **Lá em cima, junto das árvores:** só azul e pedra. Solo azul e terra azul, capim e samambaias azuis, cascalho,
     argila e pedra no riacho, pedras sem musgo, e a rocha sem musgo nos 3 blocos de baixo da borda, em todo o paredão.
-  - **Folhas da copa como enfeite:** arbustos de folhas azuis ou roxas, uma parte com veios de luz, junto do riacho, nas
-    cristas do anfiteatro e na margem do poço; e folhas pendendo da borda do anfiteatro, com uma gota luminosa embaixo.
   - A água já sai como o jogo a deixaria depois de correr, então aparece de longe e não se espalha: toda água parada tem
     rocha ou água dos lados, e toda água que corre tem água embaixo. Um teste roda as regras da água em cada bloco e
     confere que nada muda e que cada planta, pedra e trepadeira se sustenta onde está.
@@ -209,7 +205,8 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
   vale as luzes são pontos nítidos, como nos conceitos 3 e 4, e o clarão só existe na floresta.
 - De longe, luzes vizinhas da mesma cor viram um halo só. Cegueira, escuridão, lava e neve fofa escondem os halos.
 - Limite de 400 halos, com os mais próximos primeiro. O jogador pode reduzir na configuração, e 0 desliga. Passando do
-  limite, o alcance encolhe: conferir na tarefa 8, quando as copas tiverem cortinas.
+  limite, o alcance encolhe. Com as copas e a árvore central, o pior caso medido é de 41 luzes a até 24 blocos (ver
+  Riscos).
 - A cor do halo fica separada da textura do bloco, para a fase vermelha.
 - Os esporos usam a partícula de ambiente do próprio bioma, com textura nova.
 - **Halos de longe.** Os traçados da árvore central também têm halo além dos 48 blocos, até 192, para a copa brilhar
@@ -242,12 +239,12 @@ O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 do jogo sem o mod. Nas mesmas 5 seeds confere a árvore: altura, largura da copa, câmara vazia com saídas para dois lados,
 um arco com vão livre em cada raiz que chega ao paredão, raiz com no máximo 4 de altura longe do tronco, cobertura de
 raízes em pelo menos 85% do vale a até 12 blocos e em todo o vale a até 30, o vale todo andável a partir da câmara, e as
-três cachoeiras com água sem falha do fundo do poço à borda, gruta, bacia e rocha para sair no alto. Com `NBP_PICTURES`,
+três cachoeiras com água sem falha do fundo do poço à borda, bacia e rocha para sair no alto. Com `NBP_PICTURES`,
 o teste também desenha o mapa da cobertura de cada seed.
 
 `NBP_PICTURES=<pasta> ./gradlew test --tests '*ForestPicturesTest' --rerun` desenha a árvore de uma seed (`NBP_SEED`,
 1 se faltar) dos pontos de vista dos conceitos, de dia e à noite, mais as raízes na altura dos olhos e do alto, uma
-cachoeira de frente, dos lados, da borda e de dentro da gruta, um mapa visto de cima e um corte lateral. É um
+cachoeira de frente, dos lados, da borda e de cima, junto do riacho, um mapa visto de cima e um corte lateral. É um
 desenho simples, sem halos nem luz suave: serve para conferir forma e escala, não acabamento.
 
 Provisório: pedra e musgo do jogo no paredão, e nenhum mob nos três biomas. Embaixo do solo azul fica a terra azul

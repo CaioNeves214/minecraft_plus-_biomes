@@ -83,8 +83,6 @@ class ForestPicturesTest {
             this.lookAt(pictures, out, "cachoeira-borda", waterfall.at(0.0, -5.0, rim + 1 + EYE), waterfall.at(-12.0, 2.0, floor), 85.0);
             // Up by the brook, where the water starts, looking towards the brink.
             this.lookAt(pictures, out, "cachoeira-alto", waterfall.at(15.0, 7.0, rim + 2 + EYE), waterfall.at(0.0, 0.0, rim - 2.0), 80.0);
-            // From inside the grotto, out through the falling water.
-            this.lookAt(pictures, out, "gruta", waterfall.at(2.5, 0.0, floor + 1 + EYE), waterfall.at(-10.0, 0.0, floor + 3.0), 80.0);
             ForestPictures.save(pictures.map(waterfall.x() - 36, waterfall.x() + 36, waterfall.z() - 36, waterfall.z() + 36, 8), out.resolve("cachoeira-mapa.png"));
             // Among the roots, at the height of the eyes and from a little above.
             this.look(pictures, out, "raizes", level, forest, root + 0.5 * between, 60.0, 2.0, 80.0, 24.0, 160.0);

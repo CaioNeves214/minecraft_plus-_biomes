@@ -166,7 +166,7 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
         }
 
         if (waterfall != null) {
-            // Its beds, its shore, the grotto and the water.
+            // Its beds, its shore, the spring and the water.
             waterfall.finish(chunk, column, x, z);
         }
     }

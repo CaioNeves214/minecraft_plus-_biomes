@@ -105,7 +105,7 @@ Exemplos dados pelo autor:
   e pedras em volta, só com blocos do jogo. Ao olhar, o jogador já pensa em pular na água para ver o que tem lá embaixo.
 - **Cores em volta da cachoeira, pedido do autor:** lá em cima, onde a água começa, junto das árvores, só o azul do
   bioma, com a grama azul, e pedra; nada verde nem marrom. Lá embaixo, no poço, pode ter blocos verdes e de outras
-  cores. As folhas brilhantes da copa também enfeitam a cachoeira.
+  cores.
 - **Terra azul, pedido do autor:** um bloco novo, a terra do solo azul sem a grama, nas camadas de baixo do bioma e de
   enfeite na cachoeira.
 
@@ -181,6 +181,8 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 **Mundo**
 - Como se desce até a zona 3.
+- O que pode haver atrás de uma cachoeira: algo elaborado, que instigue o jogador a descobrir e recompense a
+  curiosidade. A primeira tentativa, uma gruta rasa com trepadeiras, saiu por ser pouco.
 
 **Arte**
 - O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha).
@@ -198,6 +200,8 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 **Fuga**
 - Quais são os caminhos, artifícios e ferramentas que ajudam a escapar.
+- Uma subida pelo paredão mais dinâmica que nadar pela cachoeira, que é lenta e pouco divertida. Por enquanto a
+  cachoeira continua sendo a saída de emergência; o autor tem ideias para isso.
 - Como a floresta se fecha, e se o terreno volta ao normal depois.
 - O que encerra a fuga além de sair do bioma, e se existe limite de tempo.
 - O que acontece com o tesouro e com o bioma se o jogador morrer.

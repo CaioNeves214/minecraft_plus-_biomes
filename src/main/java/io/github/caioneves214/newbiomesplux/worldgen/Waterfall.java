@@ -14,9 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BigDripleafBlock;
 import net.minecraft.world.level.block.BigDripleafStemBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.TallSeagrassBlock;
@@ -40,12 +38,10 @@ import net.minecraft.world.phys.Vec3;
  *       the top and swim back up through it.</li>
  *   <li>Beside it, a rock splits off a second stream that falls in two steps, into a basin halfway down the wall and from
  *       there into the pool. On the other side a thread of water springs from the rock.</li>
- *   <li>Behind the main fall the water has hollowed out a grotto, with a way in from the side of the pool.</li>
  *   <li>A stream drains the pool into the valley. Stones, moss, ferns, vines and glowing lichen, all from the game,
  *       grow around it, and sea pickles light the bottom of the pool.</li>
  *   <li>Up at the brink, by the trees, there is only the blue of the forest and grey stone: blue soil and its earth,
- *       ferns and grass, gravel in the brook. Bushes of the canopy's leaves, some with threads of light, grow there and
- *       down by the pool, and hang over the edge of the bowl.</li>
+ *       ferns and grass, gravel in the brook.</li>
  * </ul>
  *
  * <p>The water is laid out as the game itself would leave it, so it shows from afar and never spreads: each still
@@ -66,9 +62,8 @@ public final class Waterfall {
      * opens towards the valley and meets the wall on both sides, wherever the wall runs.
      */
     private static final int RECESS = 8;
-    /** The hollow behind the main fall: how far back it goes, and its height. */
-    private static final int GROTTO_DEPTH = 3;
-    private static final int GROTTO_HEIGHT = 3;
+    /** Behind the main fall the rock goes back at least this far, as high as the brink. */
+    private static final int BACK = 3;
     /** The plunge pool, an oval in front of the falls, and the shore around it, as a share of the oval. */
     static final double POOL_CENTRE = -7.0;
     static final double POOL_ALONG = 8.0;
@@ -83,8 +78,6 @@ public final class Waterfall {
     /** Up at the brink the rock is bare for this many blocks under the top, and lichen stays this far below it. */
     private static final int BARE_RIM = 3;
     private static final int LICHEN_BELOW_RIM = 6;
-    /** Share of a bush's leaves that glow. */
-    private static final float GLOWING_LEAVES = 0.3F;
     /** Every column the waterfall shapes lies within this many blocks of its middle, along and across. */
     static final int REACH = 38;
 
@@ -138,10 +131,6 @@ public final class Waterfall {
     private record Boulder(Vec3 centre, double radius, double height, int kind) {
     }
 
-    /** A bush of the canopy's leaves, blue or purple, with a share of them glowing. */
-    private record Shrub(Vec3 centre, double radius, double height, boolean purple) {
-    }
-
     private final int x;
     private final int z;
     private final Direction outwards;
@@ -174,7 +163,6 @@ public final class Waterfall {
     private final int outflowSide;
     private final SimplexNoise shoreNoise;
     private final List<Boulder> boulders;
-    private final List<Shrub> shrubs;
 
     Waterfall(int x, int z, Direction outwards, int floorY, int rimY, long seed, Forest forest, ForestShape shape) {
         this.x = x;
@@ -250,7 +238,6 @@ public final class Waterfall {
 
         this.shoreNoise = new SimplexNoise(random);
         this.boulders = this.placeBoulders(random);
-        this.shrubs = this.placeShrubs(random);
     }
 
     /** Places the waterfall behind the place where the line of a root meets the wall. */
@@ -306,11 +293,6 @@ public final class Waterfall {
     public BlockPos bank() {
         int s = -DIVIDER;
         return new BlockPos((int)this.worldX(1, s), this.rimY, (int)this.worldZ(1, s));
-    }
-
-    /** The air behind the main fall, at the height of the player's feet. */
-    public BlockPos grotto() {
-        return new BlockPos((int)this.worldX(2, 0), this.floorY + 1, (int)this.worldZ(2, 0));
     }
 
     /** The water of the basin halfway down the wall. */
@@ -382,7 +364,7 @@ public final class Waterfall {
 
     /**
      * Finishes a column after the terrain is filled up to its ground: the beds and the shore, wet rock by the falls, the
-     * grotto, the spring and the water.
+     * spring and the water.
      */
     public void finish(ChunkAccess chunk, Column column, int x, int z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, column.ground(), z);
@@ -410,11 +392,6 @@ public final class Waterfall {
             chunk.setBlockState(pos.setY(column.ground()), surface, false);
         }
 
-        if (this.inGrotto(a, s)) {
-            for (int y = this.floorY + 1; y <= this.floorY + GROTTO_HEIGHT; y++) {
-                chunk.setBlockState(pos.setY(y), Blocks.AIR.defaultBlockState(), false);
-            }
-        }
         if (column.part() == Part.SPRING) {
             chunk.setBlockState(pos.setY(this.springY), SOURCE, false);
         }
@@ -438,9 +415,6 @@ public final class Waterfall {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (Boulder boulder : this.boulders) {
             this.drawBoulder(chunk, boulder, pos);
-        }
-        for (Shrub shrub : this.shrubs) {
-            this.drawShrub(chunk, shrub, pos);
         }
 
         for (int x = minX; x < minX + 16; x++) {
@@ -467,9 +441,6 @@ public final class Waterfall {
 
                 if ((part == Part.SHORE || part == Part.POOL) && a <= 0) {
                     this.hangFromRock(chunk, a, s, x, z, pos);
-                }
-                if (this.inGrotto(a, s)) {
-                    this.furnishGrotto(chunk, a, s, x, z, pos);
                 }
             }
         }
@@ -527,7 +498,7 @@ public final class Waterfall {
                 return a == this.stepAt - 1 && this.inBrook(a + 1, s, 0.0) ? Part.STEP : Part.BROOK;
             }
         }
-        if (a <= Math.max(this.foot(s) + 5, GROTTO_DEPTH)) {
+        if (a <= Math.max(this.foot(s) + 5, BACK)) {
             return Part.ROCK;
         }
         return this.inBrook(a, s, 1.6) ? Part.BANK : null;
@@ -585,14 +556,6 @@ public final class Waterfall {
 
     private boolean landing(int a, int s) {
         return a > LANDING_ALONG && Math.abs(s) <= LANDING_ACROSS;
-    }
-
-    private boolean inGrotto(int a, int s) {
-        if (a == 0) {
-            return s == -DIVIDER || s == -DIVIDER - 1;
-        }
-        int across = Math.abs(s);
-        return a >= 1 && (across <= HALF_WIDTH && a <= GROTTO_DEPTH || across == HALF_WIDTH + 1 && a <= GROTTO_DEPTH - 1);
     }
 
     private double brookMiddle(double a) {
@@ -821,87 +784,6 @@ public final class Waterfall {
         }
     }
 
-    /** A few bushes up by the brook and on the crowns of the rock, and one or two down by the pool. */
-    private List<Shrub> placeShrubs(RandomSource random) {
-        List<Shrub> shrubs = new ArrayList<>();
-        int wanted = 5 + random.nextInt(3);
-        for (int attempt = 0; attempt < 80 && shrubs.size() < wanted; attempt++) {
-            double a;
-            double s;
-            int base;
-            switch (attempt % 3) {
-                case 0 -> {
-                    a = 4 + random.nextInt(Math.max(1, this.brookLength - 2));
-                    s = this.brookMiddle(a) + (random.nextBoolean() ? 1.0 : -1.0) * (this.brookHalf(a) + 2.0 + random.nextDouble() * 1.5);
-                    base = this.rimY;
-                }
-                case 1 -> {
-                    s = (random.nextBoolean() ? 1.0 : -1.0) * (SPOUT + 3 + random.nextInt(FLANK - SPOUT - 3));
-                    a = this.face((int)s) + 2 + random.nextInt(3);
-                    base = this.rimY;
-                }
-                default -> {
-                    double angle = random.nextDouble() * Math.PI * 2.0;
-                    double norm = 1.1 + random.nextDouble() * 0.3;
-                    a = POOL_CENTRE + POOL_ALONG * norm * Math.cos(angle);
-                    s = POOL_ACROSS * norm * Math.sin(angle);
-                    base = this.floorY;
-                }
-            }
-            int ia = Mth.floor(a + 0.5);
-            int is = Mth.floor(s + 0.5);
-            Part part = this.partAt(ia, is);
-            boolean ok = part == Part.BANK || part == Part.ROCK && ia <= 0 && Math.abs(is) >= SPOUT + 3
-                || part == Part.SHORE && !this.landing(ia, is) && !this.inOutflow(ia, is, 1.0) && base == this.floorY;
-            if (!ok) {
-                continue;
-            }
-            if (part == Part.ROCK) {
-                base = this.rimY - this.crumble(ia, is);
-            }
-            double radius = 1.3 + random.nextDouble() * 0.8;
-            Vec3 centre = new Vec3(this.worldX(ia, is) + 0.5, base + 1.2, this.worldZ(ia, is) + 0.5);
-            boolean apart = shrubs.stream().allMatch(other -> other.centre().distanceTo(centre) > other.radius() + radius + 3.0)
-                && this.boulders.stream().allMatch(boulder -> boulder.centre().distanceTo(centre) > boulder.radius() + radius + 1.0);
-            if (apart) {
-                shrubs.add(new Shrub(centre, radius, 1.0 + random.nextDouble() * 0.6, random.nextFloat() < 0.4F));
-            }
-        }
-        return List.copyOf(shrubs);
-    }
-
-    private void drawShrub(ChunkAccess chunk, Shrub shrub, BlockPos.MutableBlockPos pos) {
-        ChunkPos chunkPos = chunk.getPos();
-        Vec3 centre = shrub.centre();
-        for (int x = Math.max(chunkPos.getMinBlockX(), Mth.floor(centre.x - shrub.radius())); x <= Math.min(chunkPos.getMaxBlockX(), Mth.floor(centre.x + shrub.radius())); x++) {
-            for (int z = Math.max(chunkPos.getMinBlockZ(), Mth.floor(centre.z - shrub.radius())); z <= Math.min(chunkPos.getMaxBlockZ(), Mth.floor(centre.z + shrub.radius())); z++) {
-                if (this.partAt(this.along(x, z), this.across(x, z)) == null) {
-                    continue;
-                }
-                for (int y = Mth.floor(centre.y - shrub.height()); y <= Mth.floor(centre.y + shrub.height()); y++) {
-                    double dx = (x + 0.5 - centre.x) / shrub.radius();
-                    double dy = (y + 0.5 - centre.y) / shrub.height();
-                    double dz = (z + 0.5 - centre.z) / shrub.radius();
-                    if (dx * dx + dy * dy + dz * dz + 0.4 * (this.roll(x * 3 + y, z * 11 - y, 8) - 0.5) > 1.0) {
-                        continue;
-                    }
-                    // From the ground up, so that no leaf floats.
-                    if (chunk.getBlockState(pos.set(x, y, z)).isAir() && !chunk.getBlockState(pos.set(x, y - 1, z)).isAir()) {
-                        this.set(chunk, pos.set(x, y, z), this.leaf(shrub.purple(), x, y, z));
-                    }
-                }
-            }
-        }
-    }
-
-    private BlockState leaf(boolean purple, int x, int y, int z) {
-        boolean glowing = this.roll(x * 5 - y, z * 7 + y * 3, 9) < GLOWING_LEAVES;
-        var block = purple
-            ? (glowing ? ForestBlocks.GLOWING_PURPLE_LEAVES : ForestBlocks.PURPLE_LEAVES)
-            : (glowing ? ForestBlocks.GLOWING_BLUE_LEAVES : ForestBlocks.BLUE_LEAVES);
-        return block.get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-    }
-
     private boolean inBoulder(Boulder boulder, int x, int y, int z) {
         Vec3 centre = boulder.centre();
         double dx = (x + 0.5 - centre.x) / boulder.radius();
@@ -1022,22 +904,7 @@ public final class Waterfall {
             int rockTop = this.ground(neighbour, na, ns, this.rimY);
             long hash = this.hash(a * 4 + direction.get2DDataValue(), s, 6);
             float roll = (hash >>> 40 & 0xFFFF) / 65536.0F;
-            if (roll < 0.12F && Math.abs(s) >= SPOUT + 3 && rockTop > this.rimY - BARE_RIM) {
-                // Leaves of the canopy hang over the edge of the bowl, and a glowing drip below them.
-                boolean purple = (hash >>> 2 & 1) == 0;
-                int leaves = 2 + (int)(hash >>> 8 & 3);
-                int y = rockTop;
-                for (; y > rockTop - leaves; y--) {
-                    if (!chunk.getBlockState(pos.set(x, y, z)).isAir() || !this.solidRock(neighbour, na, ns, y)) {
-                        break;
-                    }
-                    this.set(chunk, pos, this.leaf(purple, x, y, z));
-                }
-                int drip = 1 + (int)(hash >>> 12 & 1);
-                for (int below = y; below > y - drip && y < rockTop && chunk.getBlockState(pos.set(x, below, z)).isAir(); below--) {
-                    this.set(chunk, pos, ForestBlocks.GLOW_CURTAIN.get().defaultBlockState());
-                }
-            } else if (roll < 0.45F) {
+            if (roll < 0.4F) {
                 int length = 3 + (int)(hash >>> 8 & 7) + (int)(hash >>> 12 & 3);
                 BlockState vine = Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(direction), true);
                 for (int y = rockTop - (int)(hash >>> 4 & 1); y > Math.max(this.floorY, rockTop - length); y--) {
@@ -1061,40 +928,9 @@ public final class Waterfall {
         }
     }
 
-    /** Glow berries and glowing drips from the roof of the grotto, lichen on its walls, moss on its floor. */
-    private void furnishGrotto(ChunkAccess chunk, int a, int s, int x, int z, BlockPos.MutableBlockPos pos) {
-        long hash = this.hash(a, s, 7);
-        float roll = (hash >>> 40 & 0xFFFF) / 65536.0F;
-        int roof = this.floorY + GROTTO_HEIGHT;
-        if (roll < 0.4F && chunk.getBlockState(pos.set(x, roof, z)).isAir()) {
-            this.set(chunk, pos, Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true));
-        } else if (roll < 0.55F && chunk.getBlockState(pos.set(x, roof, z)).isAir()) {
-            this.set(chunk, pos, ForestBlocks.GLOW_CURTAIN.get().defaultBlockState());
-        }
-        if ((hash >>> 20 & 3) == 0 && chunk.getBlockState(pos.set(x, this.floorY + 1, z)).isAir()) {
-            this.set(chunk, pos, Blocks.MOSS_CARPET.defaultBlockState());
-        }
-
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            int na = a + this.alongStep(direction);
-            int ns = s + this.acrossStep(direction);
-            Part neighbour = this.partAt(na, ns);
-            if (neighbour == null || this.inGrotto(na, ns) || neighbour == Part.FALL || neighbour == Part.POOL || neighbour == Part.SHORE) {
-                continue;
-            }
-            int y = this.floorY + 1 + (int)(hash >>> (8 + direction.get2DDataValue() * 4) & 3);
-            if ((hash >>> (24 + direction.get2DDataValue() * 3) & 3) == 0 && y <= roof && chunk.getBlockState(pos.set(x, y, z)).isAir()) {
-                this.set(chunk, pos, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(direction), true));
-            }
-        }
-    }
-
     /** The rock of a column is solid at a height: below its top, and not hollowed out there. */
     private boolean solidRock(Part part, int a, int s, int y) {
         if (part == Part.SPRING && y == this.springY) {
-            return false;
-        }
-        if (this.inGrotto(a, s) && y > this.floorY && y <= this.floorY + GROTTO_HEIGHT) {
             return false;
         }
         return y <= this.ground(part, a, s, this.rimY);
