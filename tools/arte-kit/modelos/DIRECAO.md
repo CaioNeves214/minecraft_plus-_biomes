@@ -81,6 +81,8 @@ Uma textura que passa no `verificar` ainda pode sair chapada. Estas regras dão 
     | Folhas | Cada folha inteira: clara junto ao talo, escura na ponta e na borda de baixo. Cerca de 30% de buracos, pequenos e espalhados |
     | Vinha, trepadeira | Caule contínuo, de cor própria; folhas com luz em cima |
     | Cogumelo, planta em cruz | Volume: luz no alto, sombra do lado oposto, borda escura; pintas e lamelas como detalhe |
+    | Tronco, lado | O veio segue o eixo do tronco: faixas verticais de 2 a 8 px que mudam de tom e de largura, sulcos escuros que trocam de coluna de vez em quando, luz no alto de cada faixa clara. A casca é mais escura que o miolo |
+    | Tronco, topo | Casca na borda e três quadrados escuros bem definidos, como nos troncos do jogo: um externo, um intermediário depois de uma faixa clara larga e o miolo de 2×2 no centro. O miolo tem os tons da tábua da mesma madeira |
     | Cristal, mineral | Cresce torto: pontas de tamanhos e inclinações diferentes, saindo de uma base comum. Como no cristal real, a luz reflete nas arestas e se junta na ponta: bordas de cima e pontas acesas em degradê (regra 12), corpo escuro com uma aresta clara que muda de coluna, raiz como a parte mais escura |
 
     Só prancha.
@@ -88,7 +90,9 @@ Uma textura que passa no `verificar` ainda pode sair chapada. Estas regras dão 
     cristais, raízes) se separam pelo tom e por uma borda escura do lado da sombra. Só prancha.
 15. **Divisa entre partes é suave, e nada corre reto por muito tempo.** Os tons separam as formas; linha escura
     contínua só onde o vanilla também usa. Uma fileira do mesmo tom quebra ou entorta a cada 2 a 4 px, como nas arestas
-    da ametista. Verifica: P07; o resto só prancha.
+    da ametista.
+    Exceção, o tronco: no lado o veio corre na vertical e as faixas chegam a 8 px; no topo os quadrados dos anéis são
+    linhas contínuas. Verifica: P07; o resto só prancha.
 16. **Passos de tom regulares.** O degrau do brilho não salta mais que os outros, e peças irmãs têm passos
     parecidos, para o sombreamento ter a mesma suavidade. Verifica: R02; o resto só prancha.
 17. **A textura diz o que o lugar faz sentir.** A ficha diz em `uso` onde a peça aparece e qual sensação deve

@@ -1,9 +1,9 @@
 id = "block/forest_log_top"
 perfil = "bloco"
 familia = "madeira"
-uso = "Topo do tronco, com os anéis"
+uso = "Topo do tronco: a casca na borda e três quadrados escuros bem definidos: um externo, um intermediário depois de uma faixa clara larga e o miolo de 2×2 no centro, como nos troncos do jogo. O miolo tem a cor das futuras tábuas"
 luz = "neutra"
-ancoras = ["minecraft:block/dark_oak_log_top", "minecraft:block/oak_log_top", "minecraft:block/spruce_log_top"]
+ancoras = ["minecraft:block/oak_log_top", "minecraft:block/cherry_log_top", "minecraft:block/dark_oak_log_top"]
 
 [simbolos]
 p = "casca.1"
@@ -11,27 +11,30 @@ q = "casca.2"
 r = "casca.3"
 s = "casca.4"
 t = "casca.5"
+u = "casca.6"
 k = "cerne.1"
 l = "cerne.2"
 m = "cerne.3"
 n = "cerne.4"
+o = "cerne.5"
+z = "cerne.6"
 
 [[quadro]]
 grade = """
-qrqqrqpqrqqrqrqq
-rkkkkkkkkkkkkkkq
-qklllllmllllllkr
-qklmmmmmmmmmmlkq
-rkmmllllllllmlkq
-qklmlkkkkkklmlkr
-qklmlkmmmmkllmkq
-rklmlkmnnmklmlkq
-qklmlkmnmmklmlkr
-qkmmlkmmmmklmlkq
-rklmlkkkklklmlkq
-qklmmlllllllmlkr
-qklmmmlmmmmmmlkq
-rkllllllllmlllkq
-qkkkkkkkkkkkkkkr
-qrqqrqqrpqqrqrqq
+rsrqrssrrsrqrsrq
+qooonoooonooonor
+rnmllllllllmlloq
+qolooonooooonlor
+roloonnnnonnolnr
+rolonlllmllooloq
+qolonlonoolnolor
+rnloolomlnlnoloq
+qolnnlolmoloomoq
+qolonlonoomnnlnr
+romonmlllllnoloq
+qolononnonnoolor
+rnlnooooonoooloq
+qolllmlllllmllor
+qoonoooonoonoonq
+qrqpqqpqqpqrpqpq
 """

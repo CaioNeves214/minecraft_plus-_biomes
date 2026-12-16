@@ -1,13 +1,13 @@
 # Gerado por `arte.py aprovar`. Só o usuário aprova; não edite à mão.
 
 [arquivos]
-"arte/DIRECAO.md" = "ec64d7c7e88a325d630a5565d95ce97cb4e789f9eb943c496d060fb1baa2ef1a"
+"arte/DIRECAO.md" = "c1984150990c8a60372dcb0e1af49e5f796e96035e85c5b30b5714df260998d3"
 "arte/arte.toml" = "001ffa93bdde03201fc4a0c7cbbea33d4fa1345e44b5ac3eb57fede3a5712f24"
 "arte/paletas/brilho.toml" = "02530912b6b4e3786972d5300c2d557efb3bfa696b863b0b29bd7fde42eba2cf"
 "arte/paletas/cristal.toml" = "f8b97aeca9940c5dcbfd295cdc013658a38a8f7c440ed8796c40c10246c8d2ed"
 "arte/paletas/folhas.toml" = "812a899fe66a583abd60caf6468bd4806383bb216cdad4fd8370d4a574722bab"
 "arte/paletas/luminoso.toml" = "88c01f271b9f04f788d4d36f3eef6ed0e78d74b8fa7a4431304dfafbcdcc55b5"
-"arte/paletas/madeira.toml" = "168fb57e67fde39caa1913c89c8ff67a3168a278ec55a214fe8e957e0a6c69ba"
+"arte/paletas/madeira.toml" = "3a982c0f23ccc7dae9e70ecab368ec4fbf20a6a0ba8c47e2b59cf285c769f818"
 "arte/paletas/planta.toml" = "140271e193b14ef5b7af6f268558946191285b4ad5184d69f9357b528a0fd970"
 "arte/paletas/solo.toml" = "c1312924d359e134d22015311095b79d7a97ddfb4c184b11ee3d00913c72e09c"
 
@@ -28,8 +28,8 @@ peca = "block/blue_mushroom_glow"
 pixels = "78bd6000d7933d10e30d5e22401a834fc4cb811f58421325fd0beffe26e673d6"
 
 [familias.madeira]
-peca = "block/forest_log_top"
-pixels = "b6761317891f59376586787b11a9dcb0faec9fd2c9cf535e6fda76b7511899c5"
+peca = "block/forest_log"
+pixels = "46fe3767730063052c68aa72dc2e2318f3433510cedc15fc65ded419aa51620b"
 
 [familias.planta]
 peca = "block/blue_mushroom"

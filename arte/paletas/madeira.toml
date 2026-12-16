@@ -1,6 +1,6 @@
-resumo = "Tronco da árvore da floresta, da árvore central e das raízes"
+resumo = "Madeira da floresta: a casca lavanda-acinzentada e escura, e o cerne lavanda (#816B92), que dará a cor das tábuas. Sombras puxam para o azul e luzes para o rosado, como nas madeiras do jogo"
 bioma = "floresta"
 
 [rampas]
-casca = ["#141615", "#202321", "#2C2D29", "#3A3327", "#4C3621"]
-cerne = ["#2A2019", "#45331F", "#5E4630", "#7A5E42"]
+casca = ["#18161E", "#25202C", "#312A38", "#3D3544", "#493F50", "#564A5A"]
+cerne = ["#4C4060", "#5A4B6D", "#69557B", "#766087", "#856B93", "#91769A"]

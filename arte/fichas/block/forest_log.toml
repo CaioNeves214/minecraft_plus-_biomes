@@ -1,9 +1,9 @@
 id = "block/forest_log"
 perfil = "bloco"
 familia = "madeira"
-uso = "Lado do tronco: árvore da floresta, árvore central e raízes"
+uso = "Lado do tronco: árvore da floresta, árvore central e raízes. O veio corre na vertical: faixas de 2 a 8 px que mudam de tom e de largura, sulcos escuros que trocam de coluna de vez em quando, luz no alto das faixas claras. Casca lavanda-acinzentada e escura. Mistério: madeira fria, de pouco contraste, para a luz das folhas e dos cristais se destacar"
 luz = "neutra"
-ancoras = ["minecraft:block/dark_oak_log", "minecraft:block/oak_log", "minecraft:block/spruce_log"]
+ancoras = ["minecraft:block/oak_log", "minecraft:block/dark_oak_log", "minecraft:block/cherry_log"]
 
 [simbolos]
 p = "casca.1"
@@ -11,23 +11,24 @@ q = "casca.2"
 r = "casca.3"
 s = "casca.4"
 t = "casca.5"
+u = "casca.6"
 
 [[quadro]]
 grade = """
-qrspqrsrqpqrstrq
-qrspqrtrqpqrssrq
-qssqprsrqpqrtrqq
-qrsqprsrqqprsrqp
-prsqqrsrpqprsrqp
-prtqqsrrpqqrsqqp
-qrsqqsrqpqqrtqrp
-qrsrqrrqpqrrsqrq
-qrsrprrqqqrssqrq
-qsrrprsqqprrsprq
-qsrqpqsrqprtspqq
-qrrqprsrqqrsrpqr
-qrsqprtrqqrsrpqr
-pqsqqrsrpqrsqpqr
-pqsrqrsrpqrsqqrr
-qrsrqrsrqpqrsrrq
+prpqrqrttusqqttr
+pspqrprtstsqqttr
+rsqrspststtrprrq
+ssqrtspssstrprsp
+ssqqtrprsssrqrsp
+srqqsspsrsurqrsq
+sspruspsrssqsrsq
+ssprtrqsrssqssrq
+rtrpsrqsrrrqssqq
+qtrpsrqrrurpssqq
+qtrpsrqrrtrprsqp
+qrrprprtutrpqsrs
+qrrpspstttrqqsrs
+qrrpspssttrqqrrr
+prrpsqstttrqqtrs
+prqqrqrttssqqtts
 """
