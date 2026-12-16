@@ -35,11 +35,12 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  * same random numbers as without the mod, and the mask set here keeps later caves from piercing the new ground.
  */
 public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> {
-    private static final BlockState SOIL = Blocks.DIRT.defaultBlockState();
     private static final BlockState ROCK = Blocks.STONE.defaultBlockState();
     private static final BlockState MOSSY_ROCK = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
     private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final int SOIL_DEPTH = 3;
+    /** Up here, by the trees, the rock of the wall has no moss: only stone under the blue soil. */
+    private static final int BARE_RIM = 3;
 
     /** Everything comes from {@link ForestSizes}, so the configuration is empty. The game only demands that it exists. */
     private static final CarverConfiguration CONFIGURATION = new CarverConfiguration(
@@ -122,12 +123,12 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
 
         int groundY = forests.shape().groundY(forest, x, z, blendY);
         Waterfall waterfall = null;
-        Waterfall.Part part = null;
+        Waterfall.Column column = null;
         for (Waterfall candidate : tree.waterfalls()) {
-            part = candidate.partAt(x, z);
-            if (part != null) {
+            column = candidate.columnAt(x, z, groundY);
+            if (column != null) {
                 waterfall = candidate;
-                groundY = waterfall.groundY(part);
+                groundY = column.ground();
                 break;
             }
         }
@@ -136,22 +137,24 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             chunk.setBlockState(pos.setY(y), AIR, false);
         }
 
-        boolean underWater = waterfall != null && waterfall.topY(part) > groundY;
-        BlockState surface = underWater ? SOIL : ForestBlocks.BLUE_SOIL.get().defaultBlockState();
-        boolean wall = part != null
-            ? part != Waterfall.Part.POOL && part != Waterfall.Part.FLOOR
-            : bent >= ForestSizes.WALL_INNER && bent < ForestSizes.WALL_OUTER + 2;
+        BlockState surface = ForestBlocks.BLUE_SOIL.get().defaultBlockState();
+        BlockState soil = ForestBlocks.BLUE_DIRT.get().defaultBlockState();
+        boolean wall = column != null ? column.rock() : bent >= ForestSizes.WALL_INNER && bent < ForestSizes.WALL_OUTER + 2;
         boolean keepSurface = blend && groundY == naturalY;
         // Starts under the natural soil, so that a raised floor does not bury a layer of grass.
         int bottomY = Math.min(ForestShape.crustY(forest, bent, border, groundY), naturalY - SOIL_DEPTH);
+        if (column != null) {
+            // The rock of a waterfall may stand where the valley was: solid all the way down, so that no cave holds water.
+            bottomY = Math.min(bottomY, forest.valleyY() - ForestSizes.CRUST);
+        }
         for (int y = bottomY; y <= groundY; y++) {
             pos.setY(y);
             int depth = groundY - y;
             boolean top = depth <= SOIL_DEPTH;
             if (wall && !(top && bent >= ForestSizes.WALL_OUTER)) {
-                chunk.setBlockState(pos, this.cliff(x, y, z), false);
+                chunk.setBlockState(pos, this.cliff(x, y, z, forest.rimY()), false);
             } else if (top && !(keepSurface && chunk.getBlockState(pos).blocksMotion())) {
-                chunk.setBlockState(pos, depth == 0 ? surface : SOIL, false);
+                chunk.setBlockState(pos, depth == 0 ? surface : soil, false);
             } else if (depth == 0 && chunk.getBlockState(pos).is(Blocks.GRASS_BLOCK)) {
                 // The natural ground kept near the border still turns blue.
                 chunk.setBlockState(pos, surface, false);
@@ -162,14 +165,16 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             mask.set(x, y, z);
         }
 
-        if (underWater) {
-            for (int y = groundY + 1; y <= waterfall.topY(part); y++) {
-                chunk.setBlockState(pos.setY(y), waterfall.waterAt(part, y), false);
-            }
+        if (waterfall != null) {
+            // Its beds, its shore, the grotto and the water.
+            waterfall.finish(chunk, column, x, z);
         }
     }
 
-    private BlockState cliff(int x, int y, int z) {
+    private BlockState cliff(int x, int y, int z, int rimY) {
+        if (y > rimY - BARE_RIM) {
+            return ROCK;
+        }
         double moss = this.mossNoise.getValue(x / 9.0, y / 6.0, z / 9.0);
         if (moss > 0.55) {
             return MOSS;

@@ -1,6 +1,6 @@
-resumo = "Solo azul das zonas 1 e 3: grama no topo e terra embaixo"
+resumo = "Solo azul das zonas 1 e 3: grama no topo e terra embaixo. A terra é cinza-amarronzada, clara o bastante para não virar preto fora do bioma; o alto dos torrões fica cinza-azulado, como terra cinzenta sob uma luz azul"
 bioma = "floresta"
 
 [rampas]
-grama = ["#0F2742", "#154462", "#1D5272", "#2A6888", "#3A859C"]
-terra = ["#16120F", "#241C17", "#33271E", "#453222"]
+grama = ["#163A5A", "#1D4D6E", "#255E80", "#2F7090", "#3D86A2"]
+terra = ["#2E2622", "#3F332B", "#4F4339", "#57575C", "#63697A"]

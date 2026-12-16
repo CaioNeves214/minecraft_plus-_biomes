@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "newbiomesplux:block/blue_dirt"
+      },
+      {
+        "model": "newbiomesplux:block/blue_dirt",
+        "y": 90
+      },
+      {
+        "model": "newbiomesplux:block/blue_dirt",
+        "y": 180
+      },
+      {
+        "model": "newbiomesplux:block/blue_dirt",
+        "y": 270
+      }
+    ]
+  }
+}

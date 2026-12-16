@@ -49,6 +49,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Generates real worlds and checks the forests in them. Slow: a few seconds per seed. */
 class WorldgenTest {
+    /** From almost anywhere in the valley, a root to hide behind is at most this many blocks away. */
+    private static final int COVER_REACH = 12;
+    /** And nowhere farther than this. */
+    private static final int FARTHEST_FROM_COVER = 30;
+
     @TempDir
     Path folder;
 
@@ -77,19 +82,25 @@ class WorldgenTest {
                     String where = "seed " + seed + ", " + x + " " + z + ", " + (int)bent + " blocks from the centre";
                     int waterfall = tree.groundY(x, z, Integer.MIN_VALUE);
                     int top;
+                    int crustTop;
                     if (bent < ForestSizes.CLIFF_RADIUS || waterfall != Integer.MIN_VALUE) {
                         // The tree, its roots and the water stand on the ground; nothing of the terrain is left above it.
+                        // The waterfalls have their stones and plants, the grotto and the spring in the rock.
                         top = tree.groundY(x, z, shape.groundY(forest, x, z, 0));
                         BlockState above = chunk.getBlockState(pos.set(x, top + 1, z));
-                        assertTrue(above.isAir() || above.getFluidState().is(FluidTags.WATER) || isTree(above), () -> above + " on the ground at " + where);
+                        assertTrue(waterfall != Integer.MIN_VALUE || above.isAir() || above.getFluidState().is(FluidTags.WATER) || isTree(above),
+                            () -> above + " on the ground at " + where);
+                        crustTop = waterfall != Integer.MIN_VALUE ? Math.min(top, forest.valleyY()) : top;
                     } else {
                         top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
                         assertTrue(chunk.getBlockState(pos.set(x, top, z)).blocksMotion(), () -> "water at " + where);
                         assertTrue(top >= forests.seaLevel() - 1, where);
                         forestFloor.put(new BlockPos(x, 0, z), top);
+                        crustTop = top;
                     }
 
-                    for (int y = ForestShape.crustY(forest, bent, border, top); y <= top; y++) {
+                    int crustBottom = waterfall != Integer.MIN_VALUE ? forest.valleyY() - ForestSizes.CRUST : ForestShape.crustY(forest, bent, border, top);
+                    for (int y = crustBottom; y <= crustTop; y++) {
                         BlockState state = chunk.getBlockState(pos.set(x, y, z));
                         assertTrue(state.blocksMotion(), () -> "hole at " + pos + ", " + where);
                     }
@@ -181,15 +192,8 @@ class WorldgenTest {
         }
         assertTrue(apart >= 90.0, "the chamber's ways out lead " + apart + " degrees apart, " + seed);
 
-        // Each root can be run on from the trunk to its tip, arches over a passage and is no higher than the plan says.
+        // Each root that reaches the wall arches over a passage at least once.
         for (CentralTree.Root root : tree.mainRoots()) {
-            Vec3 start = root.pointAt(16.0);
-            Vec3 tip = root.pointAt(root.length());
-            Set<BlockPos> top = walk(BlockPos.containing(start.x, 0.0, start.z), ForestSizes.WALL_OUTER, column -> rootTop(level, chunks, floor, column) != null, (from, to) ->
-                Math.abs(rootTop(level, chunks, floor, from) - rootTop(level, chunks, floor, to)) <= 1);
-            double closest = top.stream().mapToDouble(column -> Math.hypot(column.getX() + 0.5 - tip.x, column.getZ() + 0.5 - tip.z)).min().orElse(Double.MAX_VALUE);
-            assertTrue(closest <= 4.0, "a root can be run on only to " + closest + " blocks from its tip, " + seed);
-
             boolean arch = false;
             for (double along = 0.0; along < root.length(); along += 1.0) {
                 Vec3 point = root.pointAt(along);
@@ -197,19 +201,15 @@ class WorldgenTest {
                 int z = Mth.floor(point.z);
                 boolean free = true;
                 for (int h = 1; h <= ForestSizes.ROOT_ARCH_GAP; h++) {
-                    free &= blockAt(level, chunks, x, floor + h, z).isAir();
+                    free &= !blockAt(level, chunks, x, floor + h, z).blocksMotion();
                 }
                 arch |= free && blockAt(level, chunks, x, floor + ForestSizes.ROOT_ARCH_HEIGHT, z).is(ForestBlocks.FOREST_LOG.get());
-                if (Math.hypot(point.x - centreX - 0.5, point.z - centreZ - 0.5) > ForestSizes.CANOPY_RADIUS) {
-                    for (int h = ForestSizes.ROOT_ARCH_HEIGHT + 1; h <= ForestSizes.ROOT_ARCH_HEIGHT + 4; h++) {
-                        assertFalse(blockAt(level, chunks, x, floor + h, z).is(ForestBlocks.FOREST_LOG.get()), "root too high at " + x + " " + z + ", " + seed);
-                    }
-                }
             }
             assertTrue(arch, "a root without an arch to pass under, " + seed);
         }
+        assertRootsHideThePlayer(level, chunks, forest, seed);
 
-        // The waterfalls: water without a break from the bottom of the pool to the edge of the cliff.
+        // The waterfalls: water without a break from the bottom of the pool to the brink.
         assertEquals(ForestSizes.WATERFALLS, tree.waterfalls().size());
         for (Waterfall waterfall : tree.waterfalls()) {
             int x = waterfall.x();
@@ -219,31 +219,149 @@ class WorldgenTest {
             for (int y = floor - ForestSizes.POOL_DEPTH + 1; y <= forest.rimY(); y++) {
                 assertTrue(blockAt(level, chunks, x, y, z).getFluidState().is(FluidTags.WATER), where + ": no water at " + y);
             }
+            // Deep where the player lands, with nothing on the water.
             int poolX = Mth.floor(waterfall.poolX());
             int poolZ = Mth.floor(waterfall.poolZ());
-            for (int y = floor - ForestSizes.POOL_DEPTH + 1; y <= floor; y++) {
-                assertTrue(blockAt(level, chunks, poolX, y, poolZ).getFluidState().isSource(), where + ": pool at " + y);
+            for (int y = floor - 2; y <= floor; y++) {
+                assertTrue(blockAt(level, chunks, poolX, y, poolZ).getFluidState().is(FluidTags.WATER), where + ": pool at " + y);
             }
             assertTrue(blockAt(level, chunks, poolX, floor + 1, poolZ).isAir(), where + ": something over the pool");
-            // Out of the water at the top, onto the rock beside it.
-            BlockPos ledge = new BlockPos(x, forest.rimY(), z).relative(waterfall.outwards()).relative(waterfall.outwards().getClockWise(), 2);
-            assertTrue(blockAt(level, chunks, ledge.getX(), ledge.getY(), ledge.getZ()).blocksMotion(), where + ": no ledge");
-            assertTrue(blockAt(level, chunks, ledge.getX(), ledge.getY() + 1, ledge.getZ()).isAir(), where + ": no room on the ledge");
+            // Out of the water at the top, onto the rock beside the brook.
+            BlockPos bank = waterfall.bank();
+            assertTrue(blockAt(level, chunks, bank.getX(), bank.getY(), bank.getZ()).blocksMotion(), where + ": no bank");
+            assertTrue(blockAt(level, chunks, bank.getX(), bank.getY() + 1, bank.getZ()).isAir(), where + ": no room on the bank");
+            // The grotto behind the fall, and the basin halfway down.
+            BlockPos grotto = waterfall.grotto();
+            for (int h = 0; h <= 1; h++) {
+                assertFalse(blockAt(level, chunks, grotto.getX(), grotto.getY() + h, grotto.getZ()).blocksMotion(), where + ": no grotto");
+            }
+            BlockPos basin = waterfall.basin();
+            assertTrue(blockAt(level, chunks, basin.getX(), basin.getY(), basin.getZ()).getFluidState().is(FluidTags.WATER), where + ": no basin");
         }
     }
 
-    /** Height of the root's top in a column, from the valley floor, if there is room to run on it. */
-    @Nullable
-    private static Integer rootTop(ServerLevel level, Map<ChunkPos, ChunkAccess> chunks, int floor, BlockPos column) {
-        for (int h = ForestSizes.ROOT_ARCH_HEIGHT + 1; h >= 0; h--) {
-            int y = floor + h;
-            if (blockAt(level, chunks, column.getX(), y, column.getZ()).is(ForestBlocks.FOREST_LOG.get())) {
-                boolean room = !blockAt(level, chunks, column.getX(), y + 1, column.getZ()).blocksMotion()
-                    && !blockAt(level, chunks, column.getX(), y + 2, column.getZ()).blocksMotion();
-                return room ? h : null;
+    /**
+     * The roots are the player's cover on the way to the tree: from almost anywhere in the valley a root at least 2 high,
+     * behind which a crouching player is not seen, is a few steps away. They are never higher than 4 away from the trunk,
+     * and they never close off a part of the valley: it can all be walked, climbing 1 block at most.
+     */
+    private static void assertRootsHideThePlayer(ServerLevel level, Map<ChunkPos, ChunkAccess> chunks, Forest forest, String seed) {
+        int floor = forest.valleyY();
+        int radius = ForestSizes.VALLEY_RADIUS + 8;
+        int size = 2 * radius + 1;
+        boolean[] cover = new boolean[size * size];
+        boolean[] open = new boolean[size * size];
+        boolean[] valley = new boolean[size * size];
+        int[] stand = new int[size * size];
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double distance = Math.hypot(dx, dz);
+                int x = forest.x() + dx;
+                int z = forest.z() + dz;
+                int index = (dx + radius) * size + dz + radius;
+                if (distance > radius) {
+                    continue;
+                }
+                cover[index] = blockAt(level, chunks, x, floor + 2, z).is(ForestBlocks.FOREST_LOG.get());
+                int standable = 0;
+                for (int h = 0; h <= 6; h++) {
+                    BlockState ground = blockAt(level, chunks, x, floor + h, z);
+                    boolean onIt = ground.blocksMotion() || ground.getFluidState().is(FluidTags.WATER);
+                    if (onIt && !blockAt(level, chunks, x, floor + h + 1, z).blocksMotion() && !blockAt(level, chunks, x, floor + h + 2, z).blocksMotion()) {
+                        standable |= 1 << h;
+                    }
+                }
+                stand[index] = standable;
+                valley[index] = distance > ForestSizes.TRUNK_RADIUS + 8 && forest.distanceTo(x, z) < ForestSizes.WALL_INNER - 2 * ForestSizes.EDGE_SHIFT;
+                open[index] = valley[index] && (standable & 1) != 0;
+                if (distance > ForestSizes.CANOPY_RADIUS) {
+                    for (int h = ForestSizes.ROOT_ARCH_HEIGHT + 1; h <= ForestSizes.ROOT_ARCH_HEIGHT + 4; h++) {
+                        int y = floor + h;
+                        assertFalse(blockAt(level, chunks, x, y, z).is(ForestBlocks.FOREST_LOG.get()), () -> "root too high at " + x + " " + y + " " + z + ", " + seed);
+                    }
+                }
             }
         }
-        return null;
+
+        // How far each column is from cover, in steps of one block, sideways or slanting.
+        int[] away = new int[size * size];
+        java.util.Arrays.fill(away, Integer.MAX_VALUE);
+        Deque<Integer> next = new ArrayDeque<>();
+        for (int i = 0; i < cover.length; i++) {
+            if (cover[i]) {
+                away[i] = 0;
+                next.add(i);
+            }
+        }
+        while (!next.isEmpty()) {
+            int i = next.remove();
+            int ix = i / size;
+            int iz = i % size;
+            for (int ox = -1; ox <= 1; ox++) {
+                for (int oz = -1; oz <= 1; oz++) {
+                    int nx = ix + ox;
+                    int nz = iz + oz;
+                    if (nx >= 0 && nz >= 0 && nx < size && nz < size && away[nx * size + nz] == Integer.MAX_VALUE) {
+                        away[nx * size + nz] = away[i] + 1;
+                        next.add(nx * size + nz);
+                    }
+                }
+            }
+        }
+        int columns = 0;
+        int near = 0;
+        int farthest = 0;
+        for (int i = 0; i < open.length; i++) {
+            if (open[i]) {
+                columns++;
+                near += away[i] <= COVER_REACH ? 1 : 0;
+                farthest = Math.max(farthest, away[i]);
+            }
+        }
+        double covered = near / (double)columns;
+        String pictures = System.getenv("NBP_PICTURES");
+        if (pictures != null) {
+            // Cover in white, the floor near it in grey, the floor far from it in red.
+            java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            for (int i = 0; i < open.length; i++) {
+                int colour = cover[i] ? 0xFFFFFF : !open[i] ? 0x202040 : away[i] <= COVER_REACH ? 0x707070 : 0xC03030;
+                image.setRGB(i / size, i % size, colour);
+            }
+            ForestPictures.save(image, Path.of(pictures).resolve("cobertura-" + seed.replace(' ', '-') + ".png"));
+        }
+        System.out.printf("Roots, %s: %.3f of the valley within %d blocks of cover, farthest %d%n", seed, covered, COVER_REACH, farthest);
+        assertTrue(covered >= 0.85, "only " + covered + " of the valley is near a root to hide behind, " + seed);
+        assertTrue(farthest <= FARTHEST_FROM_COVER, "a place " + farthest + " blocks from any root to hide behind, " + seed);
+
+        // Walks from the chamber over the floor and the roots, climbing and dropping 1 block at most, swimming across water.
+        Set<Long> reached = new HashSet<>();
+        Deque<long[]> walk = new ArrayDeque<>();
+        walk.add(new long[] {radius, radius, 0});
+        reached.add((long)radius * size * 8 + radius * 8L);
+        while (!walk.isEmpty()) {
+            long[] at = walk.remove();
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                int nx = (int)at[0] + direction.getStepX();
+                int nz = (int)at[1] + direction.getStepZ();
+                if (nx < 0 || nz < 0 || nx >= size || nz >= size) {
+                    continue;
+                }
+                for (int h = (int)at[2] - 1; h <= at[2] + 1; h++) {
+                    if (h >= 0 && h <= 6 && (stand[nx * size + nz] >> h & 1) != 0 && reached.add(((long)nx * size + nz) * 8 + h)) {
+                        walk.add(new long[] {nx, nz, h});
+                    }
+                }
+            }
+        }
+        int walked = 0;
+        for (int i = 0; i < open.length; i++) {
+            if (open[i] && reached.contains((long)i * 8)) {
+                walked++;
+            }
+        }
+        double share = walked / (double)columns;
+        System.out.printf("Roots, %s: %.4f of the valley floor walked from the chamber%n", seed, share);
+        assertTrue(share >= 0.995, "the roots close off " + (1.0 - share) + " of the valley, " + seed);
     }
 
     private static Set<BlockPos> walk(BlockPos start, int reach, Predicate<BlockPos> open) {
@@ -296,12 +414,12 @@ class WorldgenTest {
             Forests forests = forestsOf(level);
             Forest forest = nearestForest(forests);
             List<Waterfall> waterfalls = forests.centralTree(forest).waterfalls();
-            int reach = Waterfall.reach() + 4;
+            int reach = Waterfall.REACH + 2;
             List<BoundingBox> boxes = new ArrayList<>();
             for (Waterfall waterfall : waterfalls) {
                 boxes.add(new BoundingBox(
-                    waterfall.x() - reach, forest.valleyY() - ForestSizes.POOL_DEPTH, waterfall.z() - reach,
-                    waterfall.x() + reach, forest.rimY() + 2, waterfall.z() + reach
+                    waterfall.x() - reach, forest.valleyY() - ForestSizes.POOL_DEPTH - 1, waterfall.z() - reach,
+                    waterfall.x() + reach, forest.rimY() + 3, waterfall.z() + reach
                 ));
             }
             // Away from the waterfall, water poured in the air must fall and spread: proof that the rules run.
@@ -321,6 +439,13 @@ class WorldgenTest {
                 BlockPos.betweenClosedStream(box).forEach(pos -> before.put(pos.immutable(), level.getFluidState(pos)));
             }
             assertTrue(before.values().stream().filter(fluid -> !fluid.isEmpty()).count() > 100, "no water");
+            // Every stone, plant, vine and lichen holds where it was put.
+            for (BoundingBox box : boxes.subList(0, waterfalls.size())) {
+                BlockPos.betweenClosedStream(box).forEach(pos -> {
+                    BlockState state = level.getBlockState(pos);
+                    assertTrue(state.canSurvive(level, pos), () -> state + " cannot stay at " + pos);
+                });
+            }
             level.setBlock(probe, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
 
             for (int round = 0; round < 12; round++) {
@@ -333,8 +458,28 @@ class WorldgenTest {
             }
 
             assertTrue(level.getFluidState(probe.below(3)).is(FluidTags.WATER), "the rules of water did not run");
-            before.forEach((pos, fluid) -> assertEquals(fluid, level.getFluidState(pos), "water changed at " + pos));
+            before.forEach((pos, fluid) -> {
+                assertEquals(fluid, level.getFluidState(pos), () -> "water changed at " + pos + where(waterfalls, forest, pos));
+            });
         }
+    }
+
+    /** Where a block is in a waterfall, to find what went wrong. */
+    private static String where(List<Waterfall> waterfalls, Forest forest, BlockPos pos) {
+        StringBuilder text = new StringBuilder(", floor " + forest.valleyY() + ", rim " + forest.rimY());
+        for (Waterfall waterfall : waterfalls) {
+            int a = waterfall.along(pos.getX(), pos.getZ());
+            int s = waterfall.across(pos.getX(), pos.getZ());
+            if (Math.abs(a) <= Waterfall.REACH && Math.abs(s) <= Waterfall.REACH) {
+                text.append(", along ").append(a).append(" across ").append(s).append(": ").append(waterfall.partAt(a, s));
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = pos.relative(direction);
+                    text.append(" | ").append(waterfall.along(next.getX(), next.getZ())).append(',').append(waterfall.across(next.getX(), next.getZ()))
+                        .append(' ').append(waterfall.partAt(waterfall.along(next.getX(), next.getZ()), waterfall.across(next.getX(), next.getZ())));
+                }
+            }
+        }
+        return text.toString();
     }
 
     /** The share of the forest floor that the player and the mobs can roam freely, never climbing or falling 2 blocks. */

@@ -7,8 +7,7 @@ Não edite as linhas à mão.
 | :--- | :--- | :--- | :--- |
 | `block/blue_mushroom_glow.png` | 16×16 | Cogumelo azul: a luz nasce nas lamelas, como nos cogumelos que brilham de verdade; acende a borda do chapéu e o alto do cabo, e o topo do chapéu fica mais escuro | ficha `arte/fichas/block/blue_mushroom_glow.toml` |
 | `block/blue_mushroom.png` | 16×16 | Cogumelo azul: lamelas e cabo (não brilham), raiz escura | ficha `arte/fichas/block/blue_mushroom.toml` |
-| `block/blue_soil_bottom.png` | 16×16 | Base do solo azul: terra escura em torrões, com grãos de mineral azul | ficha `arte/fichas/block/blue_soil_bottom.toml` |
-| `block/blue_soil_side.png` | 16×16 | Lado do solo azul: a grama do topo pende sobre a mesma terra da base | ficha `arte/fichas/block/blue_soil_side.toml` |
+| `block/blue_soil_side.png` | 16×16 | Lado do solo azul: a grama do topo pende, com a ponta clara em cima e a sombra embaixo, sobre a mesma terra fria do bloco de terra | ficha `arte/fichas/block/blue_soil_side.toml` |
 | `block/blue_soil_top.png` | 16×16 | Topo do solo azul: tufos com ponta clara e sombra no pé, sobre chão levemente irregular | ficha `arte/fichas/block/blue_soil_top.toml` |
 | `block/crystal_cluster_glow.png` | 16×16 | Cristal azul do chão, 4ª fase, adulta: a única que o jogador coleta: brilho já colorido, em degradê até o quase branco nas pontas e no contorno de cima | ficha `arte/fichas/block/crystal_cluster_glow.toml` |
 | `block/crystal_cluster.png` | 16×16 | Cristal azul do chão, 4ª fase, adulta: a única que o jogador coleta; mistério: corpo escuro e luz que se junta nas pontas. Aqui a raiz e as faces de sombra (não brilham) | ficha `arte/fichas/block/crystal_cluster.toml` |
@@ -26,3 +25,4 @@ Não edite as linhas à mão.
 | `block/small_crystal_bud.png` | 16×16 | Cristal azul do chão, 1ª fase; mistério: corpo escuro e luz que se junta nas pontas. Aqui a raiz e as faces de sombra (não brilham) | ficha `arte/fichas/block/small_crystal_bud.toml` |
 | `particle/spore.png` | 8×8 | Esporo que flutua no ar da floresta; o jogo tinge com a cor do brilho | ficha `arte/fichas/particle/spore.toml` |
 | `block/forest_leaves_glow.png` | 16×16 | Folhas com veios de luz da árvore central: fios de fungo luminoso que correm sobre as folhas, se ramificam e acendem nos nós e nas pontas; o jogo tinge de azul ou roxo. Mistério e magia: da borda do vale, os fios acendem a copa e chamam o jogador | ficha `arte/fichas/block/forest_leaves_glow.toml` |
+| `block/blue_dirt.png` | 16×16 | Terra do bioma, embaixo do solo azul, nas camadas de baixo e de enfeite na cachoeira: torrões de terra cinza-amarronzada com o alto cinza-azulado, como sob uma luz azul, e grãos de mineral azul. Mistério: base escura e calma, que deixa a luz das plantas aparecer | ficha `arte/fichas/block/blue_dirt.toml` |

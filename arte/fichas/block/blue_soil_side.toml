@@ -1,39 +1,41 @@
 id = "block/blue_soil_side"
 perfil = "bloco"
 familia = "solo"
-uso = "Lado do solo azul: a grama do topo pende sobre a mesma terra da base"
+uso = "Lado do solo azul: a grama do topo pende, com a ponta clara em cima e a sombra embaixo, sobre a mesma terra fria do bloco de terra"
 luz = "topo-esquerda"
 ancoras = ["minecraft:block/grass_block_side", "minecraft:block/mycelium_side", "minecraft:block/podzol_side"]
 
 [simbolos]
-w = "terra.1"
-x = "terra.2"
-y = "terra.3"
-z = "terra.4"
-a = "grama.1"
-b = "grama.2"
-c = "grama.3"
-d = "grama.4"
-e = "grama.5"
+a = "terra.1"
+b = "terra.2"
+c = "terra.3"
+d = "terra.4"
+e = "terra.5"
+v = "grama.2"
+f = "grama.1"
+g = "grama.2"
+h = "grama.3"
+i = "grama.4"
+j = "grama.5"
 
 [[quadro]]
 grade = """
-cdbccecbbcdcccbc
-bcdcbbcdcccdbccb
-cbcbabcbbcbabcbc
-baabawbaabwabbaa
-awwbwxawwaxwbaww
-wwxaxxwwxwxxawyx
-wyywywwyxxzxwxxy
-xxywwwxxzxyywzyw
-yyxxwzxwywwwzwwx
-yyxxxywywzxyywyx
-wyyxxyxxyzywxzzw
-zyzxxxxxwywwywwx
-ywybwxxxxwxxyyxx
-wxwwxxzxyzxxyyxx
-xxyxxxyywyywxyxx
-yyaaxxwwywywxxxy
+hiihijihhihhijih
+ghhihihghhihghhg
+fghgghgfgghgfggf
+agfabgabafgabfab
+dcavbcccbccdccce
+ccbaaabcbbddcacc
+cbdccbaabvccccbc
+bacddcbcddcccddb
+abcccbcdddcbbccc
+abbcbbccdccabbcb
+bcddcddbcbbbaddd
+dcccbccadbabcded
+cabbabbccacdcccc
+bcdacddbccccbbcb
+acccdedaddbbabbb
+cddccccbcccdcaaa
 """
 
 [[excecao]]

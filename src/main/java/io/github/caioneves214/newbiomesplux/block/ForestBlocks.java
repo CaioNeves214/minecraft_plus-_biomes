@@ -28,6 +28,11 @@ public final class ForestBlocks {
         "blue_soil",
         BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.COLOR_BLUE).sound(SoundType.GRASS)
     );
+    /** The earth under the blue soil, without its grass: cold and grey-blue, like soil soaked in water. */
+    public static final DeferredBlock<Block> BLUE_DIRT = BLOCKS.registerSimpleBlock(
+        "blue_dirt",
+        BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.COLOR_BLUE)
+    );
     public static final DeferredBlock<RotatedPillarBlock> FOREST_LOG = BLOCKS.registerBlock(
         "forest_log",
         RotatedPillarBlock::new,
@@ -95,6 +100,7 @@ public final class ForestBlocks {
 
     static {
         ITEMS.registerSimpleBlockItem(BLUE_SOIL);
+        ITEMS.registerSimpleBlockItem(BLUE_DIRT);
         ITEMS.registerSimpleBlockItem(FOREST_LOG);
         ITEMS.registerSimpleBlockItem(BLUE_LEAVES);
         ITEMS.registerSimpleBlockItem(PURPLE_LEAVES);

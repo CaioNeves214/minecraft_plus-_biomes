@@ -1,0 +1,34 @@
+id = "block/blue_dirt"
+perfil = "bloco"
+familia = "solo"
+uso = "Terra do bioma, embaixo do solo azul, nas camadas de baixo e de enfeite na cachoeira: torrões de terra cinza-amarronzada com o alto cinza-azulado, como sob uma luz azul, e grãos de mineral azul. Mistério: base escura e calma, que deixa a luz das plantas aparecer"
+luz = "neutra"
+ancoras = ["minecraft:block/dirt", "minecraft:block/coarse_dirt", "minecraft:block/rooted_dirt"]
+
+[simbolos]
+a = "terra.1"
+b = "terra.2"
+c = "terra.3"
+d = "terra.4"
+e = "terra.5"
+v = "grama.3"
+
+[[quadro]]
+grade = """
+cccbcccbbbdddccc
+cbbabbbdacddbccd
+bacddcddcdccbbbc
+dabccbccvdcaddac
+dcavbcccbccdccce
+ccbaaabcbbddcacc
+cbdccbaabvccccbc
+bacddcbcddcccddb
+abcccbcdddcbbccc
+abbcbbccdccabbcb
+bcddcddbcbbbaddd
+dcccbccadbabcded
+cabbabbccacdcccc
+bcdacddbccccbbcb
+acccdedaddbbabbb
+cddccccbcccdcaaa
+"""

@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.material.Fluids;
@@ -496,7 +498,8 @@ final class ForestPictures {
 
     private Look lookOf(BlockState state, ServerLevel level, BlockPos pos) {
         // The game's invisible light gives light and nothing else.
-        boolean air = state.isAir() || state.getRenderShape() == RenderShape.INVISIBLE;
+        // Carpets are too thin to draw as crosses; they are left out.
+        boolean air = state.isAir() || state.getRenderShape() == RenderShape.INVISIBLE || state.is(Blocks.MOSS_CARPET);
         boolean water = state.getFluidState().is(Fluids.WATER) || state.getFluidState().is(Fluids.FLOWING_WATER);
         int opacity = air ? 0 : water || state.is(BlockTags.LEAVES) ? 1 : state.getLightBlock(level, pos);
         int emission = state.getLightEmission(level, pos);
@@ -509,7 +512,10 @@ final class ForestPictures {
         if (id.getNamespace().equals(NewBiomesPlux.MODID)) {
             switch (name) {
                 case "blue_soil" -> {
-                    return this.cube(id.getNamespace(), "blue_soil_bottom", "blue_soil_top", "blue_soil_side", opacity, emission);
+                    return this.cube(id.getNamespace(), "blue_dirt", "blue_soil_top", "blue_soil_side", opacity, emission);
+                }
+                case "blue_dirt" -> {
+                    return this.cube(id.getNamespace(), "blue_dirt", null, null, opacity, emission);
                 }
                 case "forest_log" -> {
                     return this.log(state, "forest_log_top", "forest_log", opacity, emission);
@@ -540,10 +546,26 @@ final class ForestPictures {
             int[] top = flat(0xFF5E8A3A);
             return new Look(new int[][] {side, top, side, side, side, side}, null, false, false, false, opacity, emission);
         }
-        int[] texture = this.texture("minecraft", name, state);
+        // Two-block plants have a texture for each half.
+        String texturName = name;
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            texturName = name + (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? "_top" : "_bottom");
+        } else if (state.is(Blocks.BIG_DRIPLEAF)) {
+            texturName = "big_dripleaf_top";
+        } else if (state.is(Blocks.SEA_PICKLE)) {
+            texturName = "sea_pickle";
+        } else if (state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT)) {
+            texturName = state.getValue(BlockStateProperties.BERRIES) ? "cave_vines_lit" : "cave_vines";
+        }
+        int[] texture = this.texture("minecraft", texturName, state);
         boolean cross = !state.isCollisionShapeFullBlock(level, pos) && !state.is(BlockTags.LEAVES);
         if (state.is(BlockTags.LEAVES)) {
             texture = tinted(texture, 0x48B518);
+        }
+        // Grass, ferns, vines and lily pads take the colour of the place's grass, which is blue here.
+        if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
+            || state.is(Blocks.VINE) || state.is(Blocks.LILY_PAD)) {
+            texture = tinted(texture, 0x2D5C92);
         }
         return new Look(new int[][] {texture, texture, texture, texture, texture, texture}, null, cross, false, false, opacity, emission);
     }
@@ -594,15 +616,15 @@ final class ForestPictures {
     @Nullable
     private InputStream open(String namespace, String path) throws IOException {
         if (namespace.equals(NewBiomesPlux.MODID)) {
-            InputStream in = ForestPictures.class.getClassLoader().getResourceAsStream(path);
-            // A texture still waiting for approval is only in the draft pack, under run/ at the root of the project.
-            for (Path folder = Path.of("").toAbsolutePath(); folder != null && in == null; folder = folder.getParent()) {
+            // A texture waiting for approval is in the draft pack, under run/ at the root of the project. Like the pack in
+            // the game, it goes over the mod's own textures.
+            for (Path folder = Path.of("").toAbsolutePath(); folder != null; folder = folder.getParent()) {
                 Path draft = folder.resolve("run/resourcepacks/arte-rascunho").resolve(path);
                 if (Files.exists(draft)) {
-                    in = Files.newInputStream(draft);
+                    return Files.newInputStream(draft);
                 }
             }
-            return in;
+            return ForestPictures.class.getClassLoader().getResourceAsStream(path);
         }
         if (this.vanilla == null) {
             String list = System.getProperty("legacyClassPath.file");

@@ -10,7 +10,7 @@ Os números são pontos de partida e mudam depois de jogar.
 | Elemento | Fase 1: azul, silêncio | Fase 2: vermelho, fuga |
 | :--- | :--- | :--- |
 | Luzes na névoa | Confundem: bicho, cogumelo ou borboleta? | Dizem a verdade: **azul é saída, vermelho é perigo** |
-| Raízes da árvore | Esconderijo: passar por baixo | Pista elevada: correr por cima, até o paredão |
+| Raízes da árvore | Esconderijo: agachar atrás das lombadas, passar por baixo dos arcos | Barricadas no caminho: correr de uma para outra, até o paredão |
 | Cachoeiras | Descida segura para o vale | Subida lenta, de emergência |
 | Cogumelos gigantes no pé do paredão | Fechados, parecem decoração | Abrem e **lançam o jogador para cima do paredão** |
 | Borboletas | Parte da confusão na névoa | As que continuam azuis voam para a saída |
@@ -41,8 +41,9 @@ ou uma ideia melhor pode usar. O bioma responde com obstáculo e consequência, 
 - **Ida:** atravessar o vale agachado leva cerca de 75 segundos.
 - **Volta:** do baú à borda são 280 blocos, 50 segundos em linha reta correndo. Com curvas e paredão, 75 a 110 segundos.
 - **Árvore:** 64 blocos de altura, copa com raio 34. A copa passa da borda do paredão, como no conceito 4.
-- **Seis raízes principais** saem da árvore em arcos de até 4 blocos e terminam no pé do paredão. **Cada raiz é uma
-  rota de fuga**: na ponta dela há um cogumelo gigante e, acima, o começo de uma trilha na floresta.
+- **Seis raízes principais** saem da árvore e terminam no pé do paredão, quase sempre enterradas, aflorando em lombadas e
+  arcos de até 4 blocos. Entre elas, raízes menores e ramos espalham esconderijos pelo vale todo. **Cada raiz principal
+  é uma rota de fuga**: na ponta dela há um cogumelo gigante e, acima, o começo de uma trilha na floresta.
 
 ## Fase 1: exploração
 
@@ -132,7 +133,7 @@ proposta minha e dá para tirar qualquer um deles.
 
 ## O que a fuga exige já na etapa 1
 
-- Raízes que chegam ao pé do paredão e dá para percorrer por cima.
+- Raízes que chegam ao pé do paredão, com barricadas pelo caminho.
 - Três cachoeiras com poça, para descer e subir desde o começo.
 - Seis trilhas menos densas na floresta, uma acima de cada raiz.
 - Câmara vazia no tronco, com mais de uma saída.

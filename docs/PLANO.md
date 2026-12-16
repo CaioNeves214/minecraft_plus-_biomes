@@ -2,7 +2,9 @@
 
 **New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B, C e D concluídos, com o relevo, os halos, a névoa, as
 texturas, a noite local, as árvores da floresta e o cristal aprovados pelo autor no jogo. O bloco E (tarefa 9) está
-feito e espera a conferência do autor no jogo: árvore central, raízes e cachoeiras, descritos nas seções 3 e 4.
+feito e espera a conferência do autor no jogo: árvore central, raízes e cachoeiras, descritos nas seções 3 e 4. A pedido
+do autor, as raízes e as cachoeiras já estão na segunda versão: raízes enterradas que afloram como barricadas, e
+cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do próprio jogo.
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -61,8 +63,9 @@ Todas ficam em um único arquivo de constantes. Raios contados a partir do centr
 | Profundidade do vale | 24 abaixo da superfície |
 | Encontro com o relevo natural | Os últimos 48 antes da borda |
 | Árvore central | 64 de altura, tronco com raio 8, copa com raio 34. O resto da árvore é proporção destas três medidas |
-| Raízes | 6, arcos de até 4 de altura com vão livre de 2, até o raio 112 |
-| Cachoeiras | 3, na ponta de raízes alternadas, com 3 de largura e poça de 3 de profundidade |
+| Raízes | 6 até o pé do paredão, mais curtas entre elas e ramos. Quase tudo enterrado: afloram em lombadas de 1 a 3 e em arcos de 4 com vão livre de 2 |
+| Esconderijo | De quase todo o vale, uma raiz de 2 ou mais a até 12 blocos; de nenhum ponto a mais de 30 |
+| Cachoeiras | 3, perto da ponta de raízes alternadas, 8 blocos atrás do pé do paredão. Queda principal de 7 de largura, poço de até 4 de fundo |
 | Árvore da floresta | 14 a 20 de altura, copa com raio de até 7 |
 
 Um ruído suave desloca as bordas em até 4 blocos, para nada parecer desenhado com compasso.
@@ -109,11 +112,30 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 - Um rio ou mar que encosta na floresta para na borda, com a margem no nível da água.
 - Vilas e outras estruturas que tocariam o chão remodelado não são geradas. O comando `/place` continua livre.
 - O relevo só é moldado na geração. Depois disso são blocos comuns: o jogador cava, constrói e explode à vontade.
-- **Cachoeiras.** Um riacho de 3 blocos de água parada, na beira da floresta, cai por um entalhe no paredão até uma poça
-  de 3 de fundo. O entalhe segue o eixo mais próximo da raiz, para a queda sair reta e inteira, com rocha dos lados e
-  atrás. A água já sai como o jogo a deixaria depois de correr, então aparece de longe e não se espalha quando o jogador
-  chega. Um teste roda as regras da água em cada bloco e confere que nada muda.
-- **Descer e subir pela cachoeira.** Quem pula da borda cai na poça. Para voltar, nada para cima na queda d'água,
+- **Cachoeiras**, feitas como as de verdade: rocha dura em cima, um poço cavado onde a água bate, e a rocha em volta
+  gasta num anfiteatro. Só blocos do jogo.
+  - A queda fica 8 blocos atrás do pé do paredão, no fundo de um anfiteatro que se abre para o vale e encontra o
+    paredão dos dois lados, siga ele para onde for.
+  - Um riacho sai da floresta, com um degrau de 1 bloco no caminho, e se alarga até a borda.
+  - **Queda principal:** 7 de largura, inteira da borda até o fundo do poço. O entalhe segue o eixo mais próximo da raiz,
+    para a água sair reta.
+  - **Segunda queda**, separada da principal por uma coluna de rocha: cai numa bacia na metade do paredão e dali para o
+    poço. Do outro lado, um fio d'água brota de uma fonte na rocha.
+  - **Gruta** atrás da queda principal, com entrada pelo lado do poço: frutas brilhantes penduradas no teto, líquen
+    brilhante nas paredes e a cortina de água na frente. É um esconderijo.
+  - **Poço** de 4 de fundo onde a água cai, mais raso nas bordas, com cascalho embaixo da queda e argila na beira. Um
+    riacho escoa o poço para o vale.
+  - **Em volta, lá embaixo:** pedras com musgo, samambaias e capim com a cor azul do lugar, terra azul, trepadeiras e
+    líquen brilhante na rocha, pepinos-do-mar que acendem o fundo do poço e da bacia, plantas aquáticas, vitórias-régias
+    e folhas-gotejantes na beira. Nada duro nem flutuando onde o jogador cai.
+  - **Lá em cima, junto das árvores:** só azul e pedra. Solo azul e terra azul, capim e samambaias azuis, cascalho,
+    argila e pedra no riacho, pedras sem musgo, e a rocha sem musgo nos 3 blocos de baixo da borda, em todo o paredão.
+  - **Folhas da copa como enfeite:** arbustos de folhas azuis ou roxas, uma parte com veios de luz, junto do riacho, nas
+    cristas do anfiteatro e na margem do poço; e folhas pendendo da borda do anfiteatro, com uma gota luminosa embaixo.
+  - A água já sai como o jogo a deixaria depois de correr, então aparece de longe e não se espalha: toda água parada tem
+    rocha ou água dos lados, e toda água que corre tem água embaixo. Um teste roda as regras da água em cada bloco e
+    confere que nada muda e que cada planta, pedra e trepadeira se sustenta onde está.
+- **Descer e subir pela cachoeira.** Quem pula da borda cai no poço. Para voltar, nada para cima na queda principal,
   segurando o pulo, e sai na rocha ao lado do riacho.
 
 ### 4. Árvore central
@@ -135,11 +157,18 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
     onde os halos de longe alcançam, e cada um leva um halo pequeno.
 - No tronco há uma câmara vazia de 5×5, com 4 de altura, reservada para o baú. Duas saídas retas de 3 de largura, em
   lados opostos e entre raízes, deixam ver o vale lá de dentro.
-- **Raízes:** seis, só de tronco, de 7 blocos de largura junto à árvore a 4 na ponta. O topo nunca sobe nem desce mais
-  de 1 bloco de uma coluna para a outra, então dá para correr por cima de ponta a ponta, pulando os degraus. Cada uma
-  tem arcos a cada 22 a 32 blocos, com o topo a 4 e vão livre de 2 embaixo, e uma ou duas bifurcações rasteiras. As que têm
-  cachoeira terminam na borda de trás da poça, longe de onde o jogador cai. As outras entram no pé do paredão.
-  Raízes curtas entre as seis firmam o pé do tronco, menos onde estão as saídas da câmara.
+- **Raízes**, como as de árvores grandes de verdade: grossas e altas junto ao tronco, como sapopemas, afinando rápido,
+  depois correndo logo abaixo da superfície e se ramificando. Cada uma cresce num caminho sinuoso próprio, desviando das
+  outras, e a sequência de alturas é sorteada raiz a raiz, então nenhuma se parece com outra:
+  - trechos enterrados, trechos rentes ao chão, **lombadas** de 1 a 3 blocos, que servem de barricada para o jogador se
+    agachar atrás, e **arcos** de 4 de altura com vão livre de 2 para passar agachado por baixo, a marca de todas elas;
+  - seis vão até o pé do paredão, três delas até a margem de um poço de cachoeira, e cada uma tem pelo menos um arco;
+    mais curtas saem do tronco entre elas, longe das saídas da câmara;
+  - ramos procuram as partes do vale onde ainda não há onde se esconder, como raízes procuram terra nova: o vale é
+    semeado de pontos, e a raiz mais próxima manda um ramo até cada ponto sem cobertura, aflorando numa lombada lá;
+  - ao longo de cada raiz há onde se esconder a cada 20 blocos no máximo, e embaixo de alguns arcos pende uma gota
+    luminosa;
+  - nenhuma raiz entra na cachoeira, a não ser no riacho e na margem, e o vale continua todo andável, sem canto fechado.
 
 ### 5. Árvore da floresta e cogumelo
 
@@ -211,14 +240,18 @@ O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 `./gradlew test` gera mundos de verdade, sem abrir janela, e confere em 5 seeds as três zonas e se dá para andar por
 99,5% da zona 1 sem degrau de 2 blocos, e o terreno de fora igual ao
 do jogo sem o mod. Nas mesmas 5 seeds confere a árvore: altura, largura da copa, câmara vazia com saídas para dois lados,
-raízes que dão para percorrer por cima até a ponta, um arco com vão livre em cada raiz e as três cachoeiras com água
-sem falha da poça à borda.
+um arco com vão livre em cada raiz que chega ao paredão, raiz com no máximo 4 de altura longe do tronco, cobertura de
+raízes em pelo menos 85% do vale a até 12 blocos e em todo o vale a até 30, o vale todo andável a partir da câmara, e as
+três cachoeiras com água sem falha do fundo do poço à borda, gruta, bacia e rocha para sair no alto. Com `NBP_PICTURES`,
+o teste também desenha o mapa da cobertura de cada seed.
 
 `NBP_PICTURES=<pasta> ./gradlew test --tests '*ForestPicturesTest' --rerun` desenha a árvore de uma seed (`NBP_SEED`,
-1 se faltar) dos pontos de vista dos conceitos, de dia e à noite, mais um mapa visto de cima e um corte lateral. É um
+1 se faltar) dos pontos de vista dos conceitos, de dia e à noite, mais as raízes na altura dos olhos e do alto, uma
+cachoeira de frente, dos lados, da borda e de dentro da gruta, um mapa visto de cima e um corte lateral. É um
 desenho simples, sem halos nem luz suave: serve para conferir forma e escala, não acabamento.
 
-Provisório: terra, pedra e musgo do jogo embaixo do solo azul e no paredão, e nenhum mob nos três biomas. As texturas
+Provisório: pedra e musgo do jogo no paredão, e nenhum mob nos três biomas. Embaixo do solo azul fica a terra azul
+do mod (bloco `blue_dirt`), com textura aprovada. As texturas
 aprovadas ficam no próprio mod; o pacote de rascunho `run/resourcepacks/arte-rascunho` serve só para conferir peças
 novas antes da aprovação. A densidade das árvores (5 tentativas por
 chunk), a das cortinas, a dos esporos e a dos cristais (uma mancha a cada 2 chunks, cerca de 1 cristal por chunk) são
@@ -246,7 +279,7 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 2. **Caminho guiado:** dá para descer ao vale e voltar à floresta em modo sobrevivência, sem itens, pela cachoeira.
 3. **Liberdade:** nas três zonas, cavar até embaixo da árvore, voar com élitro, usar pérola do fim, construir e explodir
    funcionam como em qualquer bioma.
-4. Dá para correr por cima de cada raiz, da árvore ao pé do paredão, e passar agachado por baixo dos arcos.
+4. Dá para atravessar o vale de raiz em raiz, agachado atrás das lombadas, e passar agachado por baixo dos arcos.
 5. Na floresta, um cogumelo a 40 blocos aparece só como um brilho difuso.
 6. Da borda, com 12 chunks de visão, a árvore aparece inteira.
 7. Gerar a floresta leva no máximo 25% mais tempo que gerar uma floresta comum.

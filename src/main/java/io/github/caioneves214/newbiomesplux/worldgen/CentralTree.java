@@ -72,15 +72,28 @@ public final class CentralTree {
     private static final double THREAD_DEPTH = 1.2;
 
     // Roots
-    /** One block over the floor, so that the player steps onto a root from the ground. */
-    private static final double ROOT_TOP = 1.0;
-    /** The steepest a root's top goes up or down: under 1, so that its top is a path with no step over 1 block. */
-    private static final double ROOT_SLOPE = 0.55;
-    /** Half the length of the flat top of an arch, and the length of each of its slopes. */
-    private static final double ARCH_FLAT = 2.0;
-    private static final double ARCH_SLOPE = 5.5;
-    /** The tip of a root sinks to the floor along this many blocks. */
-    private static final double TIP_LENGTH = 5.0;
+    /** Roots grow in steps of this many blocks, winding as they go. */
+    private static final double ROOT_STEP = 2.0;
+    /** Roots keep this far apart, and one that comes closer than the second stops there, as if it went under. */
+    private static final double ROOT_GAP = 9.0;
+    private static final double ROOT_STOP = 4.0;
+    /** Width of a root at its tip, and how fast it thins near the trunk, in blocks. */
+    private static final double TAPER = 5.0;
+    /** The tip of a root goes under the floor for this many blocks. */
+    private static final double TIP_LENGTH = 4.0;
+    /**
+     * A lump where a root breaks the surface is at most this high, and its sides are never steeper than this, so that the
+     * player climbs over it and crouches behind it.
+     */
+    private static final int HUMP_HEIGHT = 3;
+    private static final double HUMP_SLOPE = 0.5;
+    /** Highest a root goes far from the trunk, where it has thinned: one high lump fewer. */
+    private static final double THIN_FROM = 88.0;
+    /** Along a root, never more than this many blocks without a place to hide. */
+    private static final double COVER_SPACING = 20.0;
+    /** The valley is sown with points this far apart; roots grow towards those still far from any root. */
+    private static final double SOWING = 17.0;
+    private static final double REACHED = 12.0;
 
     // Chamber
     private static final double EXIT_LENGTH = 18.0;
@@ -126,12 +139,15 @@ public final class CentralTree {
         canopy.addAll(this.tips.stream().map(Tube::box).toList());
         this.canopy = BoundingBox.encapsulatingBoxes(canopy).orElseThrow();
 
-        // The roots go farthest; the waterfalls belong to the terrain, which the carver shapes column by column.
+        // The waterfalls go farthest, with their stones and plants.
         int reach = 0;
         for (Root root : this.roots) {
             BoundingBox box = root.box();
             reach = Math.max(reach, Math.max(Math.max(Math.abs(box.minX() - this.centreX), Math.abs(box.maxX() - this.centreX)),
                 Math.max(Math.abs(box.minZ() - this.centreZ), Math.abs(box.maxZ() - this.centreZ))));
+        }
+        for (Waterfall waterfall : this.waterfalls) {
+            reach = Math.max(reach, Math.max(Math.abs(waterfall.x() - this.centreX), Math.abs(waterfall.z() - this.centreZ)) + Waterfall.REACH + 1);
         }
         this.reach = reach;
         this.eyes = this.findEyes(builder.crown);
@@ -159,9 +175,9 @@ public final class CentralTree {
     /** Y of the top solid block of a column once the waterfalls have shaped it, from the ground the forest gives it. */
     public int groundY(int x, int z, int groundY) {
         for (Waterfall waterfall : this.waterfalls) {
-            Waterfall.Part part = waterfall.partAt(x, z);
-            if (part != null) {
-                return waterfall.groundY(part);
+            Waterfall.Column column = waterfall.columnAt(x, z, groundY);
+            if (column != null) {
+                return column.ground();
             }
         }
 
@@ -187,8 +203,12 @@ public final class CentralTree {
 
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                for (Root root : roots) {
-                    root.draw(chunk, x, z, this.floorY, pos);
+                int columnX = x;
+                int columnZ = z;
+                if (this.waterfalls.stream().noneMatch(waterfall -> waterfall.keepsRootsOut(columnX, columnZ))) {
+                    for (Root root : roots) {
+                        root.draw(chunk, x, z, this.floorY, pos);
+                    }
                 }
                 for (Tube tube : wood) {
                     tube.fill(chunk, x, z, log(tube.axis()), pos);
@@ -198,6 +218,10 @@ public final class CentralTree {
                 }
                 this.carveChamber(chunk, x, z, pos);
             }
+        }
+
+        for (Waterfall waterfall : this.waterfalls) {
+            waterfall.decorate(chunk);
         }
 
         for (Eye eye : this.eyes) {
@@ -457,45 +481,51 @@ public final class CentralTree {
     }
 
     /**
-     * A root: a path over the valley floor, and its height and width along it. Its top never rises or falls more than one
-     * block from one column to the next, so it can be run on from end to end. Where it arches, there is room to walk
-     * under it.
+     * A root: a winding path over the valley, thick at the trunk and thinning fast, as real roots do, then slowly to its
+     * tip. Like the roots of a big tree it runs just under the surface: here and there it lies flush with the floor,
+     * dives under it, breaks out in a lump the player can hide behind, or rises in an arch to crawl under.
      */
     static final class Root {
         private final double[] xs;
         private final double[] zs;
         /** Length of the path up to each point. */
         private final double[] lengths;
-        private final double startTop;
-        private final double flatFrom;
-        private final double tipTop;
         private final double startWidth;
+        private final double middleWidth;
         private final double endWidth;
+        private final double buttressTop;
+        private final double buttressLength;
+        /** Where it goes under the floor: from, to. */
+        private final double[] hidden;
+        /** Where it breaks out in a lump: middle, height, half the length of its flat top, slope of its sides. */
+        private final double[] humps;
+        /** Where it arches: middle, half the length of its flat top, length of each of its sides. */
         private final double[] arches;
+        private final int salt;
         private final BoundingBox box;
 
-        /**
-         * @param startTop how high the root starts, against the trunk
-         * @param flatFrom where it has come down to the floor, if it went at its steepest
-         * @param tipTop   how high it ends: 0 sinks into the floor
-         * @param arches   where the arches are along the path
-         */
-        Root(List<Vec3> points, double startTop, double flatFrom, double tipTop, double startWidth, double endWidth, double[] arches) {
+        Root(
+            List<Vec3> points, double startWidth, double middleWidth, double endWidth, double buttressTop, double buttressLength,
+            double[] hidden, double[] humps, double[] arches, int salt
+        ) {
             this.xs = points.stream().mapToDouble(Vec3::x).toArray();
             this.zs = points.stream().mapToDouble(Vec3::z).toArray();
             this.lengths = new double[points.size()];
             for (int i = 1; i < points.size(); i++) {
                 this.lengths[i] = this.lengths[i - 1] + Math.hypot(this.xs[i] - this.xs[i - 1], this.zs[i] - this.zs[i - 1]);
             }
-            this.startTop = startTop;
-            this.flatFrom = flatFrom;
-            this.tipTop = tipTop;
             this.startWidth = startWidth;
+            this.middleWidth = middleWidth;
             this.endWidth = endWidth;
+            this.buttressTop = buttressTop;
+            this.buttressLength = buttressLength;
+            this.hidden = hidden;
+            this.humps = humps;
             this.arches = arches;
+            this.salt = salt;
 
             // Only the columns count, so the box has no height.
-            int margin = Mth.ceil(Math.max(startWidth, endWidth) / 2.0) + 1;
+            int margin = Mth.ceil(Math.max(startWidth, middleWidth) / 2.0) + 1;
             this.box = new BoundingBox(
                 Mth.floor(points.stream().mapToDouble(Vec3::x).min().orElseThrow()) - margin, 0,
                 Mth.floor(points.stream().mapToDouble(Vec3::z).min().orElseThrow()) - margin,
@@ -531,19 +561,29 @@ public final class CentralTree {
             return Math.atan2(this.zs[i] - this.zs[i - 1], this.xs[i] - this.xs[i - 1]);
         }
 
-        /** Height of the top along the path, before rounding to whole blocks. */
+        /** Height of the top along the path, before rounding to whole blocks: 0 is flush with the floor, below it hidden. */
         double top(double along) {
-            double top = Math.max(ROOT_TOP, this.startTop - Math.max(0.0, along - this.flatFrom) * ROOT_SLOPE);
-            for (double arch : this.arches) {
-                top = Math.max(top, archTop(along - arch));
+            double top = along > this.length() - TIP_LENGTH ? -1.0 : 0.0;
+            for (int i = 0; i < this.hidden.length; i += 2) {
+                if (along >= this.hidden[i] && along < this.hidden[i + 1]) {
+                    top = -1.0;
+                }
             }
-            double tip = (along - (this.length() - TIP_LENGTH)) / TIP_LENGTH;
-            return tip > 0.0 ? Math.min(top, Mth.lerp(Math.min(tip, 1.0), ROOT_TOP, this.tipTop)) : top;
+            if (along < this.buttressLength) {
+                top = Math.max(top, this.buttressTop * (1.0 - along / this.buttressLength));
+            }
+            for (int i = 0; i < this.humps.length; i += 4) {
+                top = Math.max(top, rise(along - this.humps[i], this.humps[i + 1], this.humps[i + 2], this.humps[i + 1] / this.humps[i + 3]));
+            }
+            for (int i = 0; i < this.arches.length; i += 3) {
+                top = Math.max(top, rise(along - this.arches[i], ForestSizes.ROOT_ARCH_HEIGHT, this.arches[i + 1], this.arches[i + 2]));
+            }
+            return top;
         }
 
         boolean arches(double along) {
-            for (double arch : this.arches) {
-                if (Math.abs(along - arch) < ARCH_FLAT + ARCH_SLOPE) {
+            for (int i = 0; i < this.arches.length; i += 3) {
+                if (Math.abs(along - this.arches[i]) < this.arches[i + 1] + this.arches[i + 2]) {
                     return true;
                 }
             }
@@ -551,16 +591,20 @@ public final class CentralTree {
         }
 
         double width(double along) {
-            return Mth.lerp(Mth.clamp(along / this.length(), 0.0, 1.0), this.startWidth, this.endWidth);
+            double share = Mth.clamp(along / this.length(), 0.0, 1.0);
+            return Mth.lerp(share, this.middleWidth, this.endWidth) + (this.startWidth - this.middleWidth) * Math.exp(-along / TAPER);
         }
 
-        /** Flat over the gap, and down to the floor at most 1 block per block. */
-        static double archTop(double offset) {
-            double slope = 1.0 - (Math.abs(offset) - ARCH_FLAT) / ARCH_SLOPE;
-            return slope <= 0.0 ? 0.0 : ROOT_TOP + (ForestSizes.ROOT_ARCH_HEIGHT - ROOT_TOP) * Mth.smoothstep(Math.min(slope, 1.0));
+        /** Flat on top, and down to the floor along each side in a smooth curve; no higher than the floor beyond. */
+        static double rise(double offset, double height, double flat, double side) {
+            double t = 1.0 - (Math.abs(offset) - flat) / side;
+            return t <= 0.0 ? -1.0 : height * Mth.smoothstep(Math.min(t, 1.0));
         }
 
-        /** Wood from the bottom to the top of the root in a column, one block lower along its edges, if it passes there. */
+        /**
+         * Wood from the bottom to the top of the root in a column, lower towards its edges, if it passes there. In an arch
+         * only a band of wood, with room to crawl under; now and then a glowing drip hangs from it.
+         */
         void draw(ChunkAccess chunk, int x, int z, int floorY, BlockPos.MutableBlockPos pos) {
             if (x < this.box.minX() || x > this.box.maxX() || z < this.box.minZ() || z > this.box.maxZ()) {
                 return;
@@ -588,17 +632,39 @@ public final class CentralTree {
             if (side > half) {
                 return;
             }
-
             int full = (int)Math.round(this.top(along));
-            int top = side > Math.max(0.75, half - 0.75) ? full - 1 : full;
-            // In an arch the root leaves the floor, two blocks thick in the middle and one along the edges, so that under
-            // its top there is the free room of the plan.
-            int bottom = this.arches(along) && full >= 2 ? full - 1 : -1;
+            if (full < 0) {
+                return;
+            }
+
+            int top;
+            int bottom = -1;
+            boolean arch = this.arches(along) && full >= 2;
+            if (arch) {
+                top = side > Math.max(0.75, half - 0.75) ? full - 1 : full;
+                bottom = full - 1;
+            } else {
+                // A ridge: highest along the middle. Against the trunk the root is a tall, thin fin.
+                double edge = Mth.clamp(side / half, 0.0, 1.0);
+                double drop = along < this.buttressLength ? 0.8 * full : Math.min(full, 2);
+                top = full - (int)Math.round(edge * edge * drop);
+            }
+            if (top < 0) {
+                return;
+            }
+
             double ax = Math.abs(this.xs[segment] - this.xs[segment - 1]);
             double az = Math.abs(this.zs[segment] - this.zs[segment - 1]);
             BlockState log = log(ax >= az ? Direction.Axis.X : Direction.Axis.Z);
             for (int h = bottom; h <= top; h++) {
                 set(chunk, pos.set(x, floorY + h, z), log);
+            }
+
+            if (arch && full >= ForestSizes.ROOT_ARCH_HEIGHT && side < 0.9) {
+                float roll = (HashCommon.mix(Mth.getSeed(x, this.salt, z)) >>> 40 & 0xFFFF) / 65536.0F;
+                if (roll < 0.45F && chunk.getBlockState(pos.set(x, floorY + bottom - 1, z)).isAir()) {
+                    set(chunk, pos, ForestBlocks.GLOW_CURTAIN.get().defaultBlockState());
+                }
             }
         }
     }
@@ -736,8 +802,9 @@ public final class CentralTree {
         }
 
         /**
-         * Six roots out to the wall, each with arches and a fork; at the tips of every other one, a waterfall. Between
-         * them, short buttresses at the foot of the trunk and the two ways out of the chamber.
+         * The roots, each grown on its own winding path, as many big trees spread them: six that reach the foot of the wall,
+         * three of them ending at a waterfall, shorter ones between them, and branches off all of them. Each finds its way
+         * around the others, the waterfalls and the ways out of the chamber.
          */
         void roots() {
             double[] angles = new double[ForestSizes.ROOTS];
@@ -745,32 +812,63 @@ public final class CentralTree {
                 angles[i] = this.shape.rootAngle(this.forest, i);
             }
 
-            int falls = waterfallParity(angles);
-            for (int i = 0; i < angles.length; i++) {
-                Waterfall waterfall = i % 2 == falls ? Waterfall.at(this.forest, this.shape, angles[i]) : null;
-                if (waterfall != null) {
-                    this.waterfalls.add(waterfall);
-                }
-                Root root = this.mainRoot(angles[i], waterfall);
-                this.roots.add(root);
-                this.mainRoots.add(root);
-                for (int fork = 0; fork < 2; fork++) {
-                    this.fork(root);
-                }
-            }
-
             double between = Math.PI / ForestSizes.ROOTS;
             for (int i = 0; i < ForestSizes.CHAMBER_EXITS; i++) {
                 double angle = angles[i * ForestSizes.ROOTS / ForestSizes.CHAMBER_EXITS] + between;
                 this.exits.add(new double[] {Math.cos(angle), Math.sin(angle)});
             }
+
+            int falls = waterfallParity(angles);
+            long waterfallSeed = this.random.nextLong();
+            Waterfall[] waterfalls = new Waterfall[angles.length];
             for (int i = 0; i < angles.length; i++) {
-                if (i % (ForestSizes.ROOTS / ForestSizes.CHAMBER_EXITS) != 0) {
-                    double angle = angles[i] + between;
-                    double length = 10.0 + this.random.nextDouble() * 5.0;
-                    this.roots.add(new Root(List.of(this.around(angle, 6.0), this.around(angle, 6.0 + length)), 4.0, 0.0, 0.0, 5.0, 2.0, new double[0]));
+                if (i % 2 == falls) {
+                    waterfalls[i] = Waterfall.at(this.forest, this.shape, angles[i], HashCommon.mix(waterfallSeed + i));
+                    this.waterfalls.add(waterfalls[i]);
                 }
             }
+
+            SimplexNoise wander = new SimplexNoise(this.random);
+            for (int i = 0; i < angles.length; i++) {
+                Vec3 target = waterfalls[i] != null ? waterfalls[i].rootEnd() : this.wallAt(angles[i]);
+                double start = angles[i] + this.spread(0.25);
+                List<Vec3> path = this.grow(this.around(start, 0.7 * GIRTH), start, 2.0 * ForestSizes.ROOT_REACH, target, null, wander);
+                Root root = this.root(path, 6.5 + this.random.nextDouble(), 4.0 + this.random.nextDouble() * 0.8, 2.2 + this.random.nextDouble() * 0.6,
+                    6.0 + this.random.nextDouble() * 2.0, 9.0 + this.random.nextDouble() * 4.0, 0.22, true, 0.3, false);
+                this.roots.add(root);
+                this.mainRoots.add(root);
+            }
+
+            // Shorter roots between the six, out of the ways of the chamber's exits.
+            int shorter = 7 + this.random.nextInt(3);
+            List<Double> taken = new ArrayList<>();
+            for (double angle : angles) {
+                taken.add(angle);
+            }
+            for (int attempt = 0; attempt < 60 && shorter > 0; attempt++) {
+                double angle = this.random.nextDouble() * Math.PI * 2.0;
+                if (taken.stream().anyMatch(other -> Math.abs(Mth.wrapDegrees(Math.toDegrees(angle - other))) < 15.0)
+                    || this.exits.stream().anyMatch(exit -> Math.abs(Mth.wrapDegrees(Math.toDegrees(angle - Math.atan2(exit[1], exit[0])))) < 16.0)) {
+                    continue;
+                }
+                List<Vec3> path = this.grow(this.around(angle, 0.7 * GIRTH), angle, 50.0 + this.random.nextDouble() * 45.0, null, null, wander);
+                if (pathLength(path) > 24.0) {
+                    taken.add(angle);
+                    shorter--;
+                    this.roots.add(this.root(path, 5.0 + this.random.nextDouble(), 3.0 + this.random.nextDouble() * 0.6, 1.6 + this.random.nextDouble() * 0.5,
+                        4.0 + this.random.nextDouble() * 2.0, 6.0 + this.random.nextDouble() * 3.0, 0.12, false, 0.4, false));
+                }
+            }
+
+            // Branches, and branches of the longer branches.
+            for (Root root : List.copyOf(this.roots)) {
+                int branches = this.mainRoots.contains(root) ? 2 + this.random.nextInt(2) : 1 + this.random.nextInt(2);
+                for (int i = 0; i < branches; i++) {
+                    this.branch(root, wander);
+                }
+            }
+
+            this.colonise(wander);
         }
 
         /** The alternate set of roots whose directions are nearest to the axes, along which the notches are cut. */
@@ -783,69 +881,364 @@ public final class CentralTree {
             return off[0] <= off[1] ? 0 : 1;
         }
 
-        private Root mainRoot(double angle, @Nullable Waterfall waterfall) {
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            double end;
-            Vec3 tip = null;
-            if (waterfall != null) {
-                // Its tip dips into the far side of the pool and leaves the water clear where the player lands.
-                tip = new Vec3(waterfall.poolX(), 0.0, waterfall.poolZ());
-                double distance = Math.hypot(tip.x - this.centreX, tip.z - this.centreZ);
-                end = distance - Waterfall.POOL_REACH / 2.0 - 1.5;
-                tip = new Vec3(Mth.lerp(end / distance, this.centreX, tip.x), 0.0, Mth.lerp(end / distance, this.centreZ, tip.z));
-            } else {
-                // Into the foot of the wall.
-                end = ForestSizes.ROOT_REACH - ForestSizes.EDGE_SHIFT;
-                while (end < ForestSizes.WALL_OUTER + ForestSizes.EDGE_SHIFT
-                    && this.shape.bentDistance(this.forest, Mth.floor(this.centreX + end * cos), Mth.floor(this.centreZ + end * sin)) < ForestSizes.ROOT_REACH + 1.5) {
-                    end += 1.0;
+        /**
+         * As roots do in the soil, branches grow towards the parts of the valley no root has reached yet: points sown over
+         * the valley, each claimed by the nearest root. Mostly under the floor, they show where they break out.
+         */
+        private void colonise(SimplexNoise wander) {
+            List<Vec3> sown = new ArrayList<>();
+            for (double x = -ForestSizes.VALLEY_RADIUS; x <= ForestSizes.VALLEY_RADIUS; x += SOWING) {
+                for (double z = -ForestSizes.VALLEY_RADIUS; z <= ForestSizes.VALLEY_RADIUS; z += SOWING) {
+                    Vec3 point = new Vec3(this.centreX + x + this.spread(0.6 * SOWING), 0.0, this.centreZ + z + this.spread(0.6 * SOWING));
+                    double distance = Math.hypot(point.x - this.centreX, point.z - this.centreZ);
+                    if (distance > ForestSizes.CANOPY_RADIUS - 8 && this.shape.bentDistance(this.forest, Mth.floor(point.x), Mth.floor(point.z)) < ForestSizes.WALL_INNER - 4
+                        && !this.inExit(point) && this.waterfalls.stream().noneMatch(waterfall -> waterfall.nearPool(point.x, point.z, 5.0))) {
+                        sown.add(point);
+                    }
                 }
             }
 
-            // It winds a little, but leaves the trunk and reaches its tip straight.
-            double amplitude = 2.0 + this.random.nextDouble() * 2.0;
-            double wavelength = 10.0 + this.random.nextDouble() * 6.0;
-            double phase = this.random.nextDouble() * Math.PI * 2.0;
-            List<Vec3> points = new ArrayList<>();
-            for (double distance = 4.0; distance < end - 3.0; distance += 3.0) {
-                double fade = Mth.clamp(Math.min((distance - 4.0) / 14.0, (end - distance) / 18.0), 0.0, 1.0);
-                double side = amplitude * Math.sin(distance / wavelength + phase) * fade;
-                points.add(new Vec3(this.centreX + distance * cos - side * sin, 0.0, this.centreZ + distance * sin + side * cos));
-            }
-            points.add(tip != null ? tip : this.around(angle, end));
-
-            double length = 0.0;
-            for (int i = 1; i < points.size(); i++) {
-                length += points.get(i).distanceTo(points.get(i - 1));
-            }
-            List<Double> arches = new ArrayList<>();
-            for (double arch = 20.0 + this.random.nextDouble() * 6.0; arch < length - 18.0; arch += 22.0 + this.random.nextDouble() * 10.0) {
-                arches.add(arch);
+            // Where a player can hide already: wherever a root breaks out at least 2 high.
+            List<Vec3> covers = new ArrayList<>();
+            for (Root root : this.roots) {
+                covers.addAll(coverOf(root));
             }
 
-            return new Root(points, 5.0, 6.0, waterfall != null ? 0.0 : ROOT_TOP, 7.0, 4.0, arches.stream().mapToDouble(Double::doubleValue).toArray());
-        }
-
-        /** A thinner root that branches off along the floor, away from the arches and the tip. A few tries for a place. */
-        private void fork(Root root) {
-            double room = root.length() - 70.0;
-            for (int attempt = 0; attempt < 6 && room > 0.0; attempt++) {
-                double along = 28.0 + this.random.nextDouble() * room;
-                double side = this.random.nextBoolean() ? 1.0 : -1.0;
-                double turn = side * (0.35 + this.random.nextDouble() * 0.3);
-                double length = 14.0 + this.random.nextDouble() * 12.0;
-                if (root.arches(along) || root.arches(along + 4.0) || root.arches(along - 4.0)) {
+            // Farthest from the trunk first, where the roots are fewest.
+            sown.sort(java.util.Comparator.comparingDouble(point -> -Math.hypot(point.x - this.centreX, point.z - this.centreZ)));
+            for (Vec3 point : sown) {
+                if (covers.stream().anyMatch(cover -> Math.hypot(cover.x - point.x, cover.z - point.z) <= REACHED)) {
                     continue;
                 }
+                Root nearest = null;
+                double along = 0.0;
+                double gap;
+                // From the nearest place a branch can grow from: not the trunk, the wall, a waterfall or a way out.
+                double from = Double.MAX_VALUE;
+                for (Root root : this.roots) {
+                    for (double at = 0.0; at <= root.length(); at += ROOT_STEP) {
+                        Vec3 on = root.pointAt(at);
+                        double distance = Math.hypot(on.x - point.x, on.z - point.z);
+                        if (distance < from && this.canBranchAt(on)) {
+                            from = distance;
+                            nearest = root;
+                            along = at;
+                        }
+                    }
+                }
+                if (from == Double.MAX_VALUE) {
+                    continue;
+                }
+                // Roots fork at a slant, not square: from a little back along the root, towards the trunk.
+                for (double back = 0.6 * from; back > 0.0; back -= ROOT_STEP) {
+                    if (along - back > 4.0 && this.canBranchAt(nearest.pointAt(along - back))) {
+                        along -= back;
+                        Vec3 on = nearest.pointAt(along);
+                        from = Math.hypot(on.x - point.x, on.z - point.z);
+                        break;
+                    }
+                }
+                gap = from;
 
-                double angle = root.angleAt(along) + turn;
-                Vec3 start = root.pointAt(along);
-                Vec3 middle = outwards(start, angle, length / 2.0);
-                Vec3 end = outwards(middle, angle + side * 0.2, length / 2.0);
-                this.roots.add(new Root(List.of(start, middle, end), ROOT_TOP, 0.0, 0.0, 4.0, 2.0, new double[0]));
-                return;
+                Vec3 start = nearest.pointAt(along);
+                // Past the point, a little; from a root that passes right by, off to one side.
+                double heading = gap < 3.0
+                    ? nearest.angleAt(along) + (this.random.nextBoolean() ? 1.0 : -1.0) * (0.7 + this.random.nextDouble() * 0.5)
+                    : Math.atan2(point.z - start.z, point.x - start.x);
+                // Far enough past it that the lump at the end of the branch is where the point is.
+                double reach = Math.max(gap + 9.0, 14.0);
+                Vec3 target = start.add(Math.cos(heading) * reach, 0.0, Math.sin(heading) * reach);
+                List<Vec3> path = this.grow(start, heading, reach + 8.0, target, nearest, wander);
+                if (pathLength(path) < 8.0) {
+                    continue;
+                }
+                double width = Mth.clamp(nearest.width(along) * 0.7, 2.2, 3.5);
+                Root branch = this.root(path, width, 0.85 * width, 1.4 + this.random.nextDouble() * 0.4, 0.0, 0.0, width >= 3.0 ? 0.1 : 0.0, false, 0.6, true);
+                this.roots.add(branch);
+                covers.addAll(coverOf(branch));
             }
+        }
+
+        private static List<Vec3> coverOf(Root root) {
+            List<Vec3> covers = new ArrayList<>();
+            for (double along = 0.0; along <= root.length(); along += 1.5) {
+                if (root.top(along) >= 1.5 && !(root.arches(along) && root.top(along) >= 3.5)) {
+                    covers.add(root.pointAt(along));
+                }
+            }
+            return covers;
+        }
+
+        private boolean canBranchAt(Vec3 point) {
+            return Math.hypot(point.x - this.centreX, point.z - this.centreZ) > GIRTH + 6.0
+                && this.shape.bentDistance(this.forest, Mth.floor(point.x), Mth.floor(point.z)) < ForestSizes.WALL_INNER - 6
+                && !this.inExit(point) && this.waterfalls.stream().noneMatch(waterfall -> waterfall.nearPool(point.x, point.z, 4.0));
+        }
+
+        /** Where the line of a root meets the foot of the wall. */
+        private Vec3 wallAt(double angle) {
+            double distance = ForestSizes.ROOT_REACH - ForestSizes.EDGE_SHIFT;
+            while (distance < ForestSizes.WALL_OUTER + ForestSizes.EDGE_SHIFT
+                && this.shape.bentDistance(this.forest, Mth.floor(this.centreX + distance * Math.cos(angle)), Mth.floor(this.centreZ + distance * Math.sin(angle)))
+                    < ForestSizes.ROOT_REACH + 1.5) {
+                distance += 1.0;
+            }
+            return this.around(angle, distance);
+        }
+
+        /** A branch off a root, at a place away from its arches and from the trunk. A few tries for a place. */
+        @Nullable
+        private Root branch(Root root, SimplexNoise wander) {
+            double room = root.length() - 24.0;
+            for (int attempt = 0; attempt < 8 && room > 0.0; attempt++) {
+                double along = 12.0 + this.random.nextDouble() * room;
+                if (root.arches(along) || root.arches(along + 5.0) || root.arches(along - 5.0)) {
+                    continue;
+                }
+                double angle = root.angleAt(along) + (this.random.nextBoolean() ? 1.0 : -1.0) * (0.5 + this.random.nextDouble() * 0.6);
+                double length = 18.0 + this.random.nextDouble() * 30.0;
+                List<Vec3> path = this.grow(root.pointAt(along), angle, length, null, root, wander);
+                if (pathLength(path) < 10.0) {
+                    continue;
+                }
+                double width = Mth.clamp(root.width(along) * 0.7, 2.0, 4.0);
+                Root branch = this.root(path, width, 0.8 * width, 1.2 + this.random.nextDouble() * 0.4, 0.0, 0.0, width >= 3.0 ? 0.12 : 0.0, false, 0.5, false);
+                this.roots.add(branch);
+                return branch;
+            }
+            return null;
+        }
+
+        /**
+         * A winding path. It wavers around its heading, or around the way to its target, which it always reaches. Without a
+         * target it bends outwards, keeps away from the other roots, and stops before the wall, a waterfall, a way out of the
+         * chamber or another root.
+         */
+        private List<Vec3> grow(Vec3 start, double heading, double length, @Nullable Vec3 target, @Nullable Root parent, SimplexNoise wander) {
+            double amount = 0.3 + this.random.nextDouble() * 0.45;
+            double wavelength = 10.0 + this.random.nextDouble() * 18.0;
+            double offset = this.random.nextDouble() * 1000.0;
+            List<Vec3> others = new ArrayList<>();
+            for (Root root : this.roots) {
+                for (double along = 0.0; along <= root.length(); along += ROOT_STEP) {
+                    Vec3 point = root.pointAt(along);
+                    // All roots leave the trunk, and a branch leaves its root: there they do not count.
+                    boolean trunk = Math.hypot(point.x - this.centreX, point.z - this.centreZ) < GIRTH + 4.0;
+                    if (!trunk && (root != parent || point.distanceTo(start) > 12.0)) {
+                        others.add(point);
+                    }
+                }
+            }
+
+            List<Vec3> points = new ArrayList<>();
+            points.add(start);
+            Vec3 point = start;
+            double direction = heading;
+            for (double travelled = 0.0; travelled < length; travelled += ROOT_STEP) {
+                double ramp = Mth.smoothstep(Mth.clamp(travelled / 14.0, 0.0, 1.0));
+                double wobble = amount * ramp * wander.getValue(travelled / wavelength, offset);
+                double desired;
+                if (target != null) {
+                    double away = Math.hypot(target.x - point.x, target.z - point.z);
+                    if (away < 1.5 * ROOT_STEP) {
+                        points.add(target);
+                        break;
+                    }
+                    desired = Math.atan2(target.z - point.z, target.x - point.x) + wobble * Mth.clamp((away - 4.0) / 14.0, 0.0, 1.0);
+                } else {
+                    double outwards = Math.atan2(point.z - this.centreZ, point.x - this.centreX);
+                    desired = turn(heading + wobble, outwards, 0.25 * ramp);
+                    double gap = Double.MAX_VALUE;
+                    Vec3 nearest = null;
+                    for (Vec3 other : others) {
+                        double distance = Math.hypot(other.x - point.x, other.z - point.z);
+                        if (distance < gap) {
+                            gap = distance;
+                            nearest = other;
+                        }
+                    }
+                    if (gap < ROOT_STOP && travelled > ROOT_STEP) {
+                        break;
+                    }
+                    if (nearest != null && gap < ROOT_GAP) {
+                        desired = turn(desired, Math.atan2(point.z - nearest.z, point.x - nearest.x), 0.6 * (ROOT_GAP - gap) / ROOT_GAP);
+                    }
+                }
+
+                direction = turn(direction, desired, 0.45);
+                Vec3 next = point.add(Math.cos(direction) * ROOT_STEP, 0.0, Math.sin(direction) * ROOT_STEP);
+                double bent = this.shape.bentDistance(this.forest, Mth.floor(next.x), Mth.floor(next.z));
+                // Only the six that reach the wall go all the way; the rest stop before the wall, a waterfall or a way out.
+                boolean free = target != null && parent == null;
+                if (!free && (bent > ForestSizes.WALL_INNER - 2 || this.inExit(next)
+                    || this.waterfalls.stream().anyMatch(waterfall -> waterfall.nearPool(next.x, next.z, 3.0)))) {
+                    break;
+                }
+                points.add(next);
+                point = next;
+                if (target != null && bent >= ForestSizes.ROOT_REACH + 1.5) {
+                    break;
+                }
+            }
+            return points;
+        }
+
+        private boolean inExit(Vec3 point) {
+            double dx = point.x - this.centreX;
+            double dz = point.z - this.centreZ;
+            for (double[] exit : this.exits) {
+                double along = dx * exit[0] + dz * exit[1];
+                double side = Math.abs(-dx * exit[1] + dz * exit[0]);
+                if (along > 0.0 && along < EXIT_LENGTH + 4.0 && side < EXIT_HALF_WIDTH + 3.0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * The heights along a root, drawn one after another from the trunk outwards, so that no two roots look alike:
+         * lumps of one to three blocks, arches, stretches flush with the floor and stretches under it, more of these the
+         * farther from the trunk.
+         */
+        private Root root(
+            List<Vec3> points, double startWidth, double middleWidth, double endWidth, double buttressTop, double buttressLength,
+            double archChance, boolean needsArch, double buried, boolean endsInCover
+        ) {
+            Root shape = new Root(points, startWidth, middleWidth, endWidth, 0.0, 0.0, new double[0], new double[0], new double[0], 0);
+            double length = shape.length();
+            double end = length - TIP_LENGTH;
+            List<Double> humps = new ArrayList<>();
+            List<Double> arches = new ArrayList<>();
+            boolean arched = !needsArch;
+            double cursor = Math.max(buttressLength, 2.0) + 1.0 + this.random.nextDouble() * 4.0;
+            while (cursor < end) {
+                double width = shape.width(cursor);
+                Vec3 point = shape.pointAt(cursor);
+                double fromTrunk = Math.hypot(point.x - this.centreX, point.z - this.centreZ);
+                double roll = this.random.nextDouble();
+                double flat = 1.0 + this.random.nextDouble() * 1.8;
+                double side = 5.0 + this.random.nextDouble() * 2.0;
+                double span = 2.0 * (flat + side);
+                if (width >= 2.6 && cursor + span < end && (roll < archChance || !arched && cursor > 0.4 * end)) {
+                    arches.addAll(List.of(cursor + span / 2.0, flat, side));
+                    arched = true;
+                    cursor += span + 3.0 + this.random.nextDouble() * 9.0;
+                } else if (roll < archChance + 0.62) {
+                    double pick = this.random.nextDouble();
+                    int height = pick < 0.15 ? 1 : pick < 0.6 ? 2 : HUMP_HEIGHT;
+                    if (width < 2.6 || fromTrunk > THIN_FROM) {
+                        height = Math.min(height, HUMP_HEIGHT - 1);
+                    }
+                    double slope = HUMP_SLOPE + this.random.nextDouble() * 0.15;
+                    double top = height == 1 ? this.random.nextDouble() * 3.0 : 0.5 + this.random.nextDouble() * 4.5;
+                    double humpSpan = 2.0 * (top + height / slope);
+                    if (cursor + humpSpan >= end) {
+                        break;
+                    }
+                    humps.addAll(List.of(cursor + humpSpan / 2.0, (double)height, top, slope));
+                    cursor += humpSpan + 2.0 + this.random.nextDouble() * 6.0;
+                } else {
+                    cursor += 3.0 + this.random.nextDouble() * 6.0;
+                }
+            }
+            if (!arched) {
+                // Every root that reaches the wall has an arch at least: halfway, in place of the lumps there.
+                double flat = 2.0;
+                double side = 6.0;
+                double middle = 0.5 * length;
+                for (int i = humps.size() - 4; i >= 0; i -= 4) {
+                    double reach = humps.get(i + 2) + humps.get(i + 1) / humps.get(i + 3);
+                    if (Math.abs(humps.get(i) - middle) < reach + flat + side) {
+                        humps.subList(i, i + 4).clear();
+                    }
+                }
+                arches.addAll(List.of(middle, flat, side));
+            }
+
+            // Somewhere to hide at least every few steps along it.
+            double last = buttressLength > 0.0 ? buttressLength * 0.6 : 0.0;
+            List<double[]> covers = new ArrayList<>();
+            for (int i = 0; i < humps.size(); i += 4) {
+                if (humps.get(i + 1) >= 2.0) {
+                    covers.add(new double[] {humps.get(i), humps.get(i + 2) + 1.0});
+                }
+            }
+            for (int i = 0; i < arches.size(); i += 3) {
+                covers.add(new double[] {arches.get(i), arches.get(i + 1) + arches.get(i + 2)});
+            }
+            covers.add(new double[] {end + COVER_SPACING, 0.0});
+            covers.sort(java.util.Comparator.comparingDouble(cover -> cover[0]));
+            for (double[] cover : covers) {
+                double from = last;
+                double to = Math.min(cover[0] - cover[1], end);
+                while (to - from > COVER_SPACING) {
+                    double middle = from + COVER_SPACING * 0.6;
+                    double plateau = 1.0 + this.random.nextDouble() * 2.0;
+                    double slope = HUMP_SLOPE + this.random.nextDouble() * 0.15;
+                    Vec3 point = shape.pointAt(middle);
+                    int height = Math.hypot(point.x - this.centreX, point.z - this.centreZ) > THIN_FROM || shape.width(middle) < 2.6 ? 2 : 2 + this.random.nextInt(2);
+                    double reach = plateau + height / slope;
+                    // In place of whatever lower lump was there.
+                    for (int i = humps.size() - 4; i >= 0; i -= 4) {
+                        if (Math.abs(humps.get(i) - middle) < reach + humps.get(i + 2) + humps.get(i + 1) / humps.get(i + 3)) {
+                            humps.subList(i, i + 4).clear();
+                        }
+                    }
+                    humps.addAll(List.of(middle, (double)height, plateau, slope));
+                    from = middle + plateau;
+                }
+                last = Math.max(last, cover[0] + cover[1]);
+            }
+
+            if (endsInCover) {
+                // A branch that went looking for a bare part of the valley breaks out there.
+                Vec3 tip = shape.pointAt(end);
+                int height = Math.hypot(tip.x - this.centreX, tip.z - this.centreZ) > THIN_FROM ? 2 : 2 + this.random.nextInt(2);
+                double plateau = 1.0 + this.random.nextDouble() * 1.5;
+                double slope = HUMP_SLOPE + this.random.nextDouble() * 0.15;
+                double reach = plateau + height / slope;
+                double middle = end - reach - 0.5;
+                boolean clear = true;
+                for (int i = 0; i < arches.size(); i += 3) {
+                    clear &= Math.abs(arches.get(i) - middle) > reach + arches.get(i + 1) + arches.get(i + 2);
+                }
+                if (middle > 1.0 && clear) {
+                    for (int i = humps.size() - 4; i >= 0; i -= 4) {
+                        if (Math.abs(humps.get(i) - middle) < reach + humps.get(i + 2) + humps.get(i + 1) / humps.get(i + 3)) {
+                            humps.subList(i, i + 4).clear();
+                        }
+                    }
+                    humps.addAll(List.of(middle, (double)height, plateau, slope));
+                }
+            }
+
+            // It goes under the floor and comes back up, more often the farther it is from the trunk.
+            List<Double> hidden = new ArrayList<>();
+            for (double along = Math.max(buttressLength, 6.0) + this.random.nextDouble() * 5.0; along < length; ) {
+                double run = 4.0 + this.random.nextDouble() * 10.0;
+                if (this.random.nextDouble() < buried + 0.4 * along / length) {
+                    hidden.addAll(List.of(along, along + run));
+                }
+                along += run;
+            }
+
+            return new Root(points, startWidth, middleWidth, endWidth, buttressTop, buttressLength,
+                hidden.stream().mapToDouble(Double::doubleValue).toArray(), humps.stream().mapToDouble(Double::doubleValue).toArray(),
+                arches.stream().mapToDouble(Double::doubleValue).toArray(), this.random.nextInt());
+        }
+
+        private static double pathLength(List<Vec3> points) {
+            double length = 0.0;
+            for (int i = 1; i < points.size(); i++) {
+                length += Math.hypot(points.get(i).x - points.get(i - 1).x, points.get(i).z - points.get(i - 1).z);
+            }
+            return length;
+        }
+
+        /** From one direction towards another by a share of the angle between them, the short way round. */
+        private static double turn(double from, double to, double share) {
+            return from + Math.toRadians(Mth.wrapDegrees(Math.toDegrees(to - from))) * share;
         }
 
         private Vec3 around(double angle, double distance) {

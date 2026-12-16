@@ -51,6 +51,11 @@ class ForestPicturesTest {
                 seed, forest.x(), forest.z(), forest.valleyY(), forest.rimY(), (System.nanoTime() - start) / 1e9);
 
             this.countLights(level, forest);
+            long growing = System.nanoTime();
+            for (int i = 0; i < 10; i++) {
+                CentralTree.grow(forest, forests.shape());
+            }
+            System.out.printf("Working out the tree takes %.1f ms%n", (System.nanoTime() - growing) / 1e7);
 
             double root = forests.shape().rootAngle(forest, 0);
             double between = Math.PI / ForestSizes.ROOTS;
@@ -67,11 +72,26 @@ class ForestPicturesTest {
             this.look(pictures, out, "conceito-1-floresta", level, forest, forests.shape().rootAngle(forest, 1), 127.0, 26.0, 70.0, 48.0, 192.0);
 
             // The waterfall seen from the valley, and the way out of the chamber seen from inside.
-            Vec3 pool = new Vec3(waterfall.poolX(), forest.valleyY() + 1 + EYE, waterfall.poolZ());
-            Vec3 front = pool.add(-waterfall.outwards().getStepX() * 20.0, 0.0, -waterfall.outwards().getStepZ() * 20.0);
-            double yaw = Math.toDegrees(Math.atan2(waterfall.outwards().getStepZ(), waterfall.outwards().getStepX()));
-            ForestPictures.save(pictures.view(front, yaw, 30.0, 75.0, WIDTH, HEIGHT, 24.0, 160.0, false), out.resolve("cachoeira-noite.png"));
-            ForestPictures.save(pictures.view(front, yaw, 30.0, 75.0, WIDTH, HEIGHT, 1000.0, 2000.0, true), out.resolve("cachoeira-dia.png"));
+            int floor = forest.valleyY();
+            int rim = forest.rimY();
+            this.lookAt(pictures, out, "cachoeira", waterfall.at(-40.0, 0.0, floor + 1 + EYE), waterfall.at(0.0, 0.0, floor + 12.0), 80.0);
+            this.lookAt(pictures, out, "cachoeira-lado", waterfall.at(-17.0, -9.0, floor + 1 + EYE), waterfall.at(0.0, 3.0, floor + 9.0), 80.0);
+            this.lookAt(pictures, out, "cachoeira-outro-lado", waterfall.at(-17.0, 9.0, floor + 1 + EYE), waterfall.at(0.0, -3.0, floor + 9.0), 80.0);
+            // From a little above the valley floor, to see into the pool.
+            this.lookAt(pictures, out, "cachoeira-poco", waterfall.at(-26.0, 0.0, floor + 10.0), waterfall.at(0.0, 0.0, floor + 4.0), 80.0);
+            // From the brink, where the player decides to jump.
+            this.lookAt(pictures, out, "cachoeira-borda", waterfall.at(0.0, -5.0, rim + 1 + EYE), waterfall.at(-12.0, 2.0, floor), 85.0);
+            // Up by the brook, where the water starts, looking towards the brink.
+            this.lookAt(pictures, out, "cachoeira-alto", waterfall.at(15.0, 7.0, rim + 2 + EYE), waterfall.at(0.0, 0.0, rim - 2.0), 80.0);
+            // From inside the grotto, out through the falling water.
+            this.lookAt(pictures, out, "gruta", waterfall.at(2.5, 0.0, floor + 1 + EYE), waterfall.at(-10.0, 0.0, floor + 3.0), 80.0);
+            ForestPictures.save(pictures.map(waterfall.x() - 36, waterfall.x() + 36, waterfall.z() - 36, waterfall.z() + 36, 8), out.resolve("cachoeira-mapa.png"));
+            // Among the roots, at the height of the eyes and from a little above.
+            this.look(pictures, out, "raizes", level, forest, root + 0.5 * between, 60.0, 2.0, 80.0, 24.0, 160.0);
+            Vec3 above = new Vec3(forest.x() + 0.5 + Math.cos(root + between) * 95.0, forest.valleyY() + 22.0, forest.z() + 0.5 + Math.sin(root + between) * 95.0);
+            ForestPictures.save(
+                pictures.view(above, Math.toDegrees(root + between) + 180.0, -22.0, 85.0, WIDTH, HEIGHT, 1000.0, 2000.0, true), out.resolve("raizes-do-alto-dia.png")
+            );
             Vec3 chamber = new Vec3(forest.x() + 0.5, forest.valleyY() + 1 + EYE, forest.z() + 0.5);
             ForestPictures.save(
                 pictures.view(chamber, Math.toDegrees(root + between), -5.0, 80.0, WIDTH, HEIGHT, 24.0, 160.0, true), out.resolve("camara-saida.png")
@@ -117,6 +137,15 @@ class ForestPicturesTest {
             long far = lights.stream().filter(light -> eye.distanceTo(Vec3.atCenterOf(light)) < 48.0).count();
             System.out.printf("At %.0f blocks from the trunk: %d glowing blocks within 24, %d within 48%n", distance, near, far);
         }
+    }
+
+    /** From one point towards another, by night and by day. */
+    private void lookAt(ForestPictures pictures, Path out, String name, Vec3 eye, Vec3 target, double fov) {
+        Vec3 to = target.subtract(eye);
+        double yaw = Math.toDegrees(Math.atan2(to.z, to.x));
+        double pitch = Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+        ForestPictures.save(pictures.view(eye, yaw, pitch, fov, WIDTH, HEIGHT, 24.0, 160.0, false), out.resolve(name + "-noite.png"));
+        ForestPictures.save(pictures.view(eye, yaw, pitch, fov, WIDTH, HEIGHT, 1000.0, 2000.0, true), out.resolve(name + "-dia.png"));
     }
 
     /** At night with the fog of the place, and by day without fog, to see the shapes. */

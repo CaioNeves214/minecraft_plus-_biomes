@@ -101,12 +101,23 @@ Exemplos dados pelo autor:
 - Anel em volta da zona 3.
 - Da borda, o jogador olha para baixo e vê o precipício, a zona 3 e a árvore. **Descobrir como descer faz parte do jogo.**
 - Visto no conceito: paredão de pedra com musgo e veios azuis, e cachoeiras.
+- **Cachoeiras, pedido do autor:** robustas e grandiosas, com várias quedas, um lugar caprichado onde a água cai, plantas
+  e pedras em volta, só com blocos do jogo. Ao olhar, o jogador já pensa em pular na água para ver o que tem lá embaixo.
+- **Cores em volta da cachoeira, pedido do autor:** lá em cima, onde a água começa, junto das árvores, só o azul do
+  bioma, com a grama azul, e pedra; nada verde nem marrom. Lá embaixo, no poço, pode ter blocos verdes e de outras
+  cores. As folhas brilhantes da copa também enfeitam a cachoeira.
+- **Terra azul, pedido do autor:** um bloco novo, a terra do solo azul sem a grama, nas camadas de baixo do bioma e de
+  enfeite na cachoeira.
 
 ### Zona 3: vale e árvore central
 
 - Vale plano, em nível mais baixo que a zona 1.
 - A única irregularidade são as raízes da árvore, em arco e parábola, com no máximo 4 blocos de altura.
 - O jogador se esgueira entre as raízes para chegar à árvore.
+- **Raízes, pedido do autor:** mais espalhadas e aleatórias, nenhuma com o formato de outra. Como as de verdade, ficam
+  mais embaixo da terra e saem levemente do chão, formando **barricadas para o jogador se esconder** dos fantasmas. O
+  que todas têm em comum é o arco em parábola. Primeiro o jogo tem que funcionar e ser divertido; a estética vem por
+  cima. Embaixo dos arcos pendem as trepadeiras azuis que brilham, não raízes do jogo.
 - Na árvore há um **baú do tesouro**, protegido pelos fantasmas.
 - Visto no conceito: poças com brilho, cristais, cogumelos e flores pelo vale.
 
@@ -172,8 +183,8 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 - Como se desce até a zona 3.
 
 **Arte**
-- O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha) e de `ref-cachoeira`.
-- Poças brilhantes e cachoeiras: aparecem nas imagens, mas não no texto.
+- O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha).
+- Poças brilhantes no vale: aparecem nas imagens, mas não no texto. As cachoeiras já foram pedidas.
 - Nomes do bioma, dos blocos, do cristal azul e do fantasma.
 - Sons e música, além do grunhido.
 

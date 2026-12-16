@@ -41,19 +41,26 @@ public final class ForestSizes {
     public static final int CHAMBER_EXITS = 2;
 
     // Roots
-    /** Roots of the central tree, evenly spaced. Above each one a trail crosses the forest, with fewer trees. */
+    /**
+     * Roots of the central tree that reach the wall, evenly spaced. Above each one a trail crosses the forest, with fewer
+     * trees. Shorter roots and branches grow between them.
+     */
     public static final int ROOTS = 6;
     /** The roots reach the foot of the wall. */
     public static final int ROOT_REACH = WALL_INNER;
-    /** Highest top of a root's arch above the valley floor, and the free room under it. */
+    /** Highest top of a root's arch above the valley floor, and the free room under it. Lumps are lower. */
     public static final int ROOT_ARCH_HEIGHT = 4;
     public static final int ROOT_ARCH_GAP = 2;
 
     // Waterfalls
-    /** One at the tip of every other root, falling into a pool where the player lands and swims back up. */
+    /**
+     * One near the tip of every other root, at the back of a bowl worn into the wall, falling into a pool where the player
+     * lands and swims back up.
+     */
     public static final int WATERFALLS = ROOTS / 2;
-    public static final int WATERFALL_WIDTH = 3;
-    public static final int POOL_DEPTH = 3;
+    /** Width of the main fall, and the depth of the pool where it lands. */
+    public static final int WATERFALL_WIDTH = 7;
+    public static final int POOL_DEPTH = 4;
 
     // Forest trees and trails
     /** Width of each trail. */

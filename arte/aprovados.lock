@@ -9,7 +9,7 @@
 "arte/paletas/luminoso.toml" = "88c01f271b9f04f788d4d36f3eef6ed0e78d74b8fa7a4431304dfafbcdcc55b5"
 "arte/paletas/madeira.toml" = "168fb57e67fde39caa1913c89c8ff67a3168a278ec55a214fe8e957e0a6c69ba"
 "arte/paletas/planta.toml" = "140271e193b14ef5b7af6f268558946191285b4ad5184d69f9357b528a0fd970"
-"arte/paletas/solo.toml" = "032d15124a01e9c4f63f9385e5f8783af9b7d1ce16a8144d2f9ab92ef9198576"
+"arte/paletas/solo.toml" = "c1312924d359e134d22015311095b79d7a97ddfb4c184b11ee3d00913c72e09c"
 
 [familias.brilho]
 peca = "particle/spore"
@@ -36,5 +36,5 @@ peca = "block/blue_mushroom"
 pixels = "01280c8db48b9f0fd5971cd84ad47610d9cb9f95fdbb600af88e7e025f118924"
 
 [familias.solo]
-peca = "block/blue_soil_bottom"
-pixels = "3bbb8f0f07673d724a58f0aa327742cbfcf3520a80f77ed30b94e1ad20103a63"
+peca = "block/blue_dirt"
+pixels = "6f9a7a6996b8339d496d9e030dc1b7c0fb8056053301b3c7207ab00dbb627f84"

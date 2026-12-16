@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "newbiomesplux:blue_soil"
+    "newbiomesplux:blue_soil",
+    "newbiomesplux:blue_dirt"
   ]
 }

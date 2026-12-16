@@ -14,20 +14,20 @@ e = "grama.5"
 
 [[quadro]]
 grade = """
-bcdcdacbccbbbccb
-bbbaedebccceebcb
-bbcccedbcedeebcc
-cccbbcbddddceede
-eccbcaabcbabbcce
-cbbcddbcccbcbbcc
-bbbcdcbcccbccbcc
-bccbccbbdddabbcb
-ecbbccbcceccbccc
-dcbbccbccabbbcdd
-baccecccdabbbbdd
-bbcdddeebcacbbcc
-bbccaeddecdcbbcb
-ccbcbcbbaccdcbcc
-dcbecbbacaccbbdd
-cedddccbcbbbbcdc
+cbcbccddcdddbccd
+baadedccbcdccdbc
+dbbcdcbddbcccdcd
+dcbbcbccccddccbd
+cbdcccdccccccabc
+bccccdddbdccbbdb
+cbcccccccddddbdc
+cbabdddccccccbcc
+bdccdddcccdddbbc
+cddbcccbbdcccddd
+bccbbccbcedcccdc
+dbdddbbdcdcabccc
+dccddccedcbaaccc
+cccccccccbdccdcc
+bbdcbaccccdcccbd
+ccdcabddbcccaace
 """
