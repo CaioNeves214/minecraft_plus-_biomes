@@ -2,6 +2,8 @@ package io.github.caioneves214.newbiomesplux.worldgen;
 
 import com.google.common.collect.ImmutableSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -24,6 +26,7 @@ public final class Forests {
     private final ForestShape shape;
     private final ForestBiomes biomes;
     private final int seaLevel;
+    private final ConcurrentMap<Forest, CentralTree> trees = new ConcurrentHashMap<>();
     @Nullable
     private volatile Set<Holder<Biome>> possibleBiomes;
 
@@ -74,6 +77,11 @@ public final class Forests {
 
     public int seaLevel() {
         return this.seaLevel;
+    }
+
+    /** The tree in the middle of a forest, worked out on the first chunk that asks for it. */
+    public CentralTree centralTree(Forest forest) {
+        return this.trees.computeIfAbsent(forest, key -> CentralTree.grow(key, this.shape));
     }
 
     /** The biome of a 4x4x4 cell, or null outside the forests. */

@@ -1,0 +1,7 @@
+{
+  "parent": "newbiomesplux:block/glowing_leaves",
+  "textures": {
+    "all": "newbiomesplux:block/forest_leaves_purple",
+    "glow": "newbiomesplux:block/forest_leaves_glow"
+  }
+}

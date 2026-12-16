@@ -1,5 +1,6 @@
 package io.github.caioneves214.newbiomesplux.worldgen;
 
+import it.unimi.dsi.fastutil.HashCommon;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -76,10 +77,17 @@ public final class ForestShape {
         return (int)Math.round(Mth.lerp(naturalShare(border), floor, naturalY));
     }
 
+    /**
+     * A number of each forest, from the seed: everything random in it grows from this. The game's hash leaves its top bits
+     * equal to the sign, so it is mixed once more: otherwise every forest would turn its roots the same way.
+     */
+    public long forestSeed(Forest forest) {
+        return HashCommon.mix(Mth.getSeed(forest.x(), (int)(this.seed ^ this.seed >>> 32), forest.z()));
+    }
+
     /** Direction of one of the central tree's roots, in radians from +X towards +Z. Each forest has its own turn. */
     public double rootAngle(Forest forest, int root) {
-        long hash = Mth.getSeed(forest.x(), (int)(this.seed ^ this.seed >>> 32), forest.z());
-        double turn = (hash >>> 11) / (double)(1L << 53);
+        double turn = (this.forestSeed(forest) >>> 11) / (double)(1L << 53);
         return 2.0 * Math.PI * (turn + root) / ForestSizes.ROOTS;
     }
 

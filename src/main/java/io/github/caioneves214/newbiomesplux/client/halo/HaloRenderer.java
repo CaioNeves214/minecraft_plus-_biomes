@@ -15,6 +15,7 @@ import io.github.caioneves214.newbiomesplux.NewBiomesPlux;
 import io.github.caioneves214.newbiomesplux.client.ClientConfig;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Camera;
@@ -42,7 +43,12 @@ import org.joml.Matrix4f;
  * Sodium fills the same way as the game.
  */
 public final class HaloRenderer {
+    /** The far halos have a share of their own, so that the lights near the player never crowd them out. */
+    private static final int FAR_SHARE = 4;
+    /** How much of the forest's fog is around the camera, from 0 to 1, as {@code ForestFog} last saw it. */
+    private static volatile float forestShare;
     private final HaloFinder finder = new HaloFinder();
+    private final Glints glints = new Glints();
     private List<Halo> halos = List.of();
     @Nullable
     private ShaderInstance shader;
@@ -55,9 +61,15 @@ public final class HaloRenderer {
     private HaloRenderer() {
     }
 
+    /** Told every tick by the fog: the deeper in the forest, the fainter the tree's light from afar. */
+    public static void setForestShare(float share) {
+        forestShare = share;
+    }
+
     public static void register(IEventBus modBus, IEventBus gameBus) {
         HaloRenderer renderer = new HaloRenderer();
         modBus.addListener(renderer::loadShader);
+        Glints.register(modBus);
         gameBus.addListener(renderer::tick);
         gameBus.addListener(renderer::draw);
     }
@@ -76,13 +88,20 @@ public final class HaloRenderer {
         int limit = ClientConfig.MAX_HALOS.get();
         if (minecraft.level == null || limit == 0) {
             this.finder.clear();
+            this.glints.clear();
             this.halos = List.of();
             return;
         }
 
         Vec3 eye = minecraft.gameRenderer.getMainCamera().getPosition();
         this.finder.tick(minecraft.level, eye);
-        this.halos = this.finder.nearest(eye, limit);
+        this.glints.tick(minecraft, this.finder.farLights());
+        List<Halo> halos = new ArrayList<>(this.finder.nearest(eye, limit));
+        int far = Math.max(1, limit / FAR_SHARE);
+        List<Halo> glints = this.glints.halos(eye);
+        halos.addAll(this.finder.far(eye, far - Math.min(glints.size(), far / 2)));
+        halos.addAll(glints.subList(0, Math.min(glints.size(), far / 2)));
+        this.halos = halos;
     }
 
     private void draw(RenderLevelStageEvent event) {
@@ -134,12 +153,14 @@ public final class HaloRenderer {
     @Nullable
     private MeshData buildMesh(Vec3 eye, Frustum frustum) {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        float farLight = Halo.farLight(forestShare);
         for (Halo halo : this.halos) {
             double distance = halo.distanceTo(eye.x, eye.y, eye.z);
             float fog = Halo.rise(distance, this.fogStart, this.fogEnd);
             float radius = halo.radius(fog);
             // Fades out before the camera gets inside the ball.
-            float strength = halo.strength(distance, this.finder.reach(), fog) * Mth.clamp((float)distance / radius - 1.2F, 0.0F, 1.0F);
+            float strength = halo.strength(distance, this.finder.reach(), fog) * Mth.clamp((float)distance / radius - 1.2F, 0.0F, 1.0F)
+                * (halo.far() ? farLight : 1.0F);
             if (strength <= 0.0F || !frustum.isVisible(AABB.ofSize(new Vec3(halo.x(), halo.y(), halo.z()), 2.0 * radius, 2.0 * radius, 2.0 * radius))) {
                 continue;
             }

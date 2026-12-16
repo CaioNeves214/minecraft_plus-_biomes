@@ -43,6 +43,20 @@ public final class ForestBlocks {
         LeavesBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.COLOR_PURPLE)
     );
+    /**
+     * Leaves of the central tree with threads of light on them, like glowing fungus over the leaves. The canopy wears them
+     * in winding lines, and they shine across the valley.
+     */
+    public static final DeferredBlock<LeavesBlock> GLOWING_BLUE_LEAVES = BLOCKS.registerBlock(
+        "glowing_blue_leaves",
+        LeavesBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.COLOR_LIGHT_BLUE).lightLevel(state -> 8)
+    );
+    public static final DeferredBlock<LeavesBlock> GLOWING_PURPLE_LEAVES = BLOCKS.registerBlock(
+        "glowing_purple_leaves",
+        LeavesBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(MapColor.COLOR_MAGENTA).lightLevel(state -> 8)
+    );
     public static final DeferredBlock<GlowCurtainBlock> GLOW_CURTAIN = BLOCKS.registerBlock(
         "glow_curtain",
         GlowCurtainBlock::new,
@@ -84,6 +98,8 @@ public final class ForestBlocks {
         ITEMS.registerSimpleBlockItem(FOREST_LOG);
         ITEMS.registerSimpleBlockItem(BLUE_LEAVES);
         ITEMS.registerSimpleBlockItem(PURPLE_LEAVES);
+        ITEMS.registerSimpleBlockItem(GLOWING_BLUE_LEAVES);
+        ITEMS.registerSimpleBlockItem(GLOWING_PURPLE_LEAVES);
         ITEMS.registerSimpleBlockItem(GLOW_CURTAIN);
         ITEMS.registerSimpleBlockItem(BLUE_MUSHROOM);
         ITEMS.registerSimpleBlockItem(SMALL_CRYSTAL_BUD);

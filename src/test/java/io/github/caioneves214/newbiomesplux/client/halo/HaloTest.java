@@ -61,6 +61,44 @@ class HaloTest {
         assertTrue(groups.stream().allMatch(Halo::group));
     }
 
+    /** From the edge of the valley, the threads of the tree still glow, and take over smoothly from their near halos. */
+    @Test
+    void threadsShowFromAcrossTheValley() {
+        Glow threads = new Glow(0xB88CFF, 1.2F, 0.5F, true);
+        List<Halo> lights = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            lights.add(light(threads, i % 5, i / 5, 0));
+        }
+        Halo far = HaloFinder.farGroups(lights).getFirst();
+        Halo near = HaloFinder.groups(lights).getFirst();
+        assertTrue(far.far() && far.lights() == 20);
+
+        // Across the valley, in the fog of the cliff.
+        float cliffFog = Halo.rise(110.0, 48.0, 192.0);
+        assertTrue(far.isDrawnAt(110.0) && far.strength(110.0, HaloFinder.RANGE, cliffFog) > 0.5F);
+        assertTrue(far.radius(cliffFog) > near.radius(cliffFog));
+        assertTrue(!far.isDrawnAt(HaloFinder.FAR_RANGE) && !far.isDrawnAt(20.0));
+
+        // It comes in little by little where the near halos end, and stays on almost to the end of its reach.
+        float previous = 0.0F;
+        for (double distance = Halo.FAR_FROM; distance <= HaloFinder.FAR_RANGE - 30.0; distance += 0.5) {
+            float strength = far.strength(distance, HaloFinder.RANGE, Halo.rise(distance, 48.0, 192.0));
+            assertTrue(distance <= HaloFinder.RANGE ? strength >= previous : strength > 0.1F, "at " + distance + " blocks");
+            previous = strength;
+        }
+    }
+
+    /** Deep in the forest the tree glows a third as much, and comes up smoothly to all of it at the edge of the valley. */
+    @Test
+    void theTreeGlowsFaintlyFromDeepInTheForest() {
+        assertEquals(1.0F / 3.0F, Halo.farLight(1.0F), 1e-6F);
+        assertEquals(1.0F, Halo.farLight(0.0F), 1e-6F);
+        for (float share = 0.05F; share <= 1.0F; share += 0.05F) {
+            assertTrue(Halo.farLight(share) < Halo.farLight(share - 0.05F), "at " + share);
+            assertTrue(Halo.farLight(share - 0.05F) - Halo.farLight(share) < 0.05F, "a jump at " + share);
+        }
+    }
+
     /** In the fog of the forest, as the renderer sees it: closed at 32 blocks. */
     private static float strength(Halo halo, double distance) {
         return halo.isDrawnAt(distance) ? halo.strength(distance, HaloFinder.RANGE, Halo.rise(distance, 2.0, 32.0)) : 0.0F;

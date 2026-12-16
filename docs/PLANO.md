@@ -1,7 +1,8 @@
 # Plano da etapa 1: o lugar
 
 **New Biomes Plux+**, `modid` `newbiomesplux`. Blocos A, B, C e D concluídos, com o relevo, os halos, a névoa, as
-texturas, a noite local, as árvores da floresta e o cristal aprovados pelo autor no jogo. O próximo é o bloco E (tarefa 9).
+texturas, a noite local, as árvores da floresta e o cristal aprovados pelo autor no jogo. O bloco E (tarefa 9) está
+feito e espera a conferência do autor no jogo: árvore central, raízes e cachoeiras, descritos nas seções 3 e 4.
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -16,7 +17,7 @@ Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md)
 | # | Premissa | Se mudar |
 | :--- | :--- | :--- |
 | P1 | Dentro da floresta é **sempre noite**, só no visual; o resto do mundo segue normal | Sai a tarefa 7, e de dia o bioma perde quase todo o brilho |
-| P2 | Pontas de cristal e "olhos" na copa são intencionais | Some um bloco e um detalhe da árvore |
+| P2 | Pontas e "olhos" na copa são intencionais. As pontas são de folhas e os olhos, de cristal | Somem um detalhe da árvore e quatro cristais |
 | P3 | A floresta não é rara: uma por célula de 1.024 blocos, com várias tentativas de achar um lugar onde ela caiba **inteira** | Ajuste de um número |
 | P4 | Nenhum bloco ou regra do bioma impede cavar, voar, usar pérola ou construir | Contraria a visão |
 
@@ -39,8 +40,9 @@ Cada um existe como bloco no inventário criativo, para testar. Nenhum outro ite
 | Folhas azuis | Copas | 0 |
 | Folhas roxas | Copas | 0 |
 | Cortina luminosa | Trepadeira pendente das copas | 9 |
-| Cristal azul, em quatro fases | Chão da floresta e do vale; nas pontas da copa, em aberto | 4, 6, 8 e 10, crescendo com a fase |
+| Cristal azul, em quatro fases | Chão da floresta e do vale; olhos da árvore central | 4, 6, 8 e 10, crescendo com a fase |
 | Cogumelo azul | A planta da etapa | 7 |
+| Folhas com veios de luz, azuis e roxas | Traçados de luz na copa da árvore central | 8 |
 
 Todo bloco luminoso tem a camada de brilho separada e recolorível, para a fase vermelha da etapa 5. A camada é cinza,
 desenhada por cima da base com luz cheia, e o cliente a tinge com a cor de cada bloco (`GlowColors`). Os esporos seguem
@@ -58,9 +60,9 @@ Todas ficam em um único arquivo de constantes. Raios contados a partir do centr
 | Altura do chão nas zonas 1 e 2 | A do terreno em volta, com ondulação de 1 bloco |
 | Profundidade do vale | 24 abaixo da superfície |
 | Encontro com o relevo natural | Os últimos 48 antes da borda |
-| Árvore central | 48 de altura, tronco com raio 8, copa com raio 30 |
+| Árvore central | 64 de altura, tronco com raio 8, copa com raio 34. O resto da árvore é proporção destas três medidas |
 | Raízes | 6, arcos de até 4 de altura com vão livre de 2, até o raio 112 |
-| Cachoeiras | 3, na ponta de raízes alternadas, com poça de 3 de profundidade |
+| Cachoeiras | 3, na ponta de raízes alternadas, com 3 de largura e poça de 3 de profundidade |
 | Árvore da floresta | 14 a 20 de altura, copa com raio de até 7 |
 
 Um ruído suave desloca as bordas em até 4 blocos, para nada parecer desenhado com compasso.
@@ -107,20 +109,44 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
 - Um rio ou mar que encosta na floresta para na borda, com a margem no nível da água.
 - Vilas e outras estruturas que tocariam o chão remodelado não são geradas. O comando `/place` continua livre.
 - O relevo só é moldado na geração. Depois disso são blocos comuns: o jogador cava, constrói e explode à vontade.
-- Cachoeiras saem como colunas de água já prontas, com a fonte no topo.
+- **Cachoeiras.** Um riacho de 3 blocos de água parada, na beira da floresta, cai por um entalhe no paredão até uma poça
+  de 3 de fundo. O entalhe segue o eixo mais próximo da raiz, para a queda sair reta e inteira, com rocha dos lados e
+  atrás. A água já sai como o jogo a deixaria depois de correr, então aparece de longe e não se espalha quando o jogador
+  chega. Um teste roda as regras da água em cada bloco e confere que nada muda.
+- **Descer e subir pela cachoeira.** Quem pula da borda cai na poça. Para voltar, nada para cima na queda d'água,
+  segurando o pulo, e sai na rocha ao lado do riacho.
 
 ### 4. Árvore central
 
 - Uma estrutura comum alcança 8 chunks e não é necessária aqui. A árvore é uma **lista de formas** (tronco, galhos,
   raízes, copa) calculada uma vez a partir da seed, e cada chunk desenha só o pedaço que cai nele.
-- A copa é oca, com casca de 2 a 3 blocos, para não pesar. As folhas não apodrecem.
-- No tronco há uma câmara vazia de 5×5 com duas saídas, reservada para o baú.
+- O tronco são cinco feixes torcidos em volta de um miolo, abertos no pé como sapopemas, e ele inclina um pouco. Do alto
+  dele saem os galhos, quase horizontais, um para cada parte da copa.
+- A copa é oca, com casca de 2 a 3 blocos, para não pesar. As folhas não apodrecem. São três andares de bolos: uma
+  roda larga, uma menor em cima e dois bulbos no topo, cada um com duas pontas de folhas. Folhas roxas por cima e azuis
+  por baixo, como nos conceitos. As cortinas pendem em fios, cheias na borda da copa e ralas embaixo do meio dela.
+- **Olhos:** dois pares de cristais embutidos na copa, um par em cada bulbo, olhando para lados opostos.
+- **A copa chama o jogador.** Da borda do vale ela é a coisa mais brilhante do lugar, como nos conceitos:
+  - **luz por dentro:** a luz invisível do próprio jogo, a cada 3 blocos, logo por dentro da casca de folhas, para o
+    roxo e o azul aparecerem à noite;
+  - **traçados de luz:** linhas sinuosas de folhas com veios de luz, um fungo luminoso que corre sobre as folhas,
+    roxas nas folhas roxas e azuis nas azuis. A camada de brilho é neutra e o jogo a tinge, então fica vermelha na fuga;
+  - **brilhos:** pontos azuis e roxos que sobem da copa, piscam e se apagam. O cliente os cria em volta dos traçados até
+    onde os halos de longe alcançam, e cada um leva um halo pequeno.
+- No tronco há uma câmara vazia de 5×5, com 4 de altura, reservada para o baú. Duas saídas retas de 3 de largura, em
+  lados opostos e entre raízes, deixam ver o vale lá de dentro.
+- **Raízes:** seis, só de tronco, de 7 blocos de largura junto à árvore a 4 na ponta. O topo nunca sobe nem desce mais
+  de 1 bloco de uma coluna para a outra, então dá para correr por cima de ponta a ponta, pulando os degraus. Cada uma
+  tem arcos a cada 22 a 32 blocos, com o topo a 4 e vão livre de 2 embaixo, e uma ou duas bifurcações rasteiras. As que têm
+  cachoeira terminam na borda de trás da poça, longe de onde o jogador cai. As outras entram no pé do paredão.
+  Raízes curtas entre as seis firmam o pé do tronco, menos onde estão as saídas da câmara.
 
 ### 5. Árvore da floresta e cogumelo
 
 - Tronco 2×2 com galhos curtos, copa azul ou roxa e cortinas luminosas, como no conceito 2.
 - Copas próximas, para fechar a mata, com seis trilhas menos densas, uma acima de cada raiz.
-- O cogumelo aparece em grupos na floresta e espalhado no vale.
+- O cogumelo aparece em grupos na floresta e espalhado no vale. No vale, cogumelos, cristais e ametista procuram o chão
+  também embaixo da copa da árvore central.
 
 ### 6. Névoa
 
@@ -157,6 +183,11 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
   limite, o alcance encolhe: conferir na tarefa 8, quando as copas tiverem cortinas.
 - A cor do halo fica separada da textura do bloco, para a fase vermelha.
 - Os esporos usam a partícula de ambiente do próprio bioma, com textura nova.
+- **Halos de longe.** Os traçados da árvore central também têm halo além dos 48 blocos, até 192, para a copa brilhar
+  através da névoa vista da borda. Cada halo de longe vale por um cubo de 8 blocos, e eles têm uma cota própria de um
+  quarto do limite, para as luzes perto do jogador não os tirarem da tela. Entram aos poucos onde os de perto terminam.
+  No fundo da floresta brilham com um terço da força, e crescem junto com a névoa que abre rumo ao vale, até a força toda
+  na borda e no vale. As outras luzes não mudam.
 
 ## Tarefas
 
@@ -179,7 +210,13 @@ O autor confere no jogo ao fim das tarefas 4, 5, 8 e 9.
 
 `./gradlew test` gera mundos de verdade, sem abrir janela, e confere em 5 seeds as três zonas e se dá para andar por
 99,5% da zona 1 sem degrau de 2 blocos, e o terreno de fora igual ao
-do jogo sem o mod.
+do jogo sem o mod. Nas mesmas 5 seeds confere a árvore: altura, largura da copa, câmara vazia com saídas para dois lados,
+raízes que dão para percorrer por cima até a ponta, um arco com vão livre em cada raiz e as três cachoeiras com água
+sem falha da poça à borda.
+
+`NBP_PICTURES=<pasta> ./gradlew test --tests '*ForestPicturesTest' --rerun` desenha a árvore de uma seed (`NBP_SEED`,
+1 se faltar) dos pontos de vista dos conceitos, de dia e à noite, mais um mapa visto de cima e um corte lateral. É um
+desenho simples, sem halos nem luz suave: serve para conferir forma e escala, não acabamento.
 
 Provisório: terra, pedra e musgo do jogo embaixo do solo azul e no paredão, e nenhum mob nos três biomas. As texturas
 aprovadas ficam no próprio mod; o pacote de rascunho `run/resourcepacks/arte-rascunho` serve só para conferir peças
@@ -222,7 +259,7 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 
 | Risco | Sinal | Saída |
 | :--- | :--- | :--- |
-| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. Medir de novo com as árvores |
+| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. A árvore central tem cerca de 2.000 blocos de cortina e 2.700 de traçados, mas no máximo 41 luzes a até 24 blocos de quem anda embaixo dela (seed 1); os traçados e os brilhos usam a cota dos halos de longe. Medir de novo com as árvores |
 | Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
 | Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |

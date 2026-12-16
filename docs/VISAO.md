@@ -17,7 +17,8 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Mod de stealth | **Opcional**: o bioma funciona sozinho e ganha integração se o outro mod estiver instalado |
 | Raridade | O bioma **não precisa ser raro**; o que importa é sair íntegro, sem quebrar a experiência do jogador |
 | Hora do dia | Dentro da floresta é sempre noite, só no visual |
-| Copa da árvore | Os "olhos" e as pontas de cristal são intencionais |
+| Copa da árvore | Os "olhos" e as pontas são intencionais. As pontas são **só de folhas**: o cristal fica no chão. Os olhos são cristais do chão embutidos na copa, dois pares, um de cada lado |
+| Brilho da árvore central | A copa é o que mais brilha no vale e chama o jogador desde a borda: **luz por dentro da copa**, **traçados de luz roxos e azuis** sobre as folhas e **brilhos flutuando** em volta da coroa. As borboletas ficam para a etapa 2, com as referências do autor |
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
@@ -173,7 +174,6 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 **Arte**
 - O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha) e de `ref-cachoeira`.
 - Poças brilhantes e cachoeiras: aparecem nas imagens, mas não no texto.
-- As pontas de cristal da copa da árvore central: usar o cristal azul do chão, outra peça ou só um detalhe da árvore.
 - Nomes do bioma, dos blocos, do cristal azul e do fantasma.
 - Sons e música, além do grunhido.
 

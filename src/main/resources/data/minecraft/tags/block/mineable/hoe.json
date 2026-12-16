@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "newbiomesplux:blue_leaves",
-    "newbiomesplux:purple_leaves"
+    "newbiomesplux:purple_leaves",
+    "newbiomesplux:glowing_blue_leaves",
+    "newbiomesplux:glowing_purple_leaves"
   ]
 }

@@ -16,6 +16,9 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 public final class GlowColors {
     /** Floating spores. */
     public static final int SPORE = 0x7FD8EE;
+    /** The threads of light on the central tree's leaves, and the glints that rise from them. */
+    public static final int THREADS_BLUE = 0x6FB8FF;
+    public static final int THREADS_PURPLE = 0xB88CFF;
     /** In the models, tint index 0 is the glowing layer of a block; in the flat items, layer 1 is. */
     private static final int BLOCK_LAYER = 0;
     private static final int ITEM_LAYER = 1;
@@ -31,8 +34,15 @@ public final class GlowColors {
             ForestBlocks.SMALL_CRYSTAL_BUD.get(), 0xFFFFFF,
             ForestBlocks.MEDIUM_CRYSTAL_BUD.get(), 0xFFFFFF,
             ForestBlocks.LARGE_CRYSTAL_BUD.get(), 0xFFFFFF,
-            ForestBlocks.CRYSTAL_CLUSTER.get(), 0xFFFFFF
+            ForestBlocks.CRYSTAL_CLUSTER.get(), 0xFFFFFF,
+            ForestBlocks.GLOWING_BLUE_LEAVES.get(), THREADS_BLUE,
+            ForestBlocks.GLOWING_PURPLE_LEAVES.get(), THREADS_PURPLE
         );
+    }
+
+    /** Blocks whose item is the block itself, a cube, where the glowing layer keeps its tint index of the block. */
+    private static boolean isCube(Block block) {
+        return block == ForestBlocks.GLOWING_BLUE_LEAVES.get() || block == ForestBlocks.GLOWING_PURPLE_LEAVES.get();
     }
 
     static void register(IEventBus modBus) {
@@ -47,9 +57,10 @@ public final class GlowColors {
     }
 
     private static void items(RegisterColorHandlersEvent.Item event) {
-        // Every glowing block is a plant or a crystal, shown as a flat picture with two layers.
-        byBlock().forEach((block, color) -> event.register(
-            (stack, tintIndex) -> tintIndex == ITEM_LAYER ? color : -1, block
-        ));
+        // Plants and crystals are shown as a flat picture with two layers; the glowing leaves as their block.
+        byBlock().forEach((block, color) -> {
+            int layer = isCube(block) ? BLOCK_LAYER : ITEM_LAYER;
+            event.register((stack, tintIndex) -> tintIndex == layer ? color : -1, block);
+        });
     }
 }

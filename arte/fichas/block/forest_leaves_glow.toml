@@ -1,0 +1,36 @@
+id = "block/forest_leaves_glow"
+perfil = "bloco"
+familia = "brilho"
+uso = "Folhas com veios de luz da árvore central: fios de fungo luminoso que correm sobre as folhas, se ramificam e acendem nos nós e nas pontas; o jogo tinge de azul ou roxo. Mistério e magia: da borda do vale, os fios acendem a copa e chamam o jogador"
+luz = "neutra"
+ancoras = ["minecraft:block/glow_lichen", "minecraft:block/cave_vines_lit", "minecraft:block/oak_leaves"]
+
+[simbolos]
+a = "luz.1"
+b = "luz.2"
+c = "luz.3"
+d = "luz.4"
+
+[[quadro]]
+grade = """
+.......a...c....
+.......bbbb.....
+......b.........
+......b.........
+ab.....b....d..a
+..bb..b.....ccb.
+...b..b......c..
+....bb.b....bb..
+ab....c.b..b..ba
+.b...cdc.b..b...
+..bbbb.bbbbb....
+abb.b......bb.ba
+...bc.....c..b..
+..b.bd....b.....
+.b...c.....b....
+a..........a....
+"""
+
+[[excecao]]
+regra = "P09"
+motivo = "a luz vem dos nós e das pontas dos fios, não de um lado do bloco"

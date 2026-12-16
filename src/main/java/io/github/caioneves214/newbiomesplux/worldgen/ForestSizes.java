@@ -27,9 +27,35 @@ public final class ForestSizes {
     /** Natural ground deeper than this below its surroundings is the mouth of a cave or a ravine, which is closed. */
     public static final int PIT_DEPTH = 6;
 
-    // Trees and trails
+    // Central tree
+    /** From the valley floor to the tips of the crown. */
+    public static final int TREE_HEIGHT = 64;
+    /** Radius of the trunk above its flared foot. */
+    public static final int TRUNK_RADIUS = 8;
+    public static final int CANOPY_RADIUS = 34;
+    /** The canopy is hollow: only this many blocks of leaves under its surface. */
+    public static final double CANOPY_SHELL = 2.5;
+    /** The empty room at the foot of the trunk, kept for the chest: width and height inside, and its ways out. */
+    public static final int CHAMBER_SIZE = 5;
+    public static final int CHAMBER_HEIGHT = 4;
+    public static final int CHAMBER_EXITS = 2;
+
+    // Roots
     /** Roots of the central tree, evenly spaced. Above each one a trail crosses the forest, with fewer trees. */
     public static final int ROOTS = 6;
+    /** The roots reach the foot of the wall. */
+    public static final int ROOT_REACH = WALL_INNER;
+    /** Highest top of a root's arch above the valley floor, and the free room under it. */
+    public static final int ROOT_ARCH_HEIGHT = 4;
+    public static final int ROOT_ARCH_GAP = 2;
+
+    // Waterfalls
+    /** One at the tip of every other root, falling into a pool where the player lands and swims back up. */
+    public static final int WATERFALLS = ROOTS / 2;
+    public static final int WATERFALL_WIDTH = 3;
+    public static final int POOL_DEPTH = 3;
+
+    // Forest trees and trails
     /** Width of each trail. */
     public static final int TRAIL_WIDTH = 10;
     public static final int TREE_MIN_HEIGHT = 14;

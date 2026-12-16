@@ -1,6 +1,7 @@
 package io.github.caioneves214.newbiomesplux.client;
 
 import com.mojang.blaze3d.shaders.FogShape;
+import io.github.caioneves214.newbiomesplux.client.halo.HaloRenderer;
 import io.github.caioneves214.newbiomesplux.worldgen.ForestBiomes;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -82,6 +83,9 @@ final class ForestFog {
                 this.current[i] = Mth.lerp(EASE, this.previous[i], target[i]);
             }
         }
+
+        // The central tree glows faintly through the forest's fog and comes up as the fog opens toward the valley.
+        HaloRenderer.setForestShare(this.current[FOREST + 1]);
     }
 
     private void setDistance(ViewportEvent.RenderFog event) {

@@ -27,7 +27,8 @@ import net.minecraft.world.level.levelgen.heightproviders.ConstantHeight;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 /**
- * Shapes the valley, the cliff and the forest floor. Unlike the game's carvers, each chunk handles only itself.
+ * Shapes the valley, the cliff and the forest floor, cuts the waterfalls into the wall and draws the central tree.
+ * Unlike the game's carvers, each chunk handles only itself.
  *
  * <p>The game picks a chunk's carvers by the biome at its corner, which may be outside the forest while the rest is
  * inside. So a biome modifier adds this one to every Overworld biome. It goes last: the game's caves come first with the
@@ -83,22 +84,28 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             return false;
         }
 
+        CentralTree tree = forests.centralTree(forest);
         boolean changed = false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = chunkPos.getMinBlockX(); x <= chunkPos.getMaxBlockX(); x++) {
             for (int z = chunkPos.getMinBlockZ(); z <= chunkPos.getMaxBlockZ(); z++) {
                 double border = forests.shape().borderDistance(forest, x, z);
                 if (border < 0.0) {
-                    this.shapeColumn(chunk, mask, forests, forest, border, pos.set(x, 0, z));
+                    this.shapeColumn(chunk, mask, forests, forest, tree, border, pos.set(x, 0, z));
                     changed = true;
                 }
             }
         }
 
+        if (changed) {
+            tree.draw(chunk);
+        }
         return changed;
     }
 
-    private void shapeColumn(ChunkAccess chunk, CarvingMask mask, Forests forests, Forest forest, double border, BlockPos.MutableBlockPos pos) {
+    private void shapeColumn(
+        ChunkAccess chunk, CarvingMask mask, Forests forests, Forest forest, CentralTree tree, double border, BlockPos.MutableBlockPos pos
+    ) {
         int x = pos.getX();
         int z = pos.getZ();
         double bent = forests.shape().bentDistance(forest, x, z);
@@ -114,12 +121,26 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
         }
 
         int groundY = forests.shape().groundY(forest, x, z, blendY);
+        Waterfall waterfall = null;
+        Waterfall.Part part = null;
+        for (Waterfall candidate : tree.waterfalls()) {
+            part = candidate.partAt(x, z);
+            if (part != null) {
+                waterfall = candidate;
+                groundY = waterfall.groundY(part);
+                break;
+            }
+        }
+
         for (int y = highestY; y > groundY; y--) {
             chunk.setBlockState(pos.setY(y), AIR, false);
         }
 
-        BlockState surface = ForestBlocks.BLUE_SOIL.get().defaultBlockState();
-        boolean wall = bent >= ForestSizes.WALL_INNER && bent < ForestSizes.WALL_OUTER + 2;
+        boolean underWater = waterfall != null && waterfall.topY(part) > groundY;
+        BlockState surface = underWater ? SOIL : ForestBlocks.BLUE_SOIL.get().defaultBlockState();
+        boolean wall = part != null
+            ? part != Waterfall.Part.POOL && part != Waterfall.Part.FLOOR
+            : bent >= ForestSizes.WALL_INNER && bent < ForestSizes.WALL_OUTER + 2;
         boolean keepSurface = blend && groundY == naturalY;
         // Starts under the natural soil, so that a raised floor does not bury a layer of grass.
         int bottomY = Math.min(ForestShape.crustY(forest, bent, border, groundY), naturalY - SOIL_DEPTH);
@@ -139,6 +160,12 @@ public final class ForestTerrainCarver extends WorldCarver<CarverConfiguration> 
             }
 
             mask.set(x, y, z);
+        }
+
+        if (underWater) {
+            for (int y = groundY + 1; y <= waterfall.topY(part); y++) {
+                chunk.setBlockState(pos.setY(y), waterfall.waterAt(part, y), false);
+            }
         }
     }
 

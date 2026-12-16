@@ -14,6 +14,8 @@ public final class ForestParticles {
 
     /** Glowing spores in the air, all over the forest. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE = PARTICLES.register("spore", () -> new SimpleParticleType(false));
+    /** Glints of light rising from the threads of the central tree. The client makes them, as far as the far halos go. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GLINT = PARTICLES.register("glint", () -> new SimpleParticleType(true));
 
     private ForestParticles() {
     }

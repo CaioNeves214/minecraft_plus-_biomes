@@ -25,3 +25,4 @@ Não edite as linhas à mão.
 | `block/small_crystal_bud_glow.png` | 16×16 | Cristal azul do chão, 1ª fase: brilho já colorido, em degradê até o quase branco nas pontas e no contorno de cima | ficha `arte/fichas/block/small_crystal_bud_glow.toml` |
 | `block/small_crystal_bud.png` | 16×16 | Cristal azul do chão, 1ª fase; mistério: corpo escuro e luz que se junta nas pontas. Aqui a raiz e as faces de sombra (não brilham) | ficha `arte/fichas/block/small_crystal_bud.toml` |
 | `particle/spore.png` | 8×8 | Esporo que flutua no ar da floresta; o jogo tinge com a cor do brilho | ficha `arte/fichas/particle/spore.toml` |
+| `block/forest_leaves_glow.png` | 16×16 | Folhas com veios de luz da árvore central: fios de fungo luminoso que correm sobre as folhas, se ramificam e acendem nos nós e nas pontas; o jogo tinge de azul ou roxo. Mistério e magia: da borda do vale, os fios acendem a copa e chamam o jogador | ficha `arte/fichas/block/forest_leaves_glow.toml` |
