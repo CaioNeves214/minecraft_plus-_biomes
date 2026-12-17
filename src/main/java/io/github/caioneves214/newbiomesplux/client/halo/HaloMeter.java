@@ -27,8 +27,11 @@ final class HaloMeter {
     /** Each turn, off or on, in ticks; the first ones are left out. */
     private static final int TURN = 8 * 20;
     private static final int SETTLE = 2 * 20;
-    /** The plan's limit, in share of the frames per second. */
-    private static final double MOST = 0.10;
+    /**
+     * The plan's limit, in milliseconds per frame. A share of the frames per second would mislead: with the frame limit
+     * lifted the game draws thousands of frames, and a tenth of a millisecond is already a large share of each.
+     */
+    private static final double MOST_MS = 1.0;
 
     private boolean running;
     private int turns;
@@ -181,7 +184,7 @@ final class HaloMeter {
             String.format(Locale.ROOT, "%.2f", msOn - msOff),
             String.format(Locale.ROOT, "%.1f", this.cheapest * 100.0),
             String.format(Locale.ROOT, "%.1f", this.dearest * 100.0)
-        ).withStyle(cost <= MOST ? ChatFormatting.GREEN : ChatFormatting.RED));
+        ).withStyle(msOn - msOff <= MOST_MS ? ChatFormatting.GREEN : ChatFormatting.RED));
     }
 
     /** Frames per second. */

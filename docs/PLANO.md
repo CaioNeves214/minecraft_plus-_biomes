@@ -4,8 +4,9 @@
 texturas, a noite local, as árvores da floresta, o cristal, a árvore central, as raízes e as cachoeiras aprovados pelo
 autor no jogo (seções 3 e 4). As raízes e as cachoeiras estão na segunda versão, pedida pelo autor: raízes enterradas
 que afloram como barricadas, e cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do
-próprio jogo. O bloco F está em andamento: os critérios 1 a 7, 9 e 10 estão medidos e cumpridos ([medição](#medição-do-bloco-f)).
-Falta o autor medir o 8 no jogo, com o medidor de halos.
+próprio jogo. O bloco F está concluído: os dez critérios estão medidos e cumpridos ([medição](#medição-do-bloco-f)).
+O critério 8 passou a contar o custo dos halos em tempo por quadro, e não em parte dos quadros por segundo; o autor
+aprovou o critério novo e a medição. **A etapa 1 está concluída**; a próxima é a 2, do [ESBOCO.md](ESBOCO.md).
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -255,7 +256,7 @@ e resiste a explosão como o do jogo que ele representa (`FreedomTest`). A névo
 como o cliente faz, sobre os biomas de um mundo de verdade (`ForestViewTest`). O critério 7 leva 6 minutos e depende do
 relógio, então só roda quando pedido: `NBP_MEASURE=1 ./gradlew test --tests '*GenerationCostTest' --rerun`.
 O critério 8 é medido no jogo, parado diante da cena, com `/newbiomesplux halometer`. O comando desliga e liga os halos
-em turnos de 8 segundos durante um minuto e diz no chat quanto eles custam. Durante a medição ele tira o limite de
+em turnos de 8 segundos durante um minuto e diz no chat quanto eles custam, em milissegundos por quadro. Durante a medição ele tira o limite de
 quadros e a sincronia vertical, e depois os devolve.
 
 `NBP_PICTURES=<pasta> ./gradlew test --tests '*ForestPicturesTest' --rerun` desenha a árvore de uma seed (`NBP_SEED`,
@@ -296,7 +297,9 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 5. Na floresta, um cogumelo a 40 blocos aparece só como um brilho difuso.
 6. Da borda, com 12 chunks de visão, a árvore aparece inteira.
 7. Gerar a floresta leva no máximo 25% mais tempo que gerar uma floresta comum.
-8. Ligar os halos custa no máximo 10% dos quadros por segundo no computador do autor.
+8. Ligar os halos custa no máximo 1 ms por quadro no computador do autor, com o limite de halos cheio. É 6% de um
+   quadro a 60 FPS e 12% a 120. Conta o tempo, e não a parte dos quadros por segundo: o medidor tira o limite de
+   quadros, e a milhares de FPS um custo de décimos de milissegundo já passaria de 10%.
 9. Fora da floresta, relevo e biomas são idênticos aos da mesma seed sem o mod. Árvores e minérios podem mudar de
    lugar, porque o jogo sorteia a decoração pela lista completa de biomas.
 10. Servidor dedicado inicia sem erro.
@@ -310,14 +313,14 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 | 5 | `ForestViewTest` e `HaloTest`, 5 seeds | Cumprido. No fundo da floresta a névoa fecha em 32 blocos, então o cogumelo a 40 some. O halo dele continua a aparecer, com cerca de 3 blocos de raio, 3,3 vezes o do ar limpo |
 | 6 | `ForestViewTest`, 5 seeds, 16 pontos da borda | Cumprido. A árvore inteira cabe em 10 chunks de visão, nada dela passa do fim da névoa, e o terreno não esconde nenhum bloco do contorno. A névoa da borda ainda cobre muito: 52% a 70% no meio da árvore e até 96% nas folhas mais distantes. Por isso a copa de trás aparece sobretudo pelos halos de longe |
 | 7 | `GenerationCostTest`, 3 seeds, 1.129 chunks cada | Cumprido. A floresta mágica levou 8% menos tempo que a área mais coberta de floresta comum perto do spawn, que é de 29% a 65% floresta: +2%, −9% e −16% por seed |
-| 8 | `/newbiomesplux halometer` | Falta o autor medir no jogo |
+| 8 | `/newbiomesplux halometer 5`, na floresta da seed do mundo de teste, RX 7600, 1880×1016, 12 chunks, Sodium | Cumprido. Na borda, a 124 blocos do centro olhando a árvore: +0,07 ms (3.480 FPS sem halos, 2.762 com). No fundo da floresta, a 200 blocos: +0,07 ms (3.405 e 2.790). No vale, sob a copa: +0,08 ms (3.077 e 2.518). As três cenas com o limite cheio, 500 halos. É 0,5% de um quadro a 60 FPS e 1% a 120. Em parte dos quadros sem limite deu de 18% a 21%, o que reprovava a primeira versão deste critério, de 10% dos quadros por segundo. Critério novo e medição aprovados pelo autor |
 | 10 | `./gradlew runServer`, com o EULA aceito pelo autor | Cumprido. O servidor subiu em 4 s e desligou salvando, sem erro do mod |
 
 ## Riscos
 
 | Risco | Sinal | Saída |
 | :--- | :--- | :--- |
-| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. A árvore central tem cerca de 2.000 blocos de cortina e 2.700 de traçados, mas no máximo 41 luzes a até 24 blocos de quem anda embaixo dela (seed 1); os traçados e os brilhos usam a cota dos halos de longe. Medir de novo com as árvores, no jogo, com `/newbiomesplux halometer` (critério 8) |
+| Halos pesados ou incompatíveis com Sodium | Queda de quadros na tarefa 5 | Resolvido no bloco C com Sodium ligado: 0,03 ms por quadro na mata atual e 0,16 ms com 400 halos, em 1080p na RX 7600. A árvore central tem cerca de 2.000 blocos de cortina e 2.700 de traçados, mas no máximo 41 luzes a até 24 blocos de quem anda embaixo dela (seed 1); os traçados e os brilhos usam a cota dos halos de longe. Medido de novo com as árvores, no jogo: no máximo +0,08 ms com o limite cheio (critério 8) |
 | Mods que trocam a geração do Overworld | Floresta ausente ou cortada | O mixin age por último; testar com um deles antes de publicar |
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
 | Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |

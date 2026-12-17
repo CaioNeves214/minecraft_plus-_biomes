@@ -21,5 +21,5 @@
   "newbiomesplux.halometer.start": "Measuring the halos for %s seconds: off and on by turns. Stand still and keep the screen as it is.",
   "newbiomesplux.halometer.busy": "The halos are already being measured.",
   "newbiomesplux.halometer.cancelled": "Halo measurement stopped before the end.",
-  "newbiomesplux.halometer.result": "Halos: %s FPS off, %s FPS on, %s halos. They cost %s%% of the frames (+%s ms per frame); rounds from %s%% to %s%%. The plan allows 10%%."
+  "newbiomesplux.halometer.result": "Halos: %s FPS off, %s FPS on, %s halos. They cost %s%% of the frames (+%s ms per frame); rounds from %s%% to %s%%. The plan allows 1 ms per frame."
 }
