@@ -6,7 +6,7 @@ autor no jogo (seções 3 e 4). As raízes e as cachoeiras estão na segunda ver
 que afloram como barricadas, e cachoeiras maiores, com várias quedas, num anfiteatro de rocha com plantas e pedras do
 próprio jogo. O bloco F está concluído: os dez critérios estão medidos e cumpridos ([medição](#medição-do-bloco-f)).
 O critério 8 passou a contar o custo dos halos em tempo por quadro, e não em parte dos quadros por segundo; o autor
-aprovou o critério novo e a medição. **A etapa 1 está concluída**; a próxima é a 2, do [ESBOCO.md](ESBOCO.md).
+aprovou o critério novo e a medição. **A etapa 1 está concluída**; a próxima é a 2, [planejada abaixo](#plano-da-etapa-2-a-floresta-viva).
 No bloco D, direção de arte, paletas e texturas estão publicadas no mod ([inventário](texturas/README.md)). A cortina e o cogumelo têm a luz em degradê, desenhada em
 cor. O cristal azul não é mais um cubo: são quatro blocos, um por fase (broto pequeno, médio, grande e aglomerado), que
 crescem em qualquer face como a ametista e nascem no chão da floresta e do vale, também embaixo das copas. A ametista do
@@ -325,3 +325,109 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 | Shader packs | Halos somem | Documentar como não suportado nesta etapa |
 | Rio ou vila na borda da floresta | Água ou casas cortadas | Resolvido no bloco B: margem na borda e vilas impedidas |
 | Mundo já existente | A floresta só surge em áreas novas | Documentar; testar sempre em mundo novo |
+
+# Plano da etapa 2: a floresta viva
+
+A etapa 2 do [ESBOCO.md](ESBOCO.md): mais plantas, vaga-lumes, borboletas, outros bichos e sons. Está dividida em
+blocos de execução, cada um com modelo e nível de raciocínio, aprovados com o autor em 2026-12-20. **O bloco A está
+concluído** ([decisões](#decisões-do-bloco-a)); o próximo é o B.
+
+**Objetivo:** entrar na floresta e vê-la viva: luzes que se movem na névoa e que de longe podem ser bicho, borboleta ou
+cogumelo, plantas novas no chão e sons próprios. Sem fantasma, baú nem fuga.
+
+## Premissas
+
+As quatro da etapa 1 (P1 a P4) continuam valendo.
+
+| # | Premissa | Se mudar |
+| :--- | :--- | :--- |
+| P5 | Todo mob passa por uma parada antes de existir: o autor traz as referências e aprova modelo e textura. Nenhum é variação de um mob do jogo | Contraria a VISAO |
+| P6 | A borboleta vem primeiro. Os outros bichos vêm depois, um de cada vez, decididos ao começar o bloco F | Mudam a ordem e o conteúdo dos blocos E e F |
+| P7 | Toda luz nova (planta, vaga-lume, borboleta, bicho) tem a camada de brilho recolorível, como os blocos da etapa 1 | A fase vermelha da etapa 5 teria de refazer cada uma |
+
+## O que entra e o que fica fora
+
+**Entra:** plantas novas, vaga-lumes, borboletas, outros bichos (uma fauna um pouco maior, pedida pelo autor) e sons.
+O que entra de plantas, vaga-lumes e borboletas foi decidido no bloco A; os outros bichos são decididos no F e os sons, no G.
+
+**Fica fora:** o fantasma e o grunhido (etapa 3), câmara e baú (etapa 4), a fase vermelha, os cogumelos que lançam e o
+voo das borboletas rumo à saída (etapa 5). A etapa 2 só deixa pronto o que a 5 vai usar: cor recolorível e um ponto de
+controle no voo da borboleta.
+
+## O que a etapa exige
+
+- **Luz que se move.** Os brilhos da copa (`Glints`) já se movem e levam halo; vaga-lumes e borboletas partem deles. O
+  novo é a quantidade, dentro da névoa da floresta, sem passar de 1 ms por quadro (critério 8 da etapa 1).
+- **O servidor segue de dia.** A noite da floresta é só visual (P1). Bicho e vaga-lume não podem depender da hora nem da
+  luz do servidor para aparecer, ou somem ao meio-dia.
+- **Primeira entidade do mod.** Os três biomas ainda têm a lista de criaturas vazia. O que a borboleta definir (brilho
+  na entidade, troca de cor, animação, nascimento) os outros bichos e o fantasma da etapa 3 reaproveitam.
+- **Modelo 3D pelo kit.** O kit já confere `.bbmodel` de entidade (regras M03 a M06). Falta no `arte.toml` um perfil de
+  textura de entidade e o contrato de ossos de cada bicho. A animação usa a do próprio jogo, por quadros-chave, como a
+  do Warden e a do sapo, sem biblioteca de animação, como decidido na tarefa 1 da etapa 1.
+- **Sons fora do kit.** O kit não tem regra para áudio, e hoje o bioma só usa o som de caverna do jogo como som de
+  clima. Origem e processo são decididos no bloco G: provavelmente sons do jogo e também sons novos.
+- **Textura com pesquisa.** Toda textura nova segue o ciclo do kit, com 5 a 6 fontes reais antes de desenhar (regra 11
+  de [arte/DIRECAO.md](../arte/DIRECAO.md)).
+
+## Decisões do bloco A
+
+Fechadas com o autor em 2026-12-20 e registradas também na [VISAO](VISAO.md#decisões-da-etapa-2).
+
+| Tema | Decisão | Bloco |
+| :--- | :--- | :--- |
+| Plantas | Quatro, dos conceitos 2 e 3: flor-bulbo ciano (brilha; floresta e vale), tufo de flores brancas (brilho fraco; floresta), flor roxa baixa (não brilha; floresta e vale) e folhagem azul crespa (não brilha; floresta) | B |
+| Poças | No vale: água rasa com fundo que brilha e flor flutuante brilhante no centro. Dois blocos novos | B |
+| Cogumelos gigantes | Seis, fechados, um na ponta de cada raiz principal, no pé do paredão. De 5 a 7 blocos. Não brilham; a etapa 5 os abre e acrescenta brilho e lançamento | B |
+| Mobs do jogo | Nenhum nasce no bioma, nem no subsolo. A lista de criaturas só recebe os bichos do mod | E, F |
+| Vaga-lume | Partícula azul, perto do chão, a qualquer hora. A maioria pulsa e alguns piscam. Grupinhos de 3 a 8 que vagueiam juntos e se afastam devagar do jogador. Só na floresta | B (textura), C |
+| Borboleta | Poucas na floresta e várias em volta da coroa da árvore central | D, E |
+| Referências da borboleta | O autor traz no começo do bloco D, que não começa sem elas | D |
+
+Tudo que brilha entre as novidades (flor-bulbo, flores brancas, fundo e flor da poça, vaga-lume, borboleta) segue a P7.
+
+## Blocos
+
+| Bloco | Conteúdo | Pronto quando | Modelo | Parada |
+| :--- | :--- | :--- | :--- | :--- |
+| A | **Decisões e referências.** Fechar com o autor o que os blocos seguintes precisam: referências da borboleta, quais plantas, poças brilhantes no vale, se os cogumelos gigantes já aparecem fechados como enfeite, se mobs do jogo nascem no bioma, como é o vaga-lume. Sons ficam para G e os outros bichos para F. Sem código | Decisões registradas na VISAO e aqui | Opus 5.5 High | O autor decide |
+| B | **Plantas e arte nova.** As quatro plantas, as poças (fundo e flor), os seis cogumelos gigantes fechados na ponta das raízes e a textura do vaga-lume, como decidido em A. Pelo kit, com pesquisa, e na geração das zonas | O autor aprova cada textura e confere no jogo | Opus 5.5 High | Aprovar texturas; conferir no jogo |
+| C | **Vaga-lumes e luz em movimento.** Partícula com halo que se move e fica vermelho, a partir dos brilhos da copa. Perto do chão, só na floresta, a qualquer hora do servidor. A maioria pulsa e alguns piscam; andam em grupinhos de 3 a 8 que se afastam devagar do jogador | Visíveis através da névoa no jogo; `halometer` com o limite cheio dá no máximo 1 ms | Opus 5.5 **Extra High** | Conferir no jogo; medir |
+| D | **Arte da borboleta.** Pesquisa, referências do autor, modelo `.bbmodel`, textura base e camada de brilho, perfil de entidade e contrato de ossos no kit | O autor aprova modelo e textura | Opus 5.5 High | Aprovar modelo e textura antes de qualquer código |
+| E | **A borboleta no jogo.** Entidade, voo entre copas e cogumelos, bater de asas, brilho e halo recoloríveis. Poucas na floresta e várias em volta da coroa da árvore central, a qualquer hora, com limite por jogador. Um ponto de controle no voo para a etapa 5, sem o comportamento | Comparação com o conceito 2; servidor dedicado sobe | Opus 5.5 **Extra High** | Conferir no jogo |
+| F | **Outros bichos, um de cada vez.** A fauna maior: animais, insetos, mobs e monstros, decididos ao começar o bloco. Cada um repete o ciclo de D e E: referências do autor, arte aprovada, depois o jogo | O autor aprova cada bicho no jogo | Arte: Opus 5.5 High. Entidade: High se seguir os padrões da borboleta, **Extra High** se trouxer o que ela não tem (andar no chão, atacar, fugir) | Aprovar a arte de cada bicho; conferir no jogo |
+| G | **Sons.** Origem e processo decididos ao começar o bloco. Som de fundo por zona, com a floresta mais cheia e o vale mais quieto, sons esporádicos, sons dos bichos e dos blocos novos, legendas | O autor ouve e aprova no jogo | Opus 5.5 High | Ouvir e aprovar |
+| H | **Ajuste fino e medição.** Densidades, limites de população e os critérios abaixo | Todos os critérios | Opus 5.5 High | Critérios de aceitação |
+
+Se um bloco em High falhar duas vezes no "Pronto quando", passar para Extra High.
+
+### Por que esta ordem e estes níveis
+
+- **A primeiro:** mob, planta e textura dependem das respostas do autor, e nenhum mob nasce sem parada (P5).
+- **B antes de C:** o autor vê a arte nova antes do risco técnico. B inclui a textura do vaga-lume, então C já começa
+  com ela aprovada.
+- **C em Extra High:** é o maior risco técnico da etapa, como os halos na etapa 1: muitas luzes em movimento na névoa,
+  dentro do limite de 1 ms.
+- **D antes de E:** a arte da borboleta é aprovada antes de ela existir no jogo. D é arte e aprovação, por isso High.
+- **E em Extra High:** é a primeira entidade. Um padrão errado aqui passa para todos os bichos de F e para o fantasma da
+  etapa 3.
+- **F depois da borboleta:** cada bicho reaproveita o que ela definiu e vem um de cada vez, decidido com o autor.
+- **G perto do fim:** os sons dependem do que já existe (bichos, plantas, zonas). O vale quieto prepara o grunhido da
+  etapa 3 e o silêncio da virada da etapa 5.
+- **H por último:** medir e corrigir, como o bloco F da etapa 1.
+
+## Critérios de aceitação
+
+Propostos; podem ganhar itens nos blocos F e G. O bloco A ajustou o 4 e acrescentou o 8.
+
+1. Na floresta, de 30 blocos ou mais, borboleta, vaga-lume e cogumelo viram o mesmo brilho difuso, e só de perto dá
+   para saber o que é.
+2. Ligar os halos custa no máximo 1 ms por quadro, com borboletas, vaga-lumes e o limite cheio.
+3. Toda luz nova fica vermelha pela `GlowColors`, e um teste faz a troca.
+4. Ao meio-dia do servidor, vaga-lumes aparecem na floresta, e borboletas na floresta e em volta da coroa da árvore
+   central. Vaga-lumes nunca aparecem fora da floresta, nem borboletas fora do bioma.
+5. O `FreedomTest` cobre os blocos novos, e gerar a floresta continua levando no máximo 25% mais tempo que gerar uma
+   floresta comum.
+6. O vale é mais silencioso que a floresta, e todo som tem legenda.
+7. Servidor dedicado inicia sem erro, com as entidades sincronizadas.
+8. Nenhum mob do jogo nasce no bioma, nem na superfície nem no subsolo.

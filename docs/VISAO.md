@@ -18,12 +18,25 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Raridade | O bioma **não precisa ser raro**; o que importa é sair íntegro, sem quebrar a experiência do jogador |
 | Hora do dia | Dentro da floresta é sempre noite, só no visual |
 | Copa da árvore | Os "olhos" e as pontas são intencionais. As pontas são **só de folhas**: o cristal fica no chão. Os olhos são cristais do chão embutidos na copa, dois pares, um de cada lado |
-| Brilho da árvore central | A copa é o que mais brilha no vale e chama o jogador desde a borda: **luz por dentro da copa**, **traçados de luz roxos e azuis** sobre as folhas e **brilhos flutuando** em volta da coroa. As borboletas ficam para a etapa 2, com as referências do autor |
+| Brilho da árvore central | A copa é o que mais brilha no vale e chama o jogador desde a borda: **luz por dentro da copa**, **traçados de luz roxos e azuis** sobre as folhas e **brilhos flutuando** em volta da coroa. Na etapa 2, **várias borboletas** voam em volta da coroa |
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
 | Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase |
 | Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
+| Mobs do jogo | **Nenhum** nasce no bioma, nem na superfície nem no subsolo. Só os bichos do próprio mod (decidido em 2026-12-20) |
+
+### Decisões da etapa 2
+
+Fechadas com o autor em 2026-12-20, no bloco A da etapa 2 ([PLANO.md](PLANO.md#plano-da-etapa-2-a-floresta-viva)).
+
+| Tema | Decisão |
+| :--- | :--- |
+| Plantas novas | Quatro, todas vistas nos conceitos 2 e 3: **flor-bulbo ciano** (hastes finas com bulbos brilhantes na ponta; brilha; floresta e vale), **tufo de flores brancas** (florzinhas pequenas; brilho fraco; floresta), **flor roxa baixa** (rente ao chão; **não brilha**; floresta e vale) e **folhagem azul crespa** (em leque, como coral ou samambaia; não brilha; floresta) |
+| Poças brilhantes | Entram, no vale: água rasa com **fundo que brilha** e uma **flor flutuante brilhante** no centro, como nos conceitos 3 e 4 |
+| Cogumelos gigantes | Aparecem já na etapa 2, **fechados, como enfeite**: seis, um na ponta de cada raiz principal, no pé do paredão. **Médios, de 5 a 7 blocos**. **Não brilham** na ida; o brilho e o lançamento chegam na etapa 5, quando eles abrem |
+| Vaga-lume | Partícula azul, perto do chão, a qualquer hora do servidor. **A maioria pulsa** (nunca apaga, fica mais forte e mais fraca) e **alguns piscam** (acendem e apagam devagar). Vive em **grupinhos de 3 a 8** que vagueiam juntos e **se afastam devagar** quando o jogador chega perto. **Só na floresta** (zona 1) |
+| Borboleta | **Poucas na floresta** (zona 1) e **várias em volta da coroa da árvore central** (zona 3). O autor traz as referências no bloco D da etapa 2 |
 
 ## Referências
 
@@ -119,7 +132,10 @@ Exemplos dados pelo autor:
   que todas têm em comum é o arco em parábola. Primeiro o jogo tem que funcionar e ser divertido; a estética vem por
   cima. Embaixo dos arcos pendem as trepadeiras azuis que brilham, não raízes do jogo.
 - Na árvore há um **baú do tesouro**, protegido pelos fantasmas.
-- Visto no conceito: poças com brilho, cristais, cogumelos e flores pelo vale.
+- Visto no conceito: cristais, cogumelos e flores pelo vale.
+- **Poças brilhantes** pelo vale, com fundo que brilha e uma flor flutuante no centro (etapa 2).
+- **Cogumelos gigantes** fechados no pé do paredão, um na ponta de cada raiz principal (etapa 2). Na fuga, abrem e
+  lançam o jogador (etapa 5).
 
 ### Árvore central
 
@@ -167,9 +183,10 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 ### Vida da zona 1
 
-- Borboletas bioluminescentes, com modelo novo.
-- Vaga-lumes azuis, como partícula.
-- Animais e outros insetos, ainda sem definição.
+- Borboletas bioluminescentes, com modelo novo: poucas na floresta e várias em volta da coroa da árvore central.
+- Vaga-lumes azuis, como partícula, só na floresta, em grupinhos que se afastam do jogador.
+- Animais e outros insetos, ainda sem definição: são decididos um de cada vez, no bloco F da etapa 2.
+- Nenhum mob do jogo nasce no bioma.
 
 ## O que não quero
 
@@ -186,14 +203,13 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 **Arte**
 - O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha).
-- Poças brilhantes no vale: aparecem nas imagens, mas não no texto. As cachoeiras já foram pedidas.
 - Nomes do bioma, dos blocos, do cristal azul e do fantasma.
-- Sons e música, além do grunhido.
+- Sons e música, além do grunhido (decididos no bloco G da etapa 2).
 
 **Jogo**
 - Loot do baú, e se ele se renova ou é individual por jogador.
 - Se há mobs hostis na zona 1 ou só na zona 3.
-- Quais animais e insetos vivem na zona 1.
+- Quais animais e insetos vivem na zona 1 (decididos no bloco F da etapa 2).
 - Como distrair o fantasma, quantos existem e quando ele desiste da perseguição.
 - Se algo afeta o fantasma (poção, flecha, luz) ou se nada o atinge.
 - Se esvaziar o baú por funil também acorda a floresta ou se o jogador sai sem ser notado.

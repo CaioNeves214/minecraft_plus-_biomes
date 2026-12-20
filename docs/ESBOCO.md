@@ -125,7 +125,7 @@ proposta minha e dá para tirar qualquer um deles.
 | # | Etapa | Conteúdo | Opus 5.5 |
 | :--- | :--- | :--- | :--- |
 | 1 | **O lugar** | Terreno, árvore central, cores, noite, névoa e halos. Detalhada em [PLANO.md](PLANO.md) | High e Extra High, por tarefa |
-| 2 | **A floresta viva** | Mais plantas, vaga-lumes, borboletas e sons | High |
+| 2 | **A floresta viva** | Mais plantas, vaga-lumes, borboletas, outros bichos e sons. Detalhada em [PLANO.md](PLANO.md#plano-da-etapa-2-a-floresta-viva) | High e Extra High, por bloco |
 | 3 | **O fantasma** | Modelo, aura, detecção e integração com o mod de stealth | Extra High |
 | 4 | **O tesouro** | Câmara, baú e loot | High |
 | 5 | **A virada e a fuga** | Estado vermelho, cogumelos que lançam, trilha azul e colapso | Extra High |
