@@ -22,8 +22,9 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
-| Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase. É baixo como a ametista: o jogador sobe nele andando, sem pular |
+| Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável: solta o fragmento de celestina, na quantidade da ametista. As outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase. É baixo como a ametista: o jogador sobe nele andando, sem pular |
 | Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
+| Nomes | A madeira é o **pau-roxo** (*Purpleheart*) e o cristal azul é a **celestina** (*Celestine*), os dois tirados da vida real (decidido em 2026-12-22) |
 | Mobs do jogo | **Nenhum** nasce na superfície, nas zonas 1, 2 e 3. **Nas cavernas embaixo, nascem normalmente** (decidido em 2026-12-21) |
 
 ### Decisões da etapa 2
@@ -206,7 +207,7 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 **Arte**
 - O que aproveitar de `ref-ruinas` (construções de pedra, fogo, montanha).
-- Nomes do bioma, dos blocos, do cristal azul e do fantasma.
+- Nomes do bioma e do fantasma.
 - Sons e música, além do grunhido (decididos no bloco G da etapa 2).
 
 **Jogo**

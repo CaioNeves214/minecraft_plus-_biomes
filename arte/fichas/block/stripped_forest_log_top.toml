@@ -1,0 +1,34 @@
+id = "block/stripped_forest_log_top"
+perfil = "bloco"
+familia = "madeira"
+uso = "Topo do tronco da floresta sem a casca: os mesmos três quadrados do topo com casca, com a borda na cor do miolo"
+luz = "neutra"
+ancoras = ["minecraft:block/stripped_oak_log_top", "minecraft:block/stripped_cherry_log_top", "minecraft:block/cherry_log_top"]
+
+[simbolos]
+1 = "cerne.1"
+2 = "cerne.2"
+3 = "cerne.3"
+4 = "cerne.4"
+5 = "cerne.5"
+6 = "cerne.6"
+
+[[quadro]]
+grade = """
+3433443343344334
+4555455554555453
+4432222222232254
+3525554555554254
+3525544445445243
+4525422232255253
+3525425455245254
+3425525324245253
+4524425235255354
+4525425455344243
+3535432222245253
+3525454454455254
+4424555554555254
+3522232222232253
+4554555545545543
+3334334433434334
+"""

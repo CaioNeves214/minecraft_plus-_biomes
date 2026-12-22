@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -15,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +34,7 @@ import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -41,6 +45,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.EventHooks;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -83,6 +88,37 @@ class SurfaceSpawnsTest {
             this.gameSpawnsOnlyInCaves(chunks, open, seed);
             this.otherWaysToAppear(chunks, open);
             this.level.players().remove(this.player);
+        }
+    }
+
+    /**
+     * The threads that make terrain ask too, about the chunk they are making. The answer comes from that chunk alone, without the
+     * server's thread, which may be busy or closing the world: here it does nothing but wait, as it once did for ever.
+     */
+    @Test
+    void terrainThreadsNeverWaitForTheServer() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            this.level = server.overworld();
+            this.forests = WorldgenTest.forestsOf(this.level);
+            this.forest = WorldgenTest.nearestForest(this.forests);
+            for (int radius : new int[] {200, ForestSizes.BORDER_MAX + 40}) {
+                BlockPos at = new BlockPos(this.forest.x() + radius, 0, this.forest.z());
+                LevelChunk chunk = this.level.getChunkAt(at);
+                BlockPos ground = at.atY(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) + 1);
+                ServerLevelAccessor own = (ServerLevelAccessor)Proxy.newProxyInstance(
+                    ServerLevelAccessor.class.getClassLoader(), new Class<?>[] {ServerLevelAccessor.class}, (proxy, method, args) -> switch (method.getName()) {
+                        case "getLevel" -> this.level;
+                        case "getBiome" -> chunk.getNoiseBiome(((BlockPos)args[0]).getX() >> 2, ((BlockPos)args[0]).getY() >> 2, ((BlockPos)args[0]).getZ() >> 2);
+                        case "getBrightness" -> 0;
+                        case "getHeight" -> chunk.getHeight((Heightmap.Types)args[0], (int)args[1], (int)args[2]) + 1;
+                        case "getBlockState" -> chunk.getBlockState((BlockPos)args[0]);
+                        default -> throw new AssertionError("asks for more than its own chunk: " + method);
+                    }
+                );
+                CompletableFuture<Boolean> surface = CompletableFuture.supplyAsync(() -> SurfaceSpawns.isOnSurface(own, ground));
+                assertEquals(radius == 200, surface.get(10, TimeUnit.SECONDS), "on the surface at " + ground);
+                assertFalse(CompletableFuture.supplyAsync(() -> SurfaceSpawns.isOnSurface(own, ground.atY(-30))).get(10, TimeUnit.SECONDS), "in the depths");
+            }
         }
     }
 

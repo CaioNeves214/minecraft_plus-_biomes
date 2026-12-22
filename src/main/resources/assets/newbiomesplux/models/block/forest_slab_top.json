@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "newbiomesplux:block/forest_planks",
+    "side": "newbiomesplux:block/forest_planks",
+    "top": "newbiomesplux:block/forest_planks"
+  }
+}

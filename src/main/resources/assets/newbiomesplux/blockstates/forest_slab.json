@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "newbiomesplux:block/forest_slab"
+    },
+    "type=double": {
+      "model": "newbiomesplux:block/forest_planks"
+    },
+    "type=top": {
+      "model": "newbiomesplux:block/forest_slab_top"
+    }
+  }
+}

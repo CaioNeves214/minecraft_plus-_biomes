@@ -91,6 +91,16 @@ class FreedomTest {
         like.put(ForestBlocks.BLUE_SOIL.get(), Blocks.GRASS_BLOCK);
         like.put(ForestBlocks.BLUE_DIRT.get(), Blocks.DIRT);
         like.put(ForestBlocks.FOREST_LOG.get(), Blocks.DARK_OAK_LOG);
+        like.put(ForestBlocks.FOREST_WOOD.get(), Blocks.OAK_WOOD);
+        like.put(ForestBlocks.STRIPPED_FOREST_LOG.get(), Blocks.STRIPPED_OAK_LOG);
+        like.put(ForestBlocks.STRIPPED_FOREST_WOOD.get(), Blocks.STRIPPED_OAK_WOOD);
+        like.put(ForestBlocks.FOREST_PLANKS.get(), Blocks.OAK_PLANKS);
+        like.put(ForestBlocks.FOREST_STAIRS.get(), Blocks.OAK_STAIRS);
+        like.put(ForestBlocks.FOREST_SLAB.get(), Blocks.OAK_SLAB);
+        like.put(ForestBlocks.FOREST_FENCE.get(), Blocks.OAK_FENCE);
+        like.put(ForestBlocks.FOREST_FENCE_GATE.get(), Blocks.OAK_FENCE_GATE);
+        like.put(ForestBlocks.FOREST_PRESSURE_PLATE.get(), Blocks.OAK_PRESSURE_PLATE);
+        like.put(ForestBlocks.FOREST_BUTTON.get(), Blocks.OAK_BUTTON);
         like.put(ForestBlocks.BLUE_LEAVES.get(), Blocks.OAK_LEAVES);
         like.put(ForestBlocks.PURPLE_LEAVES.get(), Blocks.OAK_LEAVES);
         like.put(ForestBlocks.GLOWING_BLUE_LEAVES.get(), Blocks.OAK_LEAVES);

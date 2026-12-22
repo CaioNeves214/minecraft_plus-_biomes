@@ -1,0 +1,10 @@
+{
+  "values": {
+    "newbiomesplux:forest_log": {
+      "stripped_block": "newbiomesplux:stripped_forest_log"
+    },
+    "newbiomesplux:forest_wood": {
+      "stripped_block": "newbiomesplux:stripped_forest_wood"
+    }
+  }
+}

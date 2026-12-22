@@ -1,0 +1,39 @@
+id = "item/blue_crystal_shard"
+perfil = "item"
+familia = "cristal"
+uso = "Cristal azul na mão, solto pela 4ª fase: um cristal só, comprido e de ponta fina, na diagonal. Desenhado como o fragmento de ametista do jogo: contorno escuro em volta, planos de luz de 2 a 4 px por dentro, poucas faíscas quase brancas na aresta e a base quebrada mais escura. Mistério: a mesma luz do cristal do chão"
+luz = "topo-esquerda"
+ancoras = ["minecraft:item/amethyst_shard", "minecraft:item/echo_shard", "minecraft:item/prismarine_shard"]
+
+[simbolos]
+d = "cristal.4"
+1 = "brilho_azul.1"
+2 = "brilho_azul.2"
+3 = "brilho_azul.3"
+4 = "brilho_azul.4"
+5 = "brilho_azul.5"
+6 = "brilho_azul.6"
+
+[[quadro]]
+grade = """
+................
+.............1..
+............151.
+...........15541
+..........155621
+.........1554321
+........1446321.
+.......14453321.
+......13453221..
+.....124432211..
+....d14462211...
+...d1244322d....
+...d11333dd.....
+...ddd121d......
+....dddd........
+................
+"""
+
+[[excecao]]
+regra = "P09"
+motivo = "a ponta acesa fica no alto, à direita, e a base escura embaixo, à esquerda, como no fragmento de ametista"

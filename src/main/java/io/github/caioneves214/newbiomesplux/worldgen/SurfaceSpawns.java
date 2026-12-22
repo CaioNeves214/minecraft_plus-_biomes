@@ -10,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -53,7 +54,7 @@ public final class SurfaceSpawns {
             case NATURAL, CHUNK_GENERATION, PATROL, REINFORCEMENT -> true;
             default -> false;
         };
-        if (byItself && !isOurs(event.getEntity().getType()) && isOnSurface(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
+        if (byItself && !isOurs(event.getEntity().getType()) && isOnSurface(event.getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
             event.setSpawnCancelled(true);
         }
     }
@@ -70,9 +71,14 @@ public final class SurfaceSpawns {
         return BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(NewBiomesPlux.MODID);
     }
 
-    /** Whether a place is in the forest and not in a cave under it. */
-    static boolean isOnSurface(ServerLevel level, BlockPos pos) {
-        Forests forests = Forests.of(level.getChunkSource().randomState());
+    /**
+     * Whether a place is in the forest and not in a cave under it.
+     *
+     * @param level what to read the place from. The animals of new terrain appear on the threads that make it, which see only
+     *              their own chunks: asking the whole level there would wait for the server's thread, for ever if it is closing.
+     */
+    static boolean isOnSurface(ServerLevelAccessor level, BlockPos pos) {
+        Forests forests = Forests.of(level.getLevel().getChunkSource().randomState());
         if (forests == null || !ForestBiomes.isOurs(level.getBiome(pos))) {
             return false;
         }
@@ -96,7 +102,7 @@ public final class SurfaceSpawns {
      * Whether there is enough ground over a place now. It is what counts in a pit the player opened to the sky, and at the
      * border, where the height of the natural terrain above is only an estimate.
      */
-    private static boolean isUnderGround(ServerLevel level, BlockPos pos) {
+    private static boolean isUnderGround(ServerLevelAccessor level, BlockPos pos) {
         BlockPos.MutableBlockPos at = pos.mutable();
         for (int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - 1; y >= pos.getY() + CAVE_DEPTH; y--) {
             BlockState state = level.getBlockState(at.setY(y));

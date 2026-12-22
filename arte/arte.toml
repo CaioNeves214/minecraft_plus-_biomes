@@ -22,6 +22,11 @@ categoria_vanilla = "block"
 tamanho = [8, 8]
 categoria_vanilla = "item"
 
+# Item na mão e no inventário: o cristal colhido.
+[perfis.item]
+tamanho = [16, 16]
+categoria_vanilla = "item"
+
 [gui]
 escalas = [1, 2, 3, 4]
 

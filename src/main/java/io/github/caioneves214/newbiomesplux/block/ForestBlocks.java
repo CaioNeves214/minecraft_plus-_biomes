@@ -3,25 +3,39 @@ package io.github.caioneves214.newbiomesplux.block;
 import io.github.caioneves214.newbiomesplux.NewBiomesPlux;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -31,6 +45,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ForestBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NewBiomesPlux.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NewBiomesPlux.MODID);
+
+    /** Lilac on the maps, as the planks are. */
+    private static final MapColor LILAC = MapColor.TERRACOTTA_LIGHT_BLUE;
 
     /** The forest's grass block: as hard as the game's, but it never spreads nor turns to dirt. */
     public static final DeferredBlock<Block> BLUE_SOIL = BLOCKS.registerSimpleBlock(
@@ -42,10 +59,31 @@ public final class ForestBlocks {
         "blue_dirt",
         BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.COLOR_BLUE)
     );
-    public static final DeferredBlock<RotatedPillarBlock> FOREST_LOG = BLOCKS.registerBlock(
-        "forest_log",
-        RotatedPillarBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.COLOR_GRAY)
+    // Purpleheart, the wood of the forest's trees. Everything made of it is the game's own, in another colour.
+    public static final DeferredBlock<RotatedPillarBlock> FOREST_LOG = log("forest_log", Blocks.DARK_OAK_LOG, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<RotatedPillarBlock> FOREST_WOOD = log("forest_wood", Blocks.DARK_OAK_WOOD, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_FOREST_LOG = log("stripped_forest_log", Blocks.STRIPPED_OAK_LOG, LILAC);
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_FOREST_WOOD = log("stripped_forest_wood", Blocks.STRIPPED_OAK_WOOD, LILAC);
+    public static final DeferredBlock<Block> FOREST_PLANKS = BLOCKS.registerSimpleBlock("forest_planks", lilac(Blocks.OAK_PLANKS));
+    public static final DeferredBlock<StairBlock> FOREST_STAIRS = BLOCKS.registerBlock(
+        "forest_stairs", props -> new StairBlock(FOREST_PLANKS.get().defaultBlockState(), props), lilac(Blocks.OAK_STAIRS)
+    );
+    public static final DeferredBlock<SlabBlock> FOREST_SLAB = BLOCKS.registerBlock("forest_slab", SlabBlock::new, lilac(Blocks.OAK_SLAB));
+    public static final DeferredBlock<FenceBlock> FOREST_FENCE = BLOCKS.registerBlock("forest_fence", FenceBlock::new, lilac(Blocks.OAK_FENCE));
+    public static final DeferredBlock<FenceGateBlock> FOREST_FENCE_GATE = BLOCKS.registerBlock(
+        "forest_fence_gate", props -> new FenceGateBlock(WoodType.OAK, props), lilac(Blocks.OAK_FENCE_GATE)
+    );
+    public static final DeferredBlock<PressurePlateBlock> FOREST_PRESSURE_PLATE = BLOCKS.registerBlock(
+        "forest_pressure_plate", props -> new PressurePlateBlock(BlockSetType.OAK, props), lilac(Blocks.OAK_PRESSURE_PLATE)
+    );
+    /** Pressed for 30 ticks, like the game's wooden buttons. */
+    public static final DeferredBlock<ButtonBlock> FOREST_BUTTON = BLOCKS.registerBlock(
+        "forest_button", props -> new ButtonBlock(BlockSetType.OAK, 30, props), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON)
+    );
+    /** In the order of the game's inventory. */
+    private static final List<DeferredBlock<? extends Block>> WOOD = List.of(
+        FOREST_LOG, FOREST_WOOD, STRIPPED_FOREST_LOG, STRIPPED_FOREST_WOOD, FOREST_PLANKS, FOREST_STAIRS, FOREST_SLAB,
+        FOREST_FENCE, FOREST_FENCE_GATE, FOREST_PRESSURE_PLATE, FOREST_BUTTON
     );
     public static final DeferredBlock<LeavesBlock> BLUE_LEAVES = BLOCKS.registerBlock(
         "blue_leaves",
@@ -138,7 +176,7 @@ public final class ForestBlocks {
         LightBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT).strength(0.0F).pushReaction(PushReaction.DESTROY).noLootTable()
     );
-    /** The blue crystal, in its four stages. Only the grown cluster drops anything: itself. */
+    /** Celestine, the blue crystal, in its four stages. Only the grown cluster drops anything: its shards. */
     public static final DeferredBlock<AmethystClusterBlock> SMALL_CRYSTAL_BUD = crystal(
         "small_crystal_bud", 3.0F, 4.0F, 4, SoundType.SMALL_AMETHYST_BUD, false
     );
@@ -152,10 +190,13 @@ public final class ForestBlocks {
         "crystal_cluster", 7.0F, 3.0F, 10, SoundType.AMETHYST_CLUSTER, true
     );
 
+    /** What the grown crystal gives, as many as the amethyst cluster. */
+    public static final DeferredItem<Item> CELESTINE_SHARD = ITEMS.registerSimpleItem("blue_crystal_shard");
+
     static {
         ITEMS.registerSimpleBlockItem(BLUE_SOIL);
         ITEMS.registerSimpleBlockItem(BLUE_DIRT);
-        ITEMS.registerSimpleBlockItem(FOREST_LOG);
+        WOOD.forEach(ITEMS::registerSimpleBlockItem);
         ITEMS.registerSimpleBlockItem(BLUE_LEAVES);
         ITEMS.registerSimpleBlockItem(PURPLE_LEAVES);
         ITEMS.registerSimpleBlockItem(GLOWING_BLUE_LEAVES);
@@ -193,6 +234,14 @@ public final class ForestBlocks {
             properties.offsetType(BlockBehaviour.OffsetType.XZ);
         }
         return BLOCKS.registerBlock(name, props -> new ForestPlantBlock(inset, height, props), properties);
+    }
+
+    private static DeferredBlock<RotatedPillarBlock> log(String name, Block like, MapColor color) {
+        return BLOCKS.registerBlock(name, RotatedPillarBlock::new, BlockBehaviour.Properties.ofFullCopy(like).mapColor(color));
+    }
+
+    private static BlockBehaviour.Properties lilac(Block like) {
+        return BlockBehaviour.Properties.ofFullCopy(like).mapColor(LILAC);
     }
 
     /** A plant in the game's pot. It has no item: the player puts the plant in a pot, as with the game's flowers. */
@@ -243,11 +292,40 @@ public final class ForestBlocks {
         ITEMS.register(modBus);
         modBus.addListener(ForestBlocks::addToCreativeInventory);
         modBus.addListener(ForestBlocks::fillPots);
+        modBus.addListener(ForestBlocks::letWoodBurn);
+    }
+
+    /** Purpleheart catches fire and burns away as easily as the game's woods. The button and the plate do not, as there. */
+    private static void letWoodBurn(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            FireBlock fire = (FireBlock)Blocks.FIRE;
+            for (DeferredBlock<? extends Block> log : List.of(FOREST_LOG, FOREST_WOOD, STRIPPED_FOREST_LOG, STRIPPED_FOREST_WOOD)) {
+                fire.setFlammable(log.get(), 5, 5);
+            }
+            for (DeferredBlock<? extends Block> made : List.of(FOREST_PLANKS, FOREST_STAIRS, FOREST_SLAB, FOREST_FENCE, FOREST_FENCE_GATE)) {
+                fire.setFlammable(made.get(), 5, 20);
+            }
+        });
     }
 
     private static void addToCreativeInventory(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-            ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+            for (DeferredHolder<Item, ? extends Item> item : ITEMS.getEntries()) {
+                boolean carpentry = WOOD.stream().anyMatch(block -> block != FOREST_LOG && block.asItem() == item.get());
+                if (!carpentry && item != CELESTINE_SHARD) {
+                    event.accept(item.get());
+                }
+            }
+        } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            // After the last of the game's woods that grow on trees.
+            ItemStack last = new ItemStack(Items.CHERRY_BUTTON);
+            for (DeferredBlock<? extends Block> block : WOOD) {
+                ItemStack stack = new ItemStack(block);
+                event.insertAfter(last, stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                last = stack;
+            }
+        } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.insertAfter(new ItemStack(Items.AMETHYST_SHARD), CELESTINE_SHARD.toStack(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }
 }

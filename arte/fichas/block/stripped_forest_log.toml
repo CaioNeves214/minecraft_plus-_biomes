@@ -1,0 +1,34 @@
+id = "block/stripped_forest_log"
+perfil = "bloco"
+familia = "madeira"
+uso = "Tronco da floresta sem a casca, de lado: o veio corre na vertical, em faixas lilases de tons próximos, mais escuro nas quinas, como nos troncos descascados do jogo"
+luz = "neutra"
+ancoras = ["minecraft:block/stripped_oak_log", "minecraft:block/stripped_cherry_log", "minecraft:block/stripped_crimson_stem"]
+
+[simbolos]
+1 = "cerne.1"
+2 = "cerne.2"
+3 = "cerne.3"
+4 = "cerne.4"
+5 = "cerne.5"
+6 = "cerne.6"
+
+[[quadro]]
+grade = """
+2454365454563432
+2455365445563542
+3455465435564542
+2354465536554531
+2454355536454532
+2354455546455432
+1454456546355542
+2455456445365432
+2445466445465431
+2345366454465532
+2445365454564532
+1455364554554542
+2454464553554432
+2354465543654532
+2455465443645431
+2454355454563542
+"""

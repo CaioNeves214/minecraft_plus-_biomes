@@ -1,0 +1,38 @@
+id = "block/forest_planks"
+perfil = "bloco"
+familia = "madeira"
+uso = "Tábuas da madeira da floresta: quatro tábuas deitadas, cada uma clara em cima e mais escura embaixo, com a fresta escura entre elas e uma emenda por tábua, em tom médio, bem mais clara que a fresta, nas colunas 8 e 16, como em toda tábua do jogo. A cor é a do miolo do tronco: lilás. Aconchego dentro da noite: é a madeira que o jogador leva para casa"
+luz = "neutra"
+ancoras = ["minecraft:block/oak_planks", "minecraft:block/cherry_planks", "minecraft:block/crimson_planks"]
+
+[simbolos]
+1 = "cerne.1"
+2 = "cerne.2"
+3 = "cerne.3"
+4 = "cerne.4"
+5 = "cerne.5"
+6 = "cerne.6"
+
+[[quadro]]
+grade = """
+4555566556666663
+4455544555554443
+5444334554433443
+2112211112112111
+5565664366666666
+5544544355555445
+4334454344544433
+1121112211121112
+5555666566666653
+5554455544455443
+4455443344554333
+1211121121111221
+4566655366666666
+4455445355444555
+4543344345543344
+1112112112112111
+"""
+
+[[excecao]]
+regra = "P09"
+motivo = "a emenda de duas das tábuas fica na última coluna, como em toda tábua do jogo, e escurece esse lado"
