@@ -233,7 +233,8 @@ final class ForestFog {
             }
         }
 
-        return -1;
+        // The lush caves lie under the forest: the night above goes on for whoever is down there.
+        return biome.is(ForestBiomes.LUSH_CAVES) ? FOREST : -1;
     }
 
     private static float sum(float[] values) {

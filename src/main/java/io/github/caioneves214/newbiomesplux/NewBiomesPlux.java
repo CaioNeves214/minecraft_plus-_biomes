@@ -5,7 +5,8 @@ import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import io.github.caioneves214.newbiomesplux.particle.ForestParticles;
 import io.github.caioneves214.newbiomesplux.worldgen.ForestTerrainCarver;
 import io.github.caioneves214.newbiomesplux.worldgen.ForestTreeFeature;
-import io.github.caioneves214.newbiomesplux.worldgen.InsideTheGroundFilter;
+import io.github.caioneves214.newbiomesplux.worldgen.OneByOnePlacement;
+import io.github.caioneves214.newbiomesplux.worldgen.SurfaceSpawns;
 import io.github.caioneves214.newbiomesplux.worldgen.ValleyPoolFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
@@ -28,8 +30,8 @@ public final class NewBiomesPlux {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
     private static final DeferredRegister<PlacementModifierType<?>> PLACEMENTS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, MODID);
 
-    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<InsideTheGroundFilter>> INSIDE_THE_GROUND =
-        PLACEMENTS.register("inside_the_ground", () -> () -> InsideTheGroundFilter.CODEC);
+    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<OneByOnePlacement>> ONE_BY_ONE =
+        PLACEMENTS.register("one_by_one", () -> () -> OneByOnePlacement.CODEC);
 
     static {
         CARVERS.register("forest_terrain", ForestTerrainCarver::new);
@@ -44,6 +46,7 @@ public final class NewBiomesPlux {
         PLACEMENTS.register(modBus);
         ForestBlocks.register(modBus);
         ForestParticles.register(modBus);
+        SurfaceSpawns.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {

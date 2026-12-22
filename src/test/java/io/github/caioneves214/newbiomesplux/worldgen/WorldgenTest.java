@@ -23,6 +23,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -32,13 +34,18 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
@@ -686,6 +693,7 @@ public class WorldgenTest {
                 ForestBlocks.PURPLE_FLOWER.get(), "purple", ForestBlocks.BLUE_FROND.get(), "fronds"
             );
             Map<String, Integer> plants = new HashMap<>();
+            List<BlockPos> tuftsAt = new ArrayList<>();
             int lilies = 0;
             Set<BlockPos> surface = new HashSet<>();
             List<Waterfall> waterfalls = forests.centralTree(forest).waterfalls();
@@ -714,6 +722,9 @@ public class WorldgenTest {
                     BlockState state = chunk.getBlockState(pos);
                     ForestZone zone = forests.shape().zoneAt(forest, pos.getX(), pos.getZ());
                     String plant = names.get(state.getBlock());
+                    if (state.is(ForestBlocks.WHITE_TUFT.get())) {
+                        tuftsAt.add(pos.immutable());
+                    }
                     if (plant != null) {
                         assertTrue(chunk.getBlockState(pos.below()).is(BlockTags.DIRT), () -> state + " not on the ground at " + pos);
                         plants.merge(plant + " " + (zone == null ? "OUTSIDE" : zone.name()), 1, Integer::sum);
@@ -769,6 +780,7 @@ public class WorldgenTest {
             }
             assertTrue(pools >= 10, "only " + pools + " pools in the valley");
             assertTrue(lilies >= 1 && lilies <= pools / 4, lilies + " flowers in " + pools + " pools: they should be rare, but there");
+            assertAlone(tuftsAt);
             int tufts = plants.getOrDefault("tufts FOREST", 0);
             assertTrue(tufts < plants.get("bulbs FOREST") / 3 && tufts < plants.get("fronds FOREST") / 3, "white tufts are not rare: " + plants);
 
@@ -796,14 +808,25 @@ public class WorldgenTest {
     }
 
     /**
-     * Copper never shows in the open, in the valley, on the cliff or at the brink: it stays in the ground and in its caves.
-     * Lapis lazuli is more common deep under the forest, and in the open it only shows, rarely, atop a waterfall.
+     * Every ore of the game is as common as in any forest, but for lapis lazuli: more of it deep under the forest, and in the
+     * open it only shows, rarely, atop a waterfall.
      */
     @Test
-    void copperStaysBuriedAndLapisIsRareInTheOpen() throws Exception {
+    void onlyLapisIsDifferentAmongTheOres() throws Exception {
         try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
             ServerLevel level = server.overworld();
             Forests forests = forestsOf(level);
+
+            var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+            var placed = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+            List<String> common = oresOf(biomes.getOrThrow(Biomes.FOREST), placed);
+            assertTrue(common.size() > 15, "ores: " + common);
+            for (ResourceKey<Biome> key : List.of(ForestBiomes.FOREST, ForestBiomes.CLIFF, ForestBiomes.VALLEY, ForestBiomes.LUSH_CAVES)) {
+                List<String> ours = new ArrayList<>(oresOf(biomes.getOrThrow(key), placed));
+                assertTrue(ours.remove("newbiomesplux:deep_lapis"), "no deep lapis in " + key);
+                ours.remove("minecraft:ore_clay");   // of the lush caves
+                assertEquals(common, ours, "ores of " + key);
+            }
 
             // The veins of many forests, without generating them.
             int waterfalls = 0;
@@ -839,7 +862,6 @@ public class WorldgenTest {
             Set<BlockPos> veins = new HashSet<>();
             forests.centralTree(forest).waterfalls().forEach(waterfall -> veins.addAll(waterfall.lapis()));
             int reach = ForestSizes.CLIFF_RADIUS + 20;
-            int copper = 0;
             int lapis = 0;
             int chunks = 0;
             Set<BlockPos> shown = new HashSet<>();
@@ -850,11 +872,9 @@ public class WorldgenTest {
                     chunks++;
                     for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), level.getMinBuildHeight(), at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 8, at.getMaxBlockZ())) {
                         BlockState state = chunk.getBlockState(pos);
-                        boolean isCopper = state.is(BlockTags.COPPER_ORES);
                         boolean isLapis = state.is(BlockTags.LAPIS_ORES);
-                        copper += isCopper ? 1 : 0;
                         lapis += isLapis ? 1 : 0;
-                        if (!isCopper && !isLapis || pos.getY() < forest.valleyY() - ForestSizes.POOL_DEPTH - 2) {
+                        if (!isLapis || pos.getY() < forest.valleyY() - ForestSizes.POOL_DEPTH - 2) {
                             continue;
                         }
                         // Out in the open: the sky lights one of its sides. Ores show in caves, like in any cave.
@@ -865,7 +885,7 @@ public class WorldgenTest {
                         if (open) {
                             String where = state + " in the open at " + pos + ", " + (int)forests.shape().bentDistance(forest, pos.getX(), pos.getZ()) + " blocks from the centre, beside "
                                 + Direction.stream().map(side -> level.getBlockState(pos.relative(side))).toList();
-                            assertTrue(isLapis && veins.contains(pos), where);
+                            assertTrue(veins.contains(pos), where);
                             shown.add(pos.immutable());
                         }
                     }
@@ -878,7 +898,6 @@ public class WorldgenTest {
 
             // As many chunks of the world outside, for the measure.
             int outside = 0;
-            int outsideCopper = 0;
             int side = Mth.ceil(Math.sqrt(chunks));
             ChunkPos away = new ChunkPos((forest.x() >> 4) + ForestSizes.BORDER_MAX / 16 + 4, forest.z() >> 4);
             for (int i = 0; i < side * side && i < chunks; i++) {
@@ -887,13 +906,98 @@ public class WorldgenTest {
                 for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), level.getMinBuildHeight(), at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 40, at.getMaxBlockZ())) {
                     BlockState state = chunk.getBlockState(pos);
                     outside += state.is(BlockTags.LAPIS_ORES) ? 1 : 0;
-                    outsideCopper += state.is(BlockTags.COPPER_ORES) ? 1 : 0;
                 }
             }
-            System.out.printf("Ores: per chunk, lapis %.1f in the forest and %.1f outside, copper %.1f and %.1f; vein %s%n",
-                lapis / (double)chunks, outside / (double)chunks, copper / (double)chunks, outsideCopper / (double)chunks, veins);
+            System.out.printf("Ores: per chunk, lapis %.1f in the forest and %.1f outside; vein %s%n",
+                lapis / (double)chunks, outside / (double)chunks, veins);
             assertTrue(lapis > 1.25 * outside && lapis < 2.5 * outside, "lapis: " + lapis + " in the forest, " + outside + " outside");
-            assertTrue(copper > 0, "no copper left");
+        }
+    }
+
+    /** The ores a biome grows, by name, in order. */
+    private static List<String> oresOf(Biome biome, Registry<PlacedFeature> placed) {
+        return biome.getGenerationSettings().features().get(GenerationStep.Decoration.UNDERGROUND_ORES.ordinal()).stream()
+            .map(feature -> placed.getKey(feature.value()).toString())
+            .filter(name -> name.contains("ore_") || name.contains("lapis"))
+            .toList();
+    }
+
+    /**
+     * The world's lush caves go on under zone 1, and only there, exactly where the world has them, so an azalea is as likely to
+     * come up in the forest as in any biome, and never on the cliff or in the valley. White tufts, in the same chunks, stand
+     * alone.
+     */
+    @Test
+    void azaleasGrowOnlyInTheForestAndWhiteTuftsStandAlone() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forests forests = forestsOf(level);
+            BiomeSource source = level.getChunkSource().getGenerator().getBiomeSource();
+            Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+
+            // The forest with the most lush caves under it, out of many.
+            Forest lushest = null;
+            Set<ChunkPos> over = Set.of();
+            for (int cellX = -8; cellX < 8; cellX++) {
+                for (int cellZ = -8; cellZ < 8; cellZ++) {
+                    Forest forest = forests.locator().inCell(cellX, cellZ);
+                    if (forest == null) {
+                        continue;
+                    }
+                    Set<ChunkPos> lush = new HashSet<>();
+                    for (int x = forest.x() - ForestSizes.BORDER_MAX; x <= forest.x() + ForestSizes.BORDER_MAX; x += 16) {
+                        for (int z = forest.z() - ForestSizes.BORDER_MAX; z <= forest.z() + ForestSizes.BORDER_MAX; z += 16) {
+                            for (int y = -56; y < forest.rimY() + 16; y += 12) {
+                                Holder<Biome> biome = source.getNoiseBiome(x >> 2, y >> 2, z >> 2, sampler);
+                                if (biome.is(ForestBiomes.LUSH_CAVES)) {
+                                    assertEquals(ForestZone.FOREST, forests.shape().zoneAt(forest, QuartPos.toBlock(x >> 2) + 2, QuartPos.toBlock(z >> 2) + 2), "only under zone 1");
+                                    lush.add(new ChunkPos(x >> 4, z >> 4));
+                                }
+                            }
+                        }
+                    }
+                    if (lush.size() > over.size()) {
+                        lushest = forest;
+                        over = lush;
+                    }
+                }
+            }
+            assertNotNull(lushest, "no lush caves under any forest");
+
+            Forest forest = lushest;
+            Map<String, Integer> azaleas = new HashMap<>();
+            List<BlockPos> tufts = new ArrayList<>();
+            int rooted = 0;
+            for (ChunkPos at : over.stream().limit(160).toList()) {
+                ChunkAccess chunk = level.getChunk(at.x, at.z);
+                for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), forest.rimY() - 40, at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 40, at.getMaxBlockZ())) {
+                    BlockState state = chunk.getBlockState(pos);
+                    rooted += state.is(Blocks.ROOTED_DIRT) ? 1 : 0;
+                    if (state.is(ForestBlocks.WHITE_TUFT.get())) {
+                        tufts.add(pos.immutable());
+                    }
+                    if ((state.is(Blocks.AZALEA_LEAVES) || state.is(Blocks.FLOWERING_AZALEA_LEAVES)) && level.getBrightness(LightLayer.SKY, pos.above()) > 0) {
+                        ForestZone zone = forests.shape().zoneAt(forest, pos.getX(), pos.getZ());
+                        azaleas.merge(zone == null ? "OUTSIDE" : zone.name(), 1, Integer::sum);
+                    }
+                }
+            }
+            System.out.println("Azaleas over " + over.size() + " chunks of lush caves, forest at " + forest.x() + " " + forest.z() + ": leaves in the open " + azaleas
+                + ", rooted dirt " + rooted + "; white tufts " + tufts);
+            assertTrue(azaleas.getOrDefault("FOREST", 0) > 0, "no azalea came up: " + azaleas);
+            assertFalse(azaleas.containsKey("CLIFF") || azaleas.containsKey("VALLEY"), "azaleas out of zone 1: " + azaleas);
+            assertAlone(tufts);
+            assertFalse(tufts.isEmpty(), "no white tuft");
+        }
+    }
+
+    /** No two white tufts closer than 16 blocks along X or Z. */
+    private static void assertAlone(List<BlockPos> tufts) {
+        for (BlockPos one : tufts) {
+            for (BlockPos other : tufts) {
+                int apart = Math.max(Math.abs(one.getX() - other.getX()), Math.abs(one.getZ() - other.getZ()));
+                assertTrue(one.equals(other) || apart >= 16, "white tufts together: " + one + " and " + other);
+            }
         }
     }
 

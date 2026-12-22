@@ -2,11 +2,9 @@
   "feature": "newbiomesplux:white_tufts",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 6
-    },
-    {
-      "type": "minecraft:in_square"
+      "type": "newbiomesplux:one_by_one",
+      "cell": 40,
+      "apart": 16
     },
     {
       "type": "minecraft:heightmap",
@@ -37,6 +35,24 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:air"
+          },
+          {
+            "type": "minecraft:would_survive",
+            "state": {
+              "Name": "newbiomesplux:white_tuft"
+            }
+          }
+        ]
+      }
     }
   ]
 }

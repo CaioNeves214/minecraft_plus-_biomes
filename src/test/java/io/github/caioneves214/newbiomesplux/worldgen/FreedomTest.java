@@ -15,6 +15,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -159,6 +161,22 @@ class FreedomTest {
                 }
             }
         }
+    }
+
+    /** The blue soil gives its bare earth, by hand or with any tool, and itself only to silk touch, like the game's grass block. */
+    @Test
+    void blueSoilDropsItselfOnlyWithSilkTouch() {
+        BlockPos pos = new BlockPos(0, 300, 0);
+        this.level.getChunk(0, 0);
+        BlockState soil = ForestBlocks.BLUE_SOIL.get().defaultBlockState();
+        for (ItemStack tool : TOOLS) {
+            List<ItemStack> drops = Block.getDrops(soil, this.level, pos, null, this.player, tool);
+            assertTrue(drops.size() == 1 && drops.get(0).is(ForestBlocks.BLUE_DIRT.asItem()) && drops.get(0).getCount() == 1, tool + " gives " + drops);
+        }
+        ItemStack shovel = new ItemStack(Items.WOODEN_SHOVEL);
+        shovel.enchant(this.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        List<ItemStack> drops = Block.getDrops(soil, this.level, pos, null, this.player, shovel);
+        assertTrue(drops.size() == 1 && drops.get(0).is(ForestBlocks.BLUE_SOIL.asItem()), "silk touch gives " + drops);
     }
 
     /** The plants go in the game's pot, keep their light there, and come back out; the broken pot gives back both. */

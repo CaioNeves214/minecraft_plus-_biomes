@@ -24,7 +24,7 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
 | Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase. É baixo como a ametista: o jogador sobe nele andando, sem pular |
 | Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
-| Mobs do jogo | **Nenhum** nasce no bioma, nem na superfície nem no subsolo. Só os bichos do próprio mod (decidido em 2026-12-20) |
+| Mobs do jogo | **Nenhum** nasce na superfície, nas zonas 1, 2 e 3. **Nas cavernas embaixo, nascem normalmente** (decidido em 2026-12-21) |
 
 ### Decisões da etapa 2
 
@@ -32,13 +32,14 @@ Fechadas com o autor em 2026-12-20 e 2026-12-21, nos blocos A e B da etapa 2 ([P
 
 | Tema | Decisão |
 | :--- | :--- |
-| Plantas novas | Quatro, todas vistas nos conceitos 2 e 3: **flor-bulbo ciano** (hastes finas com bulbos brilhantes na ponta; brilha; floresta e vale), **tufo de flores brancas** (florzinhas pequenas; brilho fraco; floresta; **raro**), **flor roxa baixa** (rente ao chão; **não brilha**; floresta e vale) e **folhagem azul crespa** (em leque, como coral ou samambaia; não brilha; floresta) |
+| Plantas novas | Quatro, todas vistas nos conceitos 2 e 3: **flor-bulbo ciano** (hastes finas com bulbos brilhantes na ponta; brilha; floresta e vale), **tufo de flores brancas** (florzinhas pequenas; brilho fraco; floresta; **raro e sempre sozinho**, nunca dois perto um do outro), **flor roxa baixa** (rente ao chão; **não brilha**; floresta e vale) e **folhagem azul crespa** (em leque, como coral ou samambaia; não brilha; floresta) |
 | Poças | Entram, no vale: água rasa sobre a **terra do vale**. Uma **flor flutuante brilhante** no centro, como nos conceitos 3 e 4, mas **rara**: poucas poças a têm. O fundo que brilhava saiu no bloco B |
 | Cogumelos gigantes | Aparecem já na etapa 2, **fechados, como enfeite**: seis, um na ponta de cada raiz principal, no pé do paredão. **Médios, de 5 a 7 blocos**. **Não brilham** na ida; o brilho e o lançamento chegam na etapa 5, quando eles abrem |
 | Borboleta | **Poucas na floresta** (zona 1) e **várias em volta da coroa da árvore central** (zona 3). O autor traz as referências no bloco D da etapa 2 |
 | Sapo | No bloco F, o **sapo do jogo, azulado**, vive no bioma e participa do ecossistema dele: exceção à regra de não usar mob do jogo, pedida pelo autor. O que ele come fica para decidir lá |
-| Vasos e tesoura | As plantas do bioma vão no **vaso** do jogo, e as que brilham continuam brilhando nele. Elas e a cortina das árvores **só soltam o item com tesoura**; com a mão, nada |
-| Minérios | **Cobre não aparece na superfície.** O **lápis-lazúli** é um pouco mais comum no fundo do bioma e, raramente, aparece no alto das cachoeiras, **só na zona 2** |
+| Vasos e tesoura | As plantas do bioma vão no **vaso** do jogo, e as que brilham continuam brilhando nele. Elas e a cortina das árvores **só soltam o item com tesoura**; com a mão, nada. O **solo azul** solta a terra azul, e o bloco inteiro só vem com toque suave |
+| Minérios | Só o **lápis-lazúli** muda: é um pouco mais comum no fundo do bioma e, raramente, aparece no alto das cachoeiras, **só na zona 2**. Os outros nascem como em qualquer bioma |
+| Azaleias | Podem nascer **só na zona 1**, com a mesma chance de qualquer bioma, em cima de uma caverna exuberante. Nunca nas zonas 2 e 3 |
 | Embaixo da terra | **Sem névoa** e sem esporos: as cavernas do bioma são limpas como as do jogo |
 
 ## Referências
@@ -188,7 +189,7 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 
 - Borboletas bioluminescentes, com modelo novo: poucas na floresta e várias em volta da coroa da árvore central.
 - Animais e outros insetos, ainda sem definição: são decididos um de cada vez, no bloco F da etapa 2.
-- Nenhum mob do jogo nasce no bioma, fora o sapo azulado do bloco F.
+- Nenhum mob do jogo nasce na superfície do bioma, fora o sapo azulado do bloco F. Nas cavernas, nascem normalmente.
 
 ## O que não quero
 

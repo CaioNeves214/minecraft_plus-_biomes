@@ -364,7 +364,7 @@ controle no voo da borboleta.
   novo é a quantidade, dentro da névoa da floresta, sem passar de 1 ms por quadro (critério 8 da etapa 1).
 - **O servidor segue de dia.** A noite da floresta é só visual (P1). Os bichos não podem depender da hora nem da
   luz do servidor para aparecer, ou somem ao meio-dia.
-- **Primeira entidade do mod.** Os três biomas ainda têm a lista de criaturas vazia. O que a borboleta definir (brilho
+- **Primeira entidade do mod.** Hoje só há os mobs do jogo, nas cavernas. O que a borboleta definir (brilho
   na entidade, troca de cor, animação, nascimento) os outros bichos e o fantasma da etapa 3 reaproveitam.
 - **Modelo 3D pelo kit.** O kit já confere `.bbmodel` de entidade (regras M03 a M06). Falta no `arte.toml` um perfil de
   textura de entidade e o contrato de ossos de cada bicho. A animação usa a do próprio jogo, por quadros-chave, como a
@@ -383,7 +383,7 @@ Fechadas com o autor em 2026-12-20 e registradas também na [VISAO](VISAO.md#dec
 | Plantas | Quatro, dos conceitos 2 e 3: flor-bulbo ciano (brilha; floresta e vale), tufo de flores brancas (brilho fraco; floresta), flor roxa baixa (não brilha; floresta e vale) e folhagem azul crespa (não brilha; floresta) | B |
 | Poças | No vale: água rasa com fundo que brilha e flor flutuante brilhante no centro. Dois blocos novos. **Mudou no bloco B:** o fundo é a terra do vale, e a flor é rara | B |
 | Cogumelos gigantes | Seis, fechados, um na ponta de cada raiz principal, no pé do paredão. De 5 a 7 blocos. Não brilham; a etapa 5 os abre e acrescenta brilho e lançamento | B |
-| Mobs do jogo | Nenhum nasce no bioma, nem no subsolo. A lista de criaturas só recebe os bichos do mod | E, F |
+| Mobs do jogo | Nenhum nasce na superfície, em nenhuma zona. **Mudou no bloco B:** nas cavernas nascem normalmente | E, F |
 | Borboleta | Poucas na floresta e várias em volta da coroa da árvore central | D, E |
 | Referências da borboleta | O autor traz no começo do bloco D, que não começa sem elas | D |
 
@@ -394,7 +394,7 @@ Tudo que brilha entre as novidades (flor-bulbo, flores brancas, flor da poça, b
 | Bloco | Conteúdo | Pronto quando | Modelo | Parada |
 | :--- | :--- | :--- | :--- | :--- |
 | A | **Decisões e referências.** Fechar com o autor o que os blocos seguintes precisam: referências da borboleta, quais plantas, poças brilhantes no vale, se os cogumelos gigantes já aparecem fechados como enfeite, se mobs do jogo nascem no bioma. Sons ficam para G e os outros bichos para F. Sem código | Decisões registradas na VISAO e aqui | Opus 5.5 High | O autor decide |
-| B | **Plantas e arte nova.** As quatro plantas, as poças (água sobre a terra e a flor rara), os seis cogumelos gigantes fechados na ponta das raízes, como decidido em A. Pelo kit, com pesquisa, e na geração das zonas. Também vasos, tesoura, cristais baixos, cobre, lápis-lazúli e a névoa embaixo da terra ([decisões](#decisões-do-bloco-b)) | O autor aprova cada textura e confere no jogo | Opus 5.5 High | Aprovar texturas; conferir no jogo |
+| B | **Plantas e arte nova.** As quatro plantas, as poças (água sobre a terra e a flor rara), os seis cogumelos gigantes fechados na ponta das raízes, como decidido em A. Pelo kit, com pesquisa, e na geração das zonas. Também vasos, tesoura, cristais baixos, solo azul com toque suave, lápis-lazúli, azaleias e a névoa embaixo da terra ([decisões](#decisões-do-bloco-b)) | O autor aprova cada textura e confere no jogo | Opus 5.5 High | Aprovar texturas; conferir no jogo |
 | D | **Arte da borboleta.** Pesquisa, referências do autor, modelo `.bbmodel`, textura base e camada de brilho, perfil de entidade e contrato de ossos no kit | O autor aprova modelo e textura | Opus 5.5 High | Aprovar modelo e textura antes de qualquer código |
 | E | **A borboleta no jogo.** Entidade, voo entre copas e cogumelos, bater de asas, brilho e halo recoloríveis. Poucas na floresta e várias em volta da coroa da árvore central, a qualquer hora, com limite por jogador. Um ponto de controle no voo para a etapa 5, sem o comportamento | Comparação com o conceito 2; `halometer` com os halos em movimento dá no máximo 1 ms; servidor dedicado sobe | Opus 5.5 **Extra High** | Conferir no jogo |
 | F | **Outros bichos, um de cada vez.** A fauna maior: animais, insetos, mobs e monstros, decididos ao começar o bloco. Cada um repete o ciclo de D e E: referências do autor, arte aprovada, depois o jogo | O autor aprova cada bicho no jogo | Arte: Opus 5.5 High. Entidade: High se seguir os padrões da borboleta, **Extra High** se trouxer o que ela não tem (andar no chão, atacar, fugir) | Aprovar a arte de cada bicho; conferir no jogo |
@@ -424,14 +424,16 @@ Fechadas com o autor em 2026-12-20 e 2026-12-21, olhando as pranchas e as captur
 | Texturas | Aprovadas e publicadas: flor-bulbo, tufo de flores brancas, flor roxa (paleta nova `flor`), folhagem azul e vitória-régia; chapéu e pé do cogumelo gigante (paleta nova `fungo`, simples como os blocos de cogumelo do jogo) |
 | Vitória-régia | Fica a primeira versão, de nervuras em raio e flor em estrela; a segunda, de folha acolchoada e flor irregular, não agradou mais. É **rara**: só 1 poça em 10 tem a flor, e ela deve ser difícil de achar |
 | Fundo das poças | **Só a terra do vale.** O lodo que brilhava, em manchas, parecia folhas caídas na água e saiu, com bloco e ficha |
-| Tufo de flores brancas | **Raro**, uma mancha a cada 6 trechos da floresta. Pode ganhar uma utilidade no futuro |
+| Tufo de flores brancas | **Raro e sempre sozinho**: um pé a cada 6 trechos da floresta, mais ou menos, e nunca dois a menos de 16 blocos. Pode ganhar uma utilidade no futuro |
 | Vasos | Flor-bulbo, tufo branco, flor roxa, folhagem azul e cogumelo azul vão no vaso do jogo. As que brilham continuam brilhando nele, com a mesma luz e o halo |
 | Tesoura | As plantas do bioma, a cortina das árvores e a vitória-régia **só soltam o item com tesoura**. Com a mão ou outra ferramenta, não soltam nada |
 | Cristal azul | O contorno de cada fase é o da ametista, de 3 a 7 px de altura: o jogador sobe nele andando, sem pular |
-| Cobre | Não aparece mais à mostra no vale, no paredão nem na borda. Continua enterrado e nas cavernas |
-| Lápis-lazúli | Mais comum no fundo do bioma, cerca de metade a mais que fora dele. À mostra, só no alto das cachoeiras, na zona 2, e raro: um veio de 2 a 4 blocos em cerca de 1 de cada 5 cachoeiras |
+| Solo azul | Quebrado, solta a **terra azul**, como o bloco de grama do jogo. O bloco inteiro só vem com **toque suave** |
+| Lápis-lazúli | Mais comum no fundo do bioma, cerca de metade a mais que fora dele. À mostra, só no alto das cachoeiras, na zona 2, e raro: um veio de 2 a 4 blocos em cerca de 1 de cada 5 cachoeiras. **Os outros minérios nascem como em qualquer floresta** |
+| Azaleias | Só na **zona 1**, com a mesma chance de qualquer bioma (medido: 6 árvores em 800 trechos com caverna exuberante, contra 7 fora do bioma). A azaleia do jogo nasce de uma caverna exuberante, então essas cavernas continuam existindo embaixo da zona 1, onde o mundo já as teria. Ficam a pelo menos 8 blocos da borda |
 | Embaixo da terra | Sem névoa nem esporos ([névoa](#6-névoa)) |
 | Sapo | No bloco F, o sapo do jogo entra no bioma, azulado: exceção à P5, pedida pelo autor. O que ele come fica para decidir lá |
+| Mobs do jogo | **Nas cavernas embaixo das três zonas, nascem como em qualquer floresta**, e nas cavernas exuberantes, como nas do jogo. **Na superfície, nenhum**, de dia ou de noite: nem phantom, patrulha, vendedor ambulante, reforço de zumbi ou cavalo-esqueleto de raio. Ovo, gaiola e comando funcionam em qualquer lugar. Um mob de fora ainda pode entrar andando. O `SurfaceSpawnsTest` confere |
 | Poças na geração | Entram depois dos minérios do jogo, que trocavam o fundo da água por magma |
 | Cogumelo gigante | Fica como está, fechado na ponta de cada raiz principal, até a forma ser revista ([adendo](#adendo-a-forma-do-cogumelo-gigante)). Onde a raiz termina antes do paredão, o cogumelo fica na ponta dela |
 
@@ -467,4 +469,4 @@ Propostos; podem ganhar itens nos blocos F e G. O bloco A ajustou o 4 e acrescen
    floresta comum.
 6. O vale é mais silencioso que a floresta, e todo som tem legenda.
 7. Servidor dedicado inicia sem erro, com as entidades sincronizadas.
-8. Nenhum mob do jogo nasce no bioma, nem na superfície nem no subsolo.
+8. Nenhum mob do jogo nasce na superfície do bioma, em nenhuma zona, e nas cavernas embaixo eles nascem normalmente.

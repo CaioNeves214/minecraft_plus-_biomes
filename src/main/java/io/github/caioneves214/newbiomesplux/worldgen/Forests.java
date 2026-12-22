@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -22,6 +24,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** The forests of one Overworld. Biomes, relief and structures all ask here, so they always agree. */
 public final class Forests {
+    /** An azalea grows at least this far from the brink of the cliff, so that none stands or hangs over it. */
+    private static final int AZALEA_FROM_BRINK = 8;
+
     private final ForestLocator locator;
     private final ForestShape shape;
     private final ForestBiomes biomes;
@@ -84,14 +89,25 @@ public final class Forests {
         return this.trees.computeIfAbsent(forest, key -> CentralTree.grow(key, this.shape));
     }
 
-    /** The biome of a 4x4x4 cell, or null outside the forests. */
-    @Nullable
-    public Holder<Biome> biomeAtQuart(int quartX, int quartZ) {
+    /**
+     * The biome of a 4x4x4 cell. The forest takes the whole column, down to the bedrock, but for the lush caves that the world
+     * has under zone 1: they stay where they are, so that azaleas are as likely there as anywhere.
+     *
+     * @param natural the biome the world has there without the forest, worked out only when it matters
+     */
+    public Holder<Biome> biomeAtQuart(int quartX, int quartY, int quartZ, Supplier<Holder<Biome>> natural) {
         int x = QuartPos.toBlock(quartX) + 2;
         int z = QuartPos.toBlock(quartZ) + 2;
         Forest forest = this.locator.near(x, z);
         ForestZone zone = forest == null ? null : this.shape.zoneAt(forest, x, z);
-        return zone == null ? null : this.biomes.of(zone);
+        if (zone == null) {
+            return natural.get();
+        }
+
+        boolean mayBeLush = zone == ForestZone.FOREST
+            && QuartPos.toBlock(quartY) < forest.rimY()
+            && this.shape.bentDistance(forest, x, z) >= ForestSizes.CLIFF_RADIUS + AZALEA_FROM_BRINK;
+        return mayBeLush && natural.get().is(Biomes.LUSH_CAVES) ? this.biomes.lushCaves() : this.biomes.of(zone);
     }
 
     /** The natural biomes of the world plus the forest's. The game asks on every chunk, so the answer is kept. */
