@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "newbiomesplux:forest_log"
+    "newbiomesplux:forest_log",
+    "newbiomesplux:giant_mushroom_cap",
+    "newbiomesplux:giant_mushroom_stem"
   ]
 }

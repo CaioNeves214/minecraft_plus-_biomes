@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  *
  * <p>The fog follows the share of each zone around the camera, so it thickens step by step on the way in and thins on the
  * way to the valley. On top of that it takes about a second to settle, for whoever arrives too fast: by teleport or with an
- * elytra.
+ * elytra. Under the ground there is no fog but the game's: see {@link Depths}.
  */
 final class ForestFog {
     /** Entering the forest, the fog thickens along twice this distance, in blocks. */
@@ -69,10 +69,15 @@ final class ForestFog {
 
     private void tick(ClientTickEvent.Post event) {
         ClientLevel level = Minecraft.getInstance().level;
-        float[] target = level == null ? outside() : shares(level, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        float[] target = level == null ? outside() : shares(level, eye);
         this.previous = this.current;
         boolean arrived = level != this.level;
+        // The night goes on down there: the player who climbs back to the surface comes out into it.
         LocalNight.tick(1.0F - target[0], arrived);
+        float deep = target[0] < 1.0F ? Depths.at(level, eye) : 0.0F;
+        Depths.update(deep);
+        target = clearDepths(target, deep);
         if (arrived) {
             // A new world, or a new dimension: no fog left over from the last one.
             this.level = level;
@@ -87,6 +92,16 @@ final class ForestFog {
 
         // The central tree glows faintly through the forest's fog and comes up as the fog opens toward the valley.
         HaloRenderer.setForestShare(this.current[FOREST + 1]);
+    }
+
+    /** Under the ground, each zone gives its share back to the world outside, whose fog is the game's. */
+    static float[] clearDepths(float[] shares, float deep) {
+        float[] clear = new float[shares.length];
+        clear[0] = Mth.lerp(deep, shares[0], 1.0F);
+        for (int i = 1; i < shares.length; i++) {
+            clear[i] = shares[i] * (1.0F - deep);
+        }
+        return clear;
     }
 
     private void setDistance(ViewportEvent.RenderFog event) {

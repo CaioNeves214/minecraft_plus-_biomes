@@ -30,6 +30,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
@@ -387,7 +388,7 @@ public class WorldgenTest {
 
     private static boolean isTree(BlockState state) {
         return state.is(ForestBlocks.FOREST_LOG.get()) || state.is(BlockTags.LEAVES) || state.is(ForestBlocks.GLOW_CURTAIN.get())
-            || state.is(ForestBlocks.CRYSTAL_CLUSTER.get());
+            || state.is(ForestBlocks.CRYSTAL_CLUSTER.get()) || state.is(ForestBlocks.GIANT_MUSHROOM_STEM.get()) || state.is(ForestBlocks.GIANT_MUSHROOM_CAP.get());
     }
 
     private static ChunkAccess carved(ServerLevel level, Map<ChunkPos, ChunkAccess> chunks, int x, int z) {
@@ -666,6 +667,239 @@ public class WorldgenTest {
             assertTrue(grass.get("FOREST") > ferns.get("FOREST"), "more ferns than grass");
             assertTrue(underLeaves > 20, "only " + underLeaves + " plants under the canopies");
         }
+    }
+
+    /**
+     * Stage 2, block B. The four new plants grow in their zones: the glowing bulbs and the purple flowers in the forest and
+     * the valley, the white tufts, rare, and the blue fronds only in the forest. The valley has shallow pools over its earth,
+     * whose water stays still, and a few of them, rarely, a glowing flower in the middle. A closed giant mushroom stands at
+     * the tip of each main root.
+     */
+    @Test
+    void newPlantsPoolsAndGiantMushroomsGrow() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forests forests = forestsOf(level);
+            Forest forest = nearestForest(forests);
+            Map<Block, String> names = Map.of(
+                ForestBlocks.GLOW_BULB.get(), "bulbs", ForestBlocks.WHITE_TUFT.get(), "tufts",
+                ForestBlocks.PURPLE_FLOWER.get(), "purple", ForestBlocks.BLUE_FROND.get(), "fronds"
+            );
+            Map<String, Integer> plants = new HashMap<>();
+            int lilies = 0;
+            Set<BlockPos> surface = new HashSet<>();
+            List<Waterfall> waterfalls = forests.centralTree(forest).waterfalls();
+
+            // Every chunk of the valley, and a band three chunks wide out to the edge of the forest.
+            ChunkPos centre = new ChunkPos(new BlockPos(forest.x(), 0, forest.z()));
+            int valleyChunks = ForestSizes.VALLEY_RADIUS / 16;
+            Set<ChunkPos> wanted = new HashSet<>();
+            for (int dx = -valleyChunks; dx <= valleyChunks; dx++) {
+                for (int dz = -valleyChunks; dz <= valleyChunks; dz++) {
+                    if (dx * dx + dz * dz <= valleyChunks * valleyChunks) {
+                        wanted.add(new ChunkPos(centre.x + dx, centre.z + dz));
+                    }
+                }
+            }
+            for (int dx = 0; dx <= ForestSizes.BORDER_MIN / 16; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    wanted.add(new ChunkPos(centre.x + dx, centre.z + dz));
+                }
+            }
+            for (ChunkPos at : wanted) {
+                ChunkAccess chunk = level.getChunk(at.x, at.z);
+                for (BlockPos pos : BlockPos.betweenClosed(
+                    at.getMinBlockX(), forest.valleyY() - 4, at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 8, at.getMaxBlockZ()
+                )) {
+                    BlockState state = chunk.getBlockState(pos);
+                    ForestZone zone = forests.shape().zoneAt(forest, pos.getX(), pos.getZ());
+                    String plant = names.get(state.getBlock());
+                    if (plant != null) {
+                        assertTrue(chunk.getBlockState(pos.below()).is(BlockTags.DIRT), () -> state + " not on the ground at " + pos);
+                        plants.merge(plant + " " + (zone == null ? "OUTSIDE" : zone.name()), 1, Integer::sum);
+                    }
+                    if (state.is(ForestBlocks.GLOW_LILY.get())) {
+                        lilies++;
+                        assertEquals(ForestZone.VALLEY, zone, "a flower outside the valley at " + pos);
+                        assertTrue(level.getFluidState(pos.below()).isSource(), "a flower on dry land at " + pos);
+                    }
+                    if (zone == ForestZone.VALLEY && state.is(Blocks.WATER) && !byWaterfall(waterfalls, forest, pos)) {
+                        // A pool: still water down to the earth, and no open side for the water to run out of.
+                        for (Direction side : Direction.Plane.HORIZONTAL) {
+                            BlockState next = chunk.getBlockState(pos.relative(side));
+                            assertTrue(next.is(Blocks.WATER) || next.isSolid() || !chunk.getPos().equals(new ChunkPos(pos.relative(side))),
+                                () -> "water can run out at " + pos + ": " + next);
+                        }
+                        BlockState under = chunk.getBlockState(pos.below());
+                        assertTrue(under.is(Blocks.WATER) || under.is(ForestBlocks.BLUE_DIRT.get()), () -> under + " under the water at " + pos);
+                        if (!chunk.getBlockState(pos.above()).is(Blocks.WATER)) {
+                            surface.add(pos.immutable());
+                        }
+                    }
+                }
+            }
+
+            // Pools: the pieces of water surface that touch.
+            int pools = 0;
+            Set<BlockPos> seen = new HashSet<>();
+            for (BlockPos start : surface) {
+                if (seen.add(start)) {
+                    pools++;
+                    Deque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+                    while (!queue.isEmpty()) {
+                        BlockPos at = queue.poll();
+                        for (Direction side : Direction.Plane.HORIZONTAL) {
+                            BlockPos next = at.relative(side);
+                            if (surface.contains(next) && seen.add(next)) {
+                                queue.add(next);
+                            }
+                        }
+                    }
+                }
+            }
+
+            System.out.println("New plants: " + plants + "; pools: " + pools + ", with a flower " + lilies);
+            for (String plant : List.of("bulbs", "purple")) {
+                assertTrue(plants.getOrDefault(plant + " FOREST", 0) > 0, "no " + plant + " in the forest: " + plants);
+                assertTrue(plants.getOrDefault(plant + " VALLEY", 0) > 0, "no " + plant + " in the valley: " + plants);
+            }
+            for (String plant : List.of("tufts", "fronds")) {
+                assertTrue(plants.getOrDefault(plant + " FOREST", 0) > 0, "no " + plant + " in the forest: " + plants);
+                assertEquals(0, plants.getOrDefault(plant + " VALLEY", 0), plant + " in the valley: " + plants);
+            }
+            assertTrue(pools >= 10, "only " + pools + " pools in the valley");
+            assertTrue(lilies >= 1 && lilies <= pools / 4, lilies + " flowers in " + pools + " pools: they should be rare, but there");
+            int tufts = plants.getOrDefault("tufts FOREST", 0);
+            assertTrue(tufts < plants.get("bulbs FOREST") / 3 && tufts < plants.get("fronds FOREST") / 3, "white tufts are not rare: " + plants);
+
+            List<GiantMushroom> mushrooms = forests.centralTree(forest).mushrooms();
+            System.out.println("Giant mushrooms: " + mushrooms);
+            assertEquals(ForestSizes.ROOTS, mushrooms.size(), "a giant mushroom at the tip of each main root");
+            for (GiantMushroom mushroom : mushrooms) {
+                int height = mushroom.stemHeight() + mushroom.capHeight();
+                assertTrue(height >= 5 && height <= 7, "between 5 and 7 blocks: " + mushroom);
+                BlockPos foot = new BlockPos(mushroom.x(), mushroom.groundY() + 1, mushroom.z());
+                // At the tip of a main root, which mostly ends at the foot of the wall.
+                double fromTip = forests.centralTree(forest).mainRoots().stream()
+                    .mapToDouble(root -> root.pointAt(root.length()).distanceTo(new Vec3(foot.getX() + 0.5, 0.0, foot.getZ() + 0.5)))
+                    .min().orElseThrow();
+                assertTrue(fromTip <= 18.0, "not at the tip of a root, " + fromTip + " blocks from it: " + mushroom);
+                assertTrue(forests.shape().bentDistance(forest, foot.getX(), foot.getZ()) < ForestSizes.WALL_INNER - 2.0, "in the wall: " + mushroom);
+                BlockPos beside = foot.offset(2, -1, 0);
+                assertTrue(level.getBlockState(beside).isSolid(), () -> "standing in the air at " + beside);
+                BlockPos top = new BlockPos(mushroom.x(), mushroom.top(), mushroom.z());
+                assertTrue(level.getBlockState(top).is(ForestBlocks.GIANT_MUSHROOM_CAP.get()), () -> "no cap at " + top);
+                long cap = BlockPos.betweenClosedStream(mushroom.box()).filter(pos -> level.getBlockState(pos).is(ForestBlocks.GIANT_MUSHROOM_CAP.get())).count();
+                assertTrue(cap >= 25, "a cap of " + cap + " blocks: " + mushroom);
+            }
+        }
+    }
+
+    /**
+     * Copper never shows in the open, in the valley, on the cliff or at the brink: it stays in the ground and in its caves.
+     * Lapis lazuli is more common deep under the forest, and in the open it only shows, rarely, atop a waterfall.
+     */
+    @Test
+    void copperStaysBuriedAndLapisIsRareInTheOpen() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forests forests = forestsOf(level);
+
+            // The veins of many forests, without generating them.
+            int waterfalls = 0;
+            int withLapis = 0;
+            Forest veined = null;
+            for (int x = -12; x < 12; x++) {
+                for (int z = -12; z < 12; z++) {
+                    Forest forest = forests.locator().inCell(x, z);
+                    if (forest == null) {
+                        continue;
+                    }
+                    for (Waterfall waterfall : forests.centralTree(forest).waterfalls()) {
+                        waterfalls++;
+                        withLapis += waterfall.lapis().isEmpty() ? 0 : 1;
+                        assertTrue(waterfall.lapis().size() <= 4, "a big vein: " + waterfall.lapis());
+                        for (BlockPos ore : waterfall.lapis()) {
+                            assertEquals(ForestZone.CLIFF, forests.shape().zoneAt(forest, ore.getX(), ore.getZ()), "only in zone 2: " + ore);
+                            assertTrue(ore.getY() >= forest.rimY() - 5, "only at the top: " + ore + ", brink at " + forest.rimY());
+                        }
+                        if (!waterfall.lapis().isEmpty() && (veined == null || forest.distanceTo(0, 0) < veined.distanceTo(0, 0))) {
+                            veined = forest;
+                        }
+                    }
+                }
+            }
+            double share = withLapis / (double)waterfalls;
+            System.out.printf("Ores: lapis atop %d of %d waterfalls%n", withLapis, waterfalls);
+            assertTrue(waterfalls > 60 && share > 0.1 && share < 0.4, withLapis + " of " + waterfalls);
+            assertNotNull(veined);
+
+            // One of those forests for real, out to a little past the brink.
+            Forest forest = veined;
+            Set<BlockPos> veins = new HashSet<>();
+            forests.centralTree(forest).waterfalls().forEach(waterfall -> veins.addAll(waterfall.lapis()));
+            int reach = ForestSizes.CLIFF_RADIUS + 20;
+            int copper = 0;
+            int lapis = 0;
+            int chunks = 0;
+            Set<BlockPos> shown = new HashSet<>();
+            for (int cx = forest.x() - reach >> 4; cx <= forest.x() + reach >> 4; cx++) {
+                for (int cz = forest.z() - reach >> 4; cz <= forest.z() + reach >> 4; cz++) {
+                    ChunkAccess chunk = level.getChunk(cx, cz);
+                    ChunkPos at = chunk.getPos();
+                    chunks++;
+                    for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), level.getMinBuildHeight(), at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 8, at.getMaxBlockZ())) {
+                        BlockState state = chunk.getBlockState(pos);
+                        boolean isCopper = state.is(BlockTags.COPPER_ORES);
+                        boolean isLapis = state.is(BlockTags.LAPIS_ORES);
+                        copper += isCopper ? 1 : 0;
+                        lapis += isLapis ? 1 : 0;
+                        if (!isCopper && !isLapis || pos.getY() < forest.valleyY() - ForestSizes.POOL_DEPTH - 2) {
+                            continue;
+                        }
+                        // Out in the open: the sky lights one of its sides. Ores show in caves, like in any cave.
+                        boolean open = false;
+                        for (Direction side : Direction.values()) {
+                            open |= level.getBrightness(LightLayer.SKY, pos.relative(side)) > 0;
+                        }
+                        if (open) {
+                            String where = state + " in the open at " + pos + ", " + (int)forests.shape().bentDistance(forest, pos.getX(), pos.getZ()) + " blocks from the centre, beside "
+                                + Direction.stream().map(side -> level.getBlockState(pos.relative(side))).toList();
+                            assertTrue(isLapis && veins.contains(pos), where);
+                            shown.add(pos.immutable());
+                        }
+                    }
+                }
+            }
+            for (BlockPos ore : veins) {
+                assertTrue(level.getBlockState(ore).is(Blocks.LAPIS_ORE), "no lapis at " + ore);
+            }
+            assertFalse(shown.isEmpty(), "the vein shows: " + veins);
+
+            // As many chunks of the world outside, for the measure.
+            int outside = 0;
+            int outsideCopper = 0;
+            int side = Mth.ceil(Math.sqrt(chunks));
+            ChunkPos away = new ChunkPos((forest.x() >> 4) + ForestSizes.BORDER_MAX / 16 + 4, forest.z() >> 4);
+            for (int i = 0; i < side * side && i < chunks; i++) {
+                ChunkAccess chunk = level.getChunk(away.x + i % side, away.z + i / side);
+                ChunkPos at = chunk.getPos();
+                for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), level.getMinBuildHeight(), at.getMinBlockZ(), at.getMaxBlockX(), forest.rimY() + 40, at.getMaxBlockZ())) {
+                    BlockState state = chunk.getBlockState(pos);
+                    outside += state.is(BlockTags.LAPIS_ORES) ? 1 : 0;
+                    outsideCopper += state.is(BlockTags.COPPER_ORES) ? 1 : 0;
+                }
+            }
+            System.out.printf("Ores: per chunk, lapis %.1f in the forest and %.1f outside, copper %.1f and %.1f; vein %s%n",
+                lapis / (double)chunks, outside / (double)chunks, copper / (double)chunks, outsideCopper / (double)chunks, veins);
+            assertTrue(lapis > 1.25 * outside && lapis < 2.5 * outside, "lapis: " + lapis + " in the forest, " + outside + " outside");
+            assertTrue(copper > 0, "no copper left");
+        }
+    }
+
+    /** The waterfall shapes this column: its pool, shore or brook. */
+    private static boolean byWaterfall(List<Waterfall> waterfalls, Forest forest, BlockPos pos) {
+        return waterfalls.stream().anyMatch(waterfall -> waterfall.columnAt(pos.getX(), pos.getZ(), forest.valleyY()) != null);
     }
 
     @Test

@@ -1,0 +1,33 @@
+id = "block/blue_frond"
+perfil = "planta"
+familia = "folhas"
+uso = "Folhagem azul crespa do chão da floresta: frondes que se abrem em leque, como samambaia azul e leque-do-mar, com as bordas crespas. A luz pega nas pontas e na borda de cima de cada lobo, e o pé fica escuro. Não brilha: é a sombra azul em volta das luzes"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/fern", "minecraft:block/horn_coral_fan", "minecraft:block/warped_roots"]
+
+[simbolos]
+a = "azul.1"
+b = "azul.2"
+c = "azul.3"
+d = "azul.4"
+e = "azul.5"
+
+[[quadro]]
+grade = """
+................
+.......e........
+......ede.......
+..e..dcdc..e.e..
+.ede.cdc..dedc..
+..dcd.cbcdcdc...
+.e.cdcbcbdcb.e..
+.dc.cbcbcbcb.dc.
+..cbcb.bcb.bcbc.
+.d.cbcbcbbcbc.d.
+dcd.bcbabcbabcdc
+.cbc.babab.bcbc.
+..bcb.abab.bcb..
+...bba.aa.abb...
+.....ba.aab.....
+......a.aa......
+"""

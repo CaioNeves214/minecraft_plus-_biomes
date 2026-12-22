@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "newbiomesplux:block/white_tuft",
+    "layer1": "newbiomesplux:block/white_tuft_glow"
+  }
+}

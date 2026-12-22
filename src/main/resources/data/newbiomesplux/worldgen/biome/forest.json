@@ -66,7 +66,8 @@
       "minecraft:ore_diamond_buried",
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
-      "minecraft:ore_copper",
+      "newbiomesplux:buried_copper",
+      "newbiomesplux:deep_lapis",
       "minecraft:underwater_magma"
     ],
     [],
@@ -78,7 +79,11 @@
       "newbiomesplux:forest_amethyst",
       "newbiomesplux:forest_crystals",
       "newbiomesplux:forest_grass",
-      "newbiomesplux:forest_ferns"
+      "newbiomesplux:forest_ferns",
+      "newbiomesplux:forest_glow_bulbs",
+      "newbiomesplux:forest_white_tufts",
+      "newbiomesplux:forest_purple_flowers",
+      "newbiomesplux:forest_blue_fronds"
     ]
   ]
 }

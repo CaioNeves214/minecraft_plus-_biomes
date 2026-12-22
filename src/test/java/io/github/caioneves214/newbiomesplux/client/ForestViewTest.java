@@ -1,6 +1,7 @@
 package io.github.caioneves214.newbiomesplux.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -61,6 +63,45 @@ class ForestViewTest {
             Map<ChunkPos, ChunkAccess> chunks = new HashMap<>();
             this.deepInTheForestTheFogHidesAMushroom(level, forests, forest, chunks, "seed " + seed);
             this.fromTheBrinkTheWholeTreeShows(level, forest, chunks, "seed " + seed);
+        }
+    }
+
+    /**
+     * Under the ground there is no forest fog: it is whole for whoever stands anywhere on the surface, down in the valley, in
+     * the waterfalls' bowls and inside the central tree too, and gone in the depths below.
+     */
+    @Test
+    void theDepthsAreClear() throws Exception {
+        try (WorldgenTestServer server = WorldgenTestServer.start(this.folder, WorldPresets.NORMAL, 1L)) {
+            ServerLevel level = server.overworld();
+            Forest forest = WorldgenTest.nearestForest(WorldgenTest.forestsOf(level));
+            int reach = ForestSizes.CLIFF_RADIUS + 24;
+            int places = 0;
+            for (int x = forest.x() - reach; x <= forest.x() + reach; x += 3) {
+                for (int z = forest.z() - reach; z <= forest.z() + reach; z += 3) {
+                    // The ground under the trees, or the floor of the tree's chamber.
+                    int y = forest.distanceTo(x, z) <= 2.0 ? forest.valleyY() + 1 : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
+                    while (!level.getBlockState(pos.below()).is(BlockTags.DIRT) && y > forest.valleyY()) {
+                        pos.setY(--y);
+                    }
+                    if (!level.getBlockState(pos).blocksMotion()) {
+                        assertEquals(0.0F, Depths.at(level, new Vec3(x + 0.5, y + 1.62, z + 0.5)), "on the surface at " + pos);
+                        places++;
+                    }
+                    // Below the foot of the trunk, too, which goes several blocks into the ground.
+                    int ground = Math.min(y, forest.rimY() + 1) - 8;
+                    if (forest.distanceTo(x, z) < ForestSizes.VALLEY_RADIUS - 16 || forest.distanceTo(x, z) > ForestSizes.CLIFF_RADIUS + 16) {
+                        assertEquals(1.0F, Depths.at(level, new Vec3(x + 0.5, ground - 20.0, z + 0.5)), "in the depths under " + pos);
+                    }
+                }
+            }
+            assertTrue(places > 5000, places + " places");
+
+            Vec3 below = new Vec3(forest.x() + 0.5, forest.valleyY() - 30.0, forest.z() + 0.5);
+            float[] shares = ForestFog.shares(level, below);
+            assertTrue(shares[0] < 0.01F, "under the forest");
+            assertNull(ForestFog.distances(ForestFog.clearDepths(shares, Depths.at(level, below)), 172.8F, 192.0F), "the game's own fog");
         }
     }
 

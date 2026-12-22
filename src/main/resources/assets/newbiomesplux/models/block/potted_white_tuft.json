@@ -1,0 +1,7 @@
+{
+  "parent": "newbiomesplux:block/glow_flower_pot_cross",
+  "textures": {
+    "plant": "newbiomesplux:block/white_tuft",
+    "glow": "newbiomesplux:block/white_tuft_glow"
+  }
+}

@@ -115,6 +115,7 @@ public final class CentralTree {
     private final List<double[]> exits;
     private final List<Eye> eyes;
     private final List<Waterfall> waterfalls;
+    private final List<GiantMushroom> mushrooms;
     private final SimplexNoise bumps;
     private final SimplexNoise tint;
     private final SimplexNoise threads;
@@ -131,6 +132,7 @@ public final class CentralTree {
         this.tips = List.copyOf(builder.tips);
         this.exits = List.copyOf(builder.exits);
         this.waterfalls = List.copyOf(builder.waterfalls);
+        this.mushrooms = List.copyOf(builder.mushrooms);
         this.bumps = builder.bumps;
         this.tint = builder.tint;
         this.threads = builder.threads;
@@ -160,6 +162,7 @@ public final class CentralTree {
         builder.trunk();
         builder.canopy();
         builder.roots();
+        builder.mushrooms();
         return new CentralTree(forest, seed, builder);
     }
 
@@ -170,6 +173,11 @@ public final class CentralTree {
     /** The six roots that reach the wall, in the order of {@link ForestShape#rootAngle}. */
     List<Root> mainRoots() {
         return this.mainRoots;
+    }
+
+    /** The giant mushrooms at the tips of the main roots, closed. */
+    List<GiantMushroom> mushrooms() {
+        return this.mushrooms;
     }
 
     /** Y of the top solid block of a column once the waterfalls have shaped it, from the ground the forest gives it. */
@@ -222,6 +230,17 @@ public final class CentralTree {
 
         for (Waterfall waterfall : this.waterfalls) {
             waterfall.decorate(chunk);
+        }
+
+        for (GiantMushroom mushroom : this.mushrooms) {
+            BoundingBox box = mushroom.box();
+            if (box.intersects(minX, minZ, maxX, maxZ)) {
+                for (int x = Math.max(minX, box.minX()); x <= Math.min(maxX, box.maxX()); x++) {
+                    for (int z = Math.max(minZ, box.minZ()); z <= Math.min(maxZ, box.maxZ()); z++) {
+                        mushroom.draw(chunk, x, z, pos);
+                    }
+                }
+            }
         }
 
         for (Eye eye : this.eyes) {
@@ -688,6 +707,7 @@ public final class CentralTree {
         private final List<Tube> tips = new ArrayList<>();
         private final List<double[]> exits = new ArrayList<>();
         private final List<Waterfall> waterfalls = new ArrayList<>();
+        private final List<GiantMushroom> mushrooms = new ArrayList<>();
         private final SimplexNoise bumps;
         private final SimplexNoise tint;
         private final SimplexNoise threads;
@@ -967,6 +987,56 @@ public final class CentralTree {
                 }
             }
             return covers;
+        }
+
+        /**
+         * A giant mushroom at the tip of each main root, where it goes under the floor at the foot of the wall: back along
+         * the root until the cap clears the wall, the waterfall's pool and the root's own lumps; the root lies flush
+         * with the floor or under it there. Drawn last, from the same
+         * random sequence, so the rest of the tree stays as it was.
+         */
+        void mushrooms() {
+            for (Root root : this.mainRoots) {
+                int stem = 2 + this.random.nextInt(2);
+                int cap = 3 + this.random.nextInt(2);
+                double radius = 2.2 + this.random.nextDouble() * 0.5;
+                // The best place first; then closer to a waterfall's pool; then out of a lump of the root itself, its stem
+                // through the wood. Always near the tip, at the foot of the wall.
+                for (int pass = 0; pass < 3; pass++) {
+                    GiantMushroom mushroom = this.mushroomOn(root, stem, cap, radius, pass >= 1 ? radius - 1.0 : radius + 2.0, pass < 2);
+                    if (mushroom != null) {
+                        this.mushrooms.add(mushroom);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /** Back along the root from its tip, the first place that clears the wall, the pools and, if asked, the lumps. */
+        @Nullable
+        private GiantMushroom mushroomOn(Root root, int stem, int cap, double radius, double poolMargin, boolean flush) {
+            for (double along = root.length(); along > root.length() - 18.0; along -= 0.5) {
+                Vec3 point = root.pointAt(along);
+                int x = Mth.floor(point.x);
+                int z = Mth.floor(point.z);
+                if (this.shape.bentDistance(this.forest, x, z) <= ForestSizes.WALL_INNER - radius - 2.0
+                    && this.waterfalls.stream().noneMatch(waterfall -> waterfall.nearPool(point.x, point.z, poolMargin) || waterfall.keepsRootsOut(x, z))
+                    && (!flush || root.top(along) <= 0.0 && root.top(Math.max(0.0, along - radius - 1.0)) <= 0.0)) {
+                    return new GiantMushroom(x, z, this.groundAt(x, z), stem, cap, radius);
+                }
+            }
+            return null;
+        }
+
+        /** Y of the top block of the valley floor at a column, once a waterfall has shaped it. */
+        private int groundAt(int x, int z) {
+            for (Waterfall waterfall : this.waterfalls) {
+                Waterfall.Column column = waterfall.columnAt(x, z, this.forest.valleyY());
+                if (column != null) {
+                    return column.ground();
+                }
+            }
+            return this.forest.valleyY();
         }
 
         private boolean canBranchAt(Vec3 point) {

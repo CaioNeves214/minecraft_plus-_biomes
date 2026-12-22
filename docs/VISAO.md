@@ -22,21 +22,24 @@ ficam em [ESBOCO.md](ESBOCO.md).
 | Liberdade | O mod **nunca proíbe** recurso do jogador; só torna o atalho mais difícil |
 | Baú vermelho | Depois de fechado e vermelho, **não abre e não quebra mais**. É a única exceção à regra de liberdade; antes disso, pode ser quebrado |
 | Estrutura da partida | Duas fases: **exploração furtiva** e depois **fuga** |
-| Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase |
+| Cristal azul | **Não é um cubo**: nasce no chão como a ametista, em **quatro fases** (pequeno, médio, grande e adulto), e brilha. Só a fase adulta é coletável; as outras quebram sem soltar nada. Faz o som da ametista. Aparece em qualquer fase. É baixo como a ametista: o jogador sobe nele andando, sem pular |
 | Ametista | A ametista do jogo aparece no chão do bioma, **rara**, em qualquer fase, até o aglomerado completo. Não brilha. **Não há bloco de ametista** no bioma, por isso o geodo de ametista não aparece |
 | Mobs do jogo | **Nenhum** nasce no bioma, nem na superfície nem no subsolo. Só os bichos do próprio mod (decidido em 2026-12-20) |
 
 ### Decisões da etapa 2
 
-Fechadas com o autor em 2026-12-20, no bloco A da etapa 2 ([PLANO.md](PLANO.md#plano-da-etapa-2-a-floresta-viva)).
+Fechadas com o autor em 2026-12-20 e 2026-12-21, nos blocos A e B da etapa 2 ([PLANO.md](PLANO.md#plano-da-etapa-2-a-floresta-viva)).
 
 | Tema | Decisão |
 | :--- | :--- |
-| Plantas novas | Quatro, todas vistas nos conceitos 2 e 3: **flor-bulbo ciano** (hastes finas com bulbos brilhantes na ponta; brilha; floresta e vale), **tufo de flores brancas** (florzinhas pequenas; brilho fraco; floresta), **flor roxa baixa** (rente ao chão; **não brilha**; floresta e vale) e **folhagem azul crespa** (em leque, como coral ou samambaia; não brilha; floresta) |
-| Poças brilhantes | Entram, no vale: água rasa com **fundo que brilha** e uma **flor flutuante brilhante** no centro, como nos conceitos 3 e 4 |
+| Plantas novas | Quatro, todas vistas nos conceitos 2 e 3: **flor-bulbo ciano** (hastes finas com bulbos brilhantes na ponta; brilha; floresta e vale), **tufo de flores brancas** (florzinhas pequenas; brilho fraco; floresta; **raro**), **flor roxa baixa** (rente ao chão; **não brilha**; floresta e vale) e **folhagem azul crespa** (em leque, como coral ou samambaia; não brilha; floresta) |
+| Poças | Entram, no vale: água rasa sobre a **terra do vale**. Uma **flor flutuante brilhante** no centro, como nos conceitos 3 e 4, mas **rara**: poucas poças a têm. O fundo que brilhava saiu no bloco B |
 | Cogumelos gigantes | Aparecem já na etapa 2, **fechados, como enfeite**: seis, um na ponta de cada raiz principal, no pé do paredão. **Médios, de 5 a 7 blocos**. **Não brilham** na ida; o brilho e o lançamento chegam na etapa 5, quando eles abrem |
-| Vaga-lume | Partícula azul, perto do chão, a qualquer hora do servidor. **A maioria pulsa** (nunca apaga, fica mais forte e mais fraca) e **alguns piscam** (acendem e apagam devagar). Vive em **grupinhos de 3 a 8** que vagueiam juntos e **se afastam devagar** quando o jogador chega perto. **Só na floresta** (zona 1) |
 | Borboleta | **Poucas na floresta** (zona 1) e **várias em volta da coroa da árvore central** (zona 3). O autor traz as referências no bloco D da etapa 2 |
+| Sapo | No bloco F, o **sapo do jogo, azulado**, vive no bioma e participa do ecossistema dele: exceção à regra de não usar mob do jogo, pedida pelo autor. O que ele come fica para decidir lá |
+| Vasos e tesoura | As plantas do bioma vão no **vaso** do jogo, e as que brilham continuam brilhando nele. Elas e a cortina das árvores **só soltam o item com tesoura**; com a mão, nada |
+| Minérios | **Cobre não aparece na superfície.** O **lápis-lazúli** é um pouco mais comum no fundo do bioma e, raramente, aparece no alto das cachoeiras, **só na zona 2** |
+| Embaixo da terra | **Sem névoa** e sem esporos: as cavernas do bioma são limpas como as do jogo |
 
 ## Referências
 
@@ -105,7 +108,7 @@ Exemplos dados pelo autor:
 
 - Anel externo. Mata fechada, com animais, insetos e cogumelos, tudo bioluminescente.
 - Névoa pesada, azul-escura, que dificulta a visão.
-- **O jogador enxerga luzes através da névoa**: cogumelos, folhas das árvores, borboletas batendo as asas e vaga-lumes azuis.
+- **O jogador enxerga luzes através da névoa**: cogumelos, folhas das árvores e borboletas batendo as asas.
 - A luz chega ofuscada pela névoa. De longe, não dá para saber se vem de um bicho, de uma borboleta ou de um cogumelo.
 - Os cogumelos soltam esporos: partículas azuis brilhando no ar por toda a floresta.
 
@@ -133,7 +136,7 @@ Exemplos dados pelo autor:
   cima. Embaixo dos arcos pendem as trepadeiras azuis que brilham, não raízes do jogo.
 - Na árvore há um **baú do tesouro**, protegido pelos fantasmas.
 - Visto no conceito: cristais, cogumelos e flores pelo vale.
-- **Poças brilhantes** pelo vale, com fundo que brilha e uma flor flutuante no centro (etapa 2).
+- **Poças** pelo vale, de água rasa sobre a terra; em poucas, uma flor flutuante que brilha (etapa 2).
 - **Cogumelos gigantes** fechados no pé do paredão, um na ponta de cada raiz principal (etapa 2). Na fuga, abrem e
   lançam o jogador (etapa 5).
 
@@ -184,9 +187,8 @@ Nenhum mob pode ser variação de um modelo que já existe no Minecraft.
 ### Vida da zona 1
 
 - Borboletas bioluminescentes, com modelo novo: poucas na floresta e várias em volta da coroa da árvore central.
-- Vaga-lumes azuis, como partícula, só na floresta, em grupinhos que se afastam do jogador.
 - Animais e outros insetos, ainda sem definição: são decididos um de cada vez, no bloco F da etapa 2.
-- Nenhum mob do jogo nasce no bioma.
+- Nenhum mob do jogo nasce no bioma, fora o sapo azulado do bloco F.
 
 ## O que não quero
 

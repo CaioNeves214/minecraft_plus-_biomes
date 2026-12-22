@@ -1,0 +1,7 @@
+[[excecao]]
+regra = "M06"
+motivo = "camada de brilho sobre a planta do vaso, na mesma geometria, como na cruz luminosa: o jogo desenha a segunda por cima sem piscar"
+
+[[excecao]]
+regra = "M05"
+motivo = "o vaso do jogo desenha a planta inteira a três quartos do tamanho, sobre a terra do vaso; este segue a mesma medida (flower_pot_cross)"

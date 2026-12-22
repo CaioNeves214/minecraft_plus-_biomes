@@ -24,19 +24,38 @@ record Glow(int color, float size, float height, boolean far) {
     /** The threads of light of the central tree, and the glints that rise from them. */
     static final Glow THREADS_BLUE = new Glow(GlowColors.THREADS_BLUE, 1.2F, 0.5F, true);
     static final Glow THREADS_PURPLE = new Glow(GlowColors.THREADS_PURPLE, 1.2F, 0.5F, true);
-    private static final Map<Block, Glow> BY_BLOCK = Map.of(
-        ForestBlocks.BLUE_MUSHROOM.get(), new Glow(0x57C3DE, 0.9F, 0.4F),
-        ForestBlocks.GLOW_CURTAIN.get(), new Glow(0x5FE5EB, 1.1F, 0.5F),
-        ForestBlocks.SMALL_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 0.6F, 0.25F),
-        ForestBlocks.MEDIUM_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 0.8F, 0.35F),
-        ForestBlocks.LARGE_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 1.0F, 0.45F),
-        ForestBlocks.CRYSTAL_CLUSTER.get(), new Glow(CRYSTAL, 1.3F, 0.6F),
-        ForestBlocks.GLOWING_BLUE_LEAVES.get(), THREADS_BLUE,
-        ForestBlocks.GLOWING_PURPLE_LEAVES.get(), THREADS_PURPLE
+    private static final Glow MUSHROOM = new Glow(0x57C3DE, 0.9F, 0.4F);
+    private static final Glow BULB = new Glow(0x57C3DE, 0.8F, 0.75F);
+    private static final Glow TUFT = new Glow(GlowColors.WHITE_TUFT, 0.6F, 0.55F);
+    private static final Map<Block, Glow> BY_BLOCK = Map.ofEntries(
+        entry(ForestBlocks.BLUE_MUSHROOM.get(), MUSHROOM),
+        entry(ForestBlocks.POTTED_BLUE_MUSHROOM.get(), MUSHROOM.potted()),
+        entry(ForestBlocks.GLOW_CURTAIN.get(), new Glow(0x5FE5EB, 1.1F, 0.5F)),
+        entry(ForestBlocks.SMALL_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 0.6F, 0.25F)),
+        entry(ForestBlocks.MEDIUM_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 0.8F, 0.35F)),
+        entry(ForestBlocks.LARGE_CRYSTAL_BUD.get(), new Glow(CRYSTAL, 1.0F, 0.45F)),
+        entry(ForestBlocks.CRYSTAL_CLUSTER.get(), new Glow(CRYSTAL, 1.3F, 0.6F)),
+        entry(ForestBlocks.GLOWING_BLUE_LEAVES.get(), THREADS_BLUE),
+        entry(ForestBlocks.GLOWING_PURPLE_LEAVES.get(), THREADS_PURPLE),
+        // The bulbs, high on their stems; the white flowers, faint; the pool flower, on the water.
+        entry(ForestBlocks.GLOW_BULB.get(), BULB),
+        entry(ForestBlocks.POTTED_GLOW_BULB.get(), BULB.potted()),
+        entry(ForestBlocks.WHITE_TUFT.get(), TUFT),
+        entry(ForestBlocks.POTTED_WHITE_TUFT.get(), TUFT.potted()),
+        entry(ForestBlocks.GLOW_LILY.get(), new Glow(0x5FE5EB, 1.2F, 0.05F))
     );
+
+    private static Map.Entry<Block, Glow> entry(Block block, Glow glow) {
+        return Map.entry(block, glow);
+    }
 
     Glow(int color, float size, float height) {
         this(color, size, height, false);
+    }
+
+    /** The same light on a plant in a pot, which the game draws at three quarters of its size, on top of the pot's earth. */
+    private Glow potted() {
+        return new Glow(this.color, 0.75F * this.size, 0.25F + 0.75F * this.height, this.far);
     }
 
     /** Null for the blocks without a halo. */

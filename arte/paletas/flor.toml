@@ -1,0 +1,6 @@
+resumo = "Flor roxa baixa do chão da floresta e do vale: pétalas violeta, que não brilham, e as folhinhas azuis escuras embaixo delas. O claro das pétalas fica no meio da escala (regra 20)"
+bioma = "floresta"
+
+[rampas]
+petala = ["#2A1552", "#3E1F74", "#552C96", "#6E3DB6", "#8956CF"]
+folha = ["#0B1A33", "#11284A", "#183A63", "#224C7A"]

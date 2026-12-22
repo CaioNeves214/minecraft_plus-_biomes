@@ -1,0 +1,37 @@
+id = "block/purple_flower"
+perfil = "planta"
+familia = "flor"
+uso = "Flor roxa baixa, rente ao chão da floresta e do vale: um tapete de florzinhas de cinco pétalas com o olho mais escuro, como o flox-rasteiro, sobre folhinhas azuis escuras. Não brilha: é a cor que aparece em volta das luzes"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/pink_petals", "minecraft:block/cornflower", "minecraft:block/allium"]
+
+[simbolos]
+1 = "petala.1"
+2 = "petala.2"
+3 = "petala.3"
+4 = "petala.4"
+5 = "petala.5"
+f = "folha.1"
+g = "folha.2"
+h = "folha.3"
+i = "folha.4"
+
+[[quadro]]
+grade = """
+................
+................
+................
+................
+................
+................
+................
+.......54.3.....
+.....3434..543..
+...54.h3.h434...
+..434hih54h3g...
+.3h3g43434ghhg43
+.igh323g3gf43323
+.h3gf2ff3f323g2h
+g212ffg212f2ff3g
+.g1f.ff.1f.ff212
+"""

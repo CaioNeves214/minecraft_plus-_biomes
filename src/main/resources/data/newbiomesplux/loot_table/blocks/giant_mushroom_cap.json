@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "newbiomesplux:blocks/giant_mushroom_cap",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "newbiomesplux:giant_mushroom_cap"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

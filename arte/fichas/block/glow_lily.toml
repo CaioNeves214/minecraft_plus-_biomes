@@ -1,0 +1,33 @@
+id = "block/glow_lily"
+perfil = "planta"
+familia = "folhas"
+uso = "Flor flutuante das poças do vale, vista de cima: a folha redonda da ninfeia, com o corte em V e as nervuras que saem do meio, clara do lado da luz e escura na borda oposta. Aqui só a folha (não brilha)"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/lily_pad", "minecraft:block/big_dripleaf_top", "minecraft:block/pink_petals"]
+
+[simbolos]
+a = "azul.1"
+b = "azul.2"
+c = "azul.3"
+d = "azul.4"
+e = "azul.5"
+
+[[quadro]]
+grade = """
+................
+......cccc......
+....cddddcc.....
+...cdeedcdd.....
+..cdddeccd......
+..deddcccc..dc..
+.cdeeccdd.cddcb.
+.cddccdccdcccca.
+.cdcccdccdcccba.
+.ccddccddccdcba.
+..cdcccccccbcb..
+..bcccdccdbbba..
+...bcddccccba...
+....bcccbbba....
+......baaa......
+................
+"""

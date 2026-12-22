@@ -1,6 +1,7 @@
 package io.github.caioneves214.newbiomesplux.client;
 
 import io.github.caioneves214.newbiomesplux.particle.ForestParticles;
+import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -67,11 +68,13 @@ final class SporeParticle extends TextureSheetParticle {
     }
 
     private record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        /** None in the caves under the forest: the spores come from its mushrooms, up on the surface. */
         @Override
+        @Nullable
         public Particle createParticle(
             SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
         ) {
-            return new SporeParticle(level, x, y, z, this.sprites);
+            return Depths.isDeep() ? null : new SporeParticle(level, x, y, z, this.sprites);
         }
     }
 }

@@ -66,18 +66,22 @@
       "minecraft:ore_diamond_buried",
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
-      "minecraft:ore_copper",
+      "newbiomesplux:buried_copper",
+      "newbiomesplux:deep_lapis",
       "minecraft:underwater_magma"
     ],
     [],
     [],
     [
+      "newbiomesplux:valley_pools",
       "minecraft:glow_lichen",
       "newbiomesplux:valley_blue_mushrooms",
       "newbiomesplux:valley_amethyst",
       "newbiomesplux:valley_crystals",
       "newbiomesplux:valley_grass",
-      "newbiomesplux:valley_ferns"
+      "newbiomesplux:valley_ferns",
+      "newbiomesplux:valley_glow_bulbs",
+      "newbiomesplux:valley_purple_flowers"
     ]
   ]
 }

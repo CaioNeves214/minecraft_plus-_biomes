@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "newbiomesplux:potted_blue_mushroom",
+    "newbiomesplux:potted_glow_bulb",
+    "newbiomesplux:potted_white_tuft",
+    "newbiomesplux:potted_purple_flower",
+    "newbiomesplux:potted_blue_frond"
+  ]
+}

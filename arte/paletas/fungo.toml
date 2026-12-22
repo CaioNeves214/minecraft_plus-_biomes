@@ -1,0 +1,7 @@
+resumo = "Cogumelos gigantes fechados no pé do paredão. Simples como os blocos de cogumelo do jogo: o chapéu em tons de azul muito próximos, com poucas manchas mais pálidas, como as zonas do cogumelo azul de verdade (Lactarius indigo); o pé cinza-lavanda, também de tons próximos. Não brilham; o claro fica no meio da escala (regra 20)"
+bioma = "floresta"
+
+[rampas]
+chapeu = ["#192C60", "#1E2F63", "#243267", "#2B356B"]
+mancha = ["#30487F", "#3D5089", "#4B5891"]
+pe = ["#433F5C", "#48425E", "#4E4561", "#544965"]

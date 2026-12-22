@@ -1,0 +1,35 @@
+id = "block/giant_mushroom_cap"
+perfil = "bloco"
+familia = "fungo"
+uso = "Chapéu dos cogumelos gigantes, fechado em volta do pé: simples como os blocos de cogumelo do jogo, uma pele azul de tons muito próximos, sem luz e sombra, com poucas manchas mais pálidas, como as zonas do cogumelo azul de verdade. Mistério: parece enfeite, escuro e calmo; na fuga, abre"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/red_mushroom_block", "minecraft:block/brown_mushroom_block", "minecraft:block/warped_wart_block"]
+
+[simbolos]
+1 = "chapeu.1"
+2 = "chapeu.2"
+3 = "chapeu.3"
+4 = "chapeu.4"
+a = "mancha.1"
+b = "mancha.2"
+c = "mancha.3"
+
+[[quadro]]
+grade = """
+3223232332233223
+2332aab223322332
+323abcba32323323
+2232bbba22332232
+3323aa2332312332
+2332232233232322
+3223322332223ab3
+1232332223233bca
+2323223232322ab2
+3232312332323323
+2333223a23232232
+323223abb2322332
+2232233ab3323223
+3323232232233232
+2232322333232213
+3223233223322332
+"""

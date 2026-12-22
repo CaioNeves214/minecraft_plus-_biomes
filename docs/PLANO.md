@@ -31,7 +31,7 @@ Sem mobs, baú, fuga nem itens próprios. A visão está em [VISAO.md](VISAO.md)
 cachoeiras, céu, névoa, halos e esporos. Nas três zonas, a grama baixa e a samambaia do jogo, de 1 bloco, tingidas de
 azul pela cor do bioma: a grama na densidade da planície, a samambaia mais rara. Nenhuma planta de 2 blocos.
 
-**Fica fora:** mobs, vaga-lumes, baú e loot, grito e fase vermelha, cogumelos que lançam, outras plantas, pedra
+**Fica fora:** mobs, baú e loot, grito e fase vermelha, cogumelos que lançam, outras plantas, pedra
 própria no paredão (usa pedra e musgo do jogo), sons e integração com o mod de stealth.
 
 ### Blocos novos
@@ -194,6 +194,8 @@ sozinho, em qualquer ordem, e **as três zonas sempre saem completas**.
   começa a abrir uns 36 blocos antes da borda e chega aberta nela, para o fundo e a árvore já aparecerem e o buraco não
   parecer sem fundo. Entre o paredão e o vale, a passagem leva 16 blocos. Depois de um teletransporte, leva cerca de um
   segundo e meio para assentar.
+- **Embaixo da terra não há névoa.** Ela começa a sumir com 4 blocos de chão acima do jogador e some de vez com 12, onde
+  começam as cavernas: ali valem a névoa e a distância de visão do jogo, e não há esporos.
 - A distância de visão do jogador limita tudo: ver a árvore inteira da borda exige 10 chunks (medido no bloco F).
 
 ### 7. Noite local
@@ -328,9 +330,11 @@ Se uma tarefa em High falhar duas vezes no "Pronto quando", passar para Extra Hi
 
 # Plano da etapa 2: a floresta viva
 
-A etapa 2 do [ESBOCO.md](ESBOCO.md): mais plantas, vaga-lumes, borboletas, outros bichos e sons. Está dividida em
-blocos de execução, cada um com modelo e nível de raciocínio, aprovados com o autor em 2026-12-20. **O bloco A está
-concluído** ([decisões](#decisões-do-bloco-a)); o próximo é o B.
+A etapa 2 do [ESBOCO.md](ESBOCO.md): mais plantas, borboletas, outros bichos e sons. Está dividida em
+blocos de execução, cada um com modelo e nível de raciocínio, aprovados com o autor em 2026-12-20. **Os blocos A e B
+estão concluídos** ([decisões do A](#decisões-do-bloco-a), [do B](#decisões-do-bloco-b)); o B deixou um
+[adendo aberto](#adendo-a-forma-do-cogumelo-gigante), a forma do cogumelo gigante. O próximo é o D:
+não há bloco C, porque o que ele faria saiu do projeto, e as letras dos outros não mudaram.
 
 **Objetivo:** entrar na floresta e vê-la viva: luzes que se movem na névoa e que de longe podem ser bicho, borboleta ou
 cogumelo, plantas novas no chão e sons próprios. Sem fantasma, baú nem fuga.
@@ -343,12 +347,12 @@ As quatro da etapa 1 (P1 a P4) continuam valendo.
 | :--- | :--- | :--- |
 | P5 | Todo mob passa por uma parada antes de existir: o autor traz as referências e aprova modelo e textura. Nenhum é variação de um mob do jogo | Contraria a VISAO |
 | P6 | A borboleta vem primeiro. Os outros bichos vêm depois, um de cada vez, decididos ao começar o bloco F | Mudam a ordem e o conteúdo dos blocos E e F |
-| P7 | Toda luz nova (planta, vaga-lume, borboleta, bicho) tem a camada de brilho recolorível, como os blocos da etapa 1 | A fase vermelha da etapa 5 teria de refazer cada uma |
+| P7 | Toda luz nova (planta, borboleta, bicho) tem a camada de brilho recolorível, como os blocos da etapa 1 | A fase vermelha da etapa 5 teria de refazer cada uma |
 
 ## O que entra e o que fica fora
 
-**Entra:** plantas novas, vaga-lumes, borboletas, outros bichos (uma fauna um pouco maior, pedida pelo autor) e sons.
-O que entra de plantas, vaga-lumes e borboletas foi decidido no bloco A; os outros bichos são decididos no F e os sons, no G.
+**Entra:** plantas novas, borboletas, outros bichos (uma fauna um pouco maior, pedida pelo autor) e sons.
+O que entra de plantas e borboletas foi decidido no bloco A; os outros bichos são decididos no F e os sons, no G.
 
 **Fica fora:** o fantasma e o grunhido (etapa 3), câmara e baú (etapa 4), a fase vermelha, os cogumelos que lançam e o
 voo das borboletas rumo à saída (etapa 5). A etapa 2 só deixa pronto o que a 5 vai usar: cor recolorível e um ponto de
@@ -356,9 +360,9 @@ controle no voo da borboleta.
 
 ## O que a etapa exige
 
-- **Luz que se move.** Os brilhos da copa (`Glints`) já se movem e levam halo; vaga-lumes e borboletas partem deles. O
+- **Luz que se move.** Os brilhos da copa (`Glints`) já se movem e levam halo; as borboletas partem deles. O
   novo é a quantidade, dentro da névoa da floresta, sem passar de 1 ms por quadro (critério 8 da etapa 1).
-- **O servidor segue de dia.** A noite da floresta é só visual (P1). Bicho e vaga-lume não podem depender da hora nem da
+- **O servidor segue de dia.** A noite da floresta é só visual (P1). Os bichos não podem depender da hora nem da
   luz do servidor para aparecer, ou somem ao meio-dia.
 - **Primeira entidade do mod.** Os três biomas ainda têm a lista de criaturas vazia. O que a borboleta definir (brilho
   na entidade, troca de cor, animação, nascimento) os outros bichos e o fantasma da etapa 3 reaproveitam.
@@ -377,24 +381,22 @@ Fechadas com o autor em 2026-12-20 e registradas também na [VISAO](VISAO.md#dec
 | Tema | Decisão | Bloco |
 | :--- | :--- | :--- |
 | Plantas | Quatro, dos conceitos 2 e 3: flor-bulbo ciano (brilha; floresta e vale), tufo de flores brancas (brilho fraco; floresta), flor roxa baixa (não brilha; floresta e vale) e folhagem azul crespa (não brilha; floresta) | B |
-| Poças | No vale: água rasa com fundo que brilha e flor flutuante brilhante no centro. Dois blocos novos | B |
+| Poças | No vale: água rasa com fundo que brilha e flor flutuante brilhante no centro. Dois blocos novos. **Mudou no bloco B:** o fundo é a terra do vale, e a flor é rara | B |
 | Cogumelos gigantes | Seis, fechados, um na ponta de cada raiz principal, no pé do paredão. De 5 a 7 blocos. Não brilham; a etapa 5 os abre e acrescenta brilho e lançamento | B |
 | Mobs do jogo | Nenhum nasce no bioma, nem no subsolo. A lista de criaturas só recebe os bichos do mod | E, F |
-| Vaga-lume | Partícula azul, perto do chão, a qualquer hora. A maioria pulsa e alguns piscam. Grupinhos de 3 a 8 que vagueiam juntos e se afastam devagar do jogador. Só na floresta | B (textura), C |
 | Borboleta | Poucas na floresta e várias em volta da coroa da árvore central | D, E |
 | Referências da borboleta | O autor traz no começo do bloco D, que não começa sem elas | D |
 
-Tudo que brilha entre as novidades (flor-bulbo, flores brancas, fundo e flor da poça, vaga-lume, borboleta) segue a P7.
+Tudo que brilha entre as novidades (flor-bulbo, flores brancas, flor da poça, borboleta) segue a P7.
 
 ## Blocos
 
 | Bloco | Conteúdo | Pronto quando | Modelo | Parada |
 | :--- | :--- | :--- | :--- | :--- |
-| A | **Decisões e referências.** Fechar com o autor o que os blocos seguintes precisam: referências da borboleta, quais plantas, poças brilhantes no vale, se os cogumelos gigantes já aparecem fechados como enfeite, se mobs do jogo nascem no bioma, como é o vaga-lume. Sons ficam para G e os outros bichos para F. Sem código | Decisões registradas na VISAO e aqui | Opus 5.5 High | O autor decide |
-| B | **Plantas e arte nova.** As quatro plantas, as poças (fundo e flor), os seis cogumelos gigantes fechados na ponta das raízes e a textura do vaga-lume, como decidido em A. Pelo kit, com pesquisa, e na geração das zonas | O autor aprova cada textura e confere no jogo | Opus 5.5 High | Aprovar texturas; conferir no jogo |
-| C | **Vaga-lumes e luz em movimento.** Partícula com halo que se move e fica vermelho, a partir dos brilhos da copa. Perto do chão, só na floresta, a qualquer hora do servidor. A maioria pulsa e alguns piscam; andam em grupinhos de 3 a 8 que se afastam devagar do jogador | Visíveis através da névoa no jogo; `halometer` com o limite cheio dá no máximo 1 ms | Opus 5.5 **Extra High** | Conferir no jogo; medir |
+| A | **Decisões e referências.** Fechar com o autor o que os blocos seguintes precisam: referências da borboleta, quais plantas, poças brilhantes no vale, se os cogumelos gigantes já aparecem fechados como enfeite, se mobs do jogo nascem no bioma. Sons ficam para G e os outros bichos para F. Sem código | Decisões registradas na VISAO e aqui | Opus 5.5 High | O autor decide |
+| B | **Plantas e arte nova.** As quatro plantas, as poças (água sobre a terra e a flor rara), os seis cogumelos gigantes fechados na ponta das raízes, como decidido em A. Pelo kit, com pesquisa, e na geração das zonas. Também vasos, tesoura, cristais baixos, cobre, lápis-lazúli e a névoa embaixo da terra ([decisões](#decisões-do-bloco-b)) | O autor aprova cada textura e confere no jogo | Opus 5.5 High | Aprovar texturas; conferir no jogo |
 | D | **Arte da borboleta.** Pesquisa, referências do autor, modelo `.bbmodel`, textura base e camada de brilho, perfil de entidade e contrato de ossos no kit | O autor aprova modelo e textura | Opus 5.5 High | Aprovar modelo e textura antes de qualquer código |
-| E | **A borboleta no jogo.** Entidade, voo entre copas e cogumelos, bater de asas, brilho e halo recoloríveis. Poucas na floresta e várias em volta da coroa da árvore central, a qualquer hora, com limite por jogador. Um ponto de controle no voo para a etapa 5, sem o comportamento | Comparação com o conceito 2; servidor dedicado sobe | Opus 5.5 **Extra High** | Conferir no jogo |
+| E | **A borboleta no jogo.** Entidade, voo entre copas e cogumelos, bater de asas, brilho e halo recoloríveis. Poucas na floresta e várias em volta da coroa da árvore central, a qualquer hora, com limite por jogador. Um ponto de controle no voo para a etapa 5, sem o comportamento | Comparação com o conceito 2; `halometer` com os halos em movimento dá no máximo 1 ms; servidor dedicado sobe | Opus 5.5 **Extra High** | Conferir no jogo |
 | F | **Outros bichos, um de cada vez.** A fauna maior: animais, insetos, mobs e monstros, decididos ao começar o bloco. Cada um repete o ciclo de D e E: referências do autor, arte aprovada, depois o jogo | O autor aprova cada bicho no jogo | Arte: Opus 5.5 High. Entidade: High se seguir os padrões da borboleta, **Extra High** se trouxer o que ela não tem (andar no chão, atacar, fugir) | Aprovar a arte de cada bicho; conferir no jogo |
 | G | **Sons.** Origem e processo decididos ao começar o bloco. Som de fundo por zona, com a floresta mais cheia e o vale mais quieto, sons esporádicos, sons dos bichos e dos blocos novos, legendas | O autor ouve e aprova no jogo | Opus 5.5 High | Ouvir e aprovar |
 | H | **Ajuste fino e medição.** Densidades, limites de população e os critérios abaixo | Todos os critérios | Opus 5.5 High | Critérios de aceitação |
@@ -404,28 +406,63 @@ Se um bloco em High falhar duas vezes no "Pronto quando", passar para Extra High
 ### Por que esta ordem e estes níveis
 
 - **A primeiro:** mob, planta e textura dependem das respostas do autor, e nenhum mob nasce sem parada (P5).
-- **B antes de C:** o autor vê a arte nova antes do risco técnico. B inclui a textura do vaga-lume, então C já começa
-  com ela aprovada.
-- **C em Extra High:** é o maior risco técnico da etapa, como os halos na etapa 1: muitas luzes em movimento na névoa,
-  dentro do limite de 1 ms.
+- **B antes de D e E:** o autor vê a arte nova antes do risco técnico.
 - **D antes de E:** a arte da borboleta é aprovada antes de ela existir no jogo. D é arte e aprovação, por isso High.
-- **E em Extra High:** é a primeira entidade. Um padrão errado aqui passa para todos os bichos de F e para o fantasma da
+- **E em Extra High:** é a primeira entidade, e a primeira luz que se move dentro da névoa, no limite de 1 ms. Um padrão errado aqui passa para todos os bichos de F e para o fantasma da
   etapa 3.
 - **F depois da borboleta:** cada bicho reaproveita o que ela definiu e vem um de cada vez, decidido com o autor.
 - **G perto do fim:** os sons dependem do que já existe (bichos, plantas, zonas). O vale quieto prepara o grunhido da
   etapa 3 e o silêncio da virada da etapa 5.
 - **H por último:** medir e corrigir, como o bloco F da etapa 1.
 
+## Decisões do bloco B
+
+Fechadas com o autor em 2026-12-20 e 2026-12-21, olhando as pranchas e as capturas do jogo.
+
+| Tema | Decisão |
+| :--- | :--- |
+| Texturas | Aprovadas e publicadas: flor-bulbo, tufo de flores brancas, flor roxa (paleta nova `flor`), folhagem azul e vitória-régia; chapéu e pé do cogumelo gigante (paleta nova `fungo`, simples como os blocos de cogumelo do jogo) |
+| Vitória-régia | Fica a primeira versão, de nervuras em raio e flor em estrela; a segunda, de folha acolchoada e flor irregular, não agradou mais. É **rara**: só 1 poça em 10 tem a flor, e ela deve ser difícil de achar |
+| Fundo das poças | **Só a terra do vale.** O lodo que brilhava, em manchas, parecia folhas caídas na água e saiu, com bloco e ficha |
+| Tufo de flores brancas | **Raro**, uma mancha a cada 6 trechos da floresta. Pode ganhar uma utilidade no futuro |
+| Vasos | Flor-bulbo, tufo branco, flor roxa, folhagem azul e cogumelo azul vão no vaso do jogo. As que brilham continuam brilhando nele, com a mesma luz e o halo |
+| Tesoura | As plantas do bioma, a cortina das árvores e a vitória-régia **só soltam o item com tesoura**. Com a mão ou outra ferramenta, não soltam nada |
+| Cristal azul | O contorno de cada fase é o da ametista, de 3 a 7 px de altura: o jogador sobe nele andando, sem pular |
+| Cobre | Não aparece mais à mostra no vale, no paredão nem na borda. Continua enterrado e nas cavernas |
+| Lápis-lazúli | Mais comum no fundo do bioma, cerca de metade a mais que fora dele. À mostra, só no alto das cachoeiras, na zona 2, e raro: um veio de 2 a 4 blocos em cerca de 1 de cada 5 cachoeiras |
+| Embaixo da terra | Sem névoa nem esporos ([névoa](#6-névoa)) |
+| Sapo | No bloco F, o sapo do jogo entra no bioma, azulado: exceção à P5, pedida pelo autor. O que ele come fica para decidir lá |
+| Poças na geração | Entram depois dos minérios do jogo, que trocavam o fundo da água por magma |
+| Cogumelo gigante | Fica como está, fechado na ponta de cada raiz principal, até a forma ser revista ([adendo](#adendo-a-forma-do-cogumelo-gigante)). Onde a raiz termina antes do paredão, o cogumelo fica na ponta dela |
+
+### Adendo: a forma do cogumelo gigante
+
+Hoje é um ovo fechado de 5 a 7 blocos sobre um pé fino, na ponta de cada raiz. O autor não viu como ele abriria de
+forma convincente nem como o jogador subiria nele para pular de volta à zona 2, a 24 blocos acima. Três caminhos, para
+retomar depois:
+
+1. **Estrela-da-terra** (recomendado): o fungo *Geastrum* nasce como uma bola fechada no chão e, ao abrir, a casca se
+   racha em pontas que se deitam em volta, como uma flor. Fechado, é um domo baixo de uns 5×5 e 2 ou 3 de altura. Na
+   fuga, abre em 3 ou 4 etapas, em uns 2 segundos, com som e esporos, e o miolo acende azul; quem pisa no miolo sai
+   lançado para cima e na direção do paredão, numa nuvem de esporos. O fungo *Pilobolus*, que dispara a cápsula de
+   esporos, é o parente real do lançamento.
+2. **Flor azul gigante**, ideia do autor: um botão fechado de 3 ou 4 blocos que abre as pétalas no chão; o miolo vira o
+   trampolim.
+3. **Cogumelo-mola baixo:** chapéu largo e achatado rente ao chão, que na fuga sobe e vira uma superfície elástica,
+   como um bloco de slime muito forte. Mais simples, menos convincente ao abrir.
+
+Em todos, abrir é trocar os blocos em etapas, como o jogo faz com o que cresce.
+
 ## Critérios de aceitação
 
 Propostos; podem ganhar itens nos blocos F e G. O bloco A ajustou o 4 e acrescentou o 8.
 
-1. Na floresta, de 30 blocos ou mais, borboleta, vaga-lume e cogumelo viram o mesmo brilho difuso, e só de perto dá
-   para saber o que é.
-2. Ligar os halos custa no máximo 1 ms por quadro, com borboletas, vaga-lumes e o limite cheio.
+1. Na floresta, de 30 blocos ou mais, borboleta e cogumelo viram o mesmo brilho difuso, e só de perto dá para saber o
+   que é.
+2. Ligar os halos custa no máximo 1 ms por quadro, com borboletas e o limite cheio.
 3. Toda luz nova fica vermelha pela `GlowColors`, e um teste faz a troca.
-4. Ao meio-dia do servidor, vaga-lumes aparecem na floresta, e borboletas na floresta e em volta da coroa da árvore
-   central. Vaga-lumes nunca aparecem fora da floresta, nem borboletas fora do bioma.
+4. Ao meio-dia do servidor, borboletas aparecem na floresta e em volta da coroa da árvore central, e nunca fora do
+   bioma.
 5. O `FreedomTest` cobre os blocos novos, e gerar a floresta continua levando no máximo 25% mais tempo que gerar uma
    floresta comum.
 6. O vale é mais silencioso que a floresta, e todo som tem legenda.

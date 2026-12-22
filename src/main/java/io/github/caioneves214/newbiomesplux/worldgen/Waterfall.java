@@ -3,7 +3,9 @@ package io.github.caioneves214.newbiomesplux.worldgen;
 import io.github.caioneves214.newbiomesplux.block.ForestBlocks;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
  *       grow around it, and sea pickles light the bottom of the pool.</li>
  *   <li>Up at the brink, by the trees, there is only the blue of the forest and grey stone: blue soil and its earth,
  *       ferns and grass, gravel in the brook.</li>
+ *   <li>Now and then a small vein of lapis lazuli shows on the crown of the rock beside the brink: only up there, on the
+ *       edge of the cliff, never down in the valley.</li>
  * </ul>
  *
  * <p>The water is laid out as the game itself would leave it, so it shows from afar and never spreads: each still
@@ -85,6 +89,12 @@ public final class Waterfall {
     private static final BlockState FALLING = Fluids.FLOWING_WATER.getFlowing(8, true).createLegacyBlock();
     /** Water spilling over an edge, fed by the still water behind it. */
     private static final BlockState SPILL = Fluids.FLOWING_WATER.getFlowing(7, false).createLegacyBlock();
+
+    /** One waterfall in this many has lapis lazuli at the top, a vein of at most this many blocks. */
+    private static final int LAPIS_ONE_IN = 4;
+    private static final int LAPIS_BLOCKS = 4;
+    /** Its random sequence is its own, so that the rest of the waterfall stays as it was. */
+    private static final long LAPIS_SALT = 0x1A9151A2L;
 
     /** What the waterfall makes of a column. */
     public enum Part {
@@ -163,6 +173,8 @@ public final class Waterfall {
     private final int outflowSide;
     private final SimplexNoise shoreNoise;
     private final List<Boulder> boulders;
+    /** The lapis lazuli in the crown of the rock. Mostly empty. */
+    private final Set<BlockPos> lapis;
 
     Waterfall(int x, int z, Direction outwards, int floorY, int rimY, long seed, Forest forest, ForestShape shape) {
         this.x = x;
@@ -238,6 +250,12 @@ public final class Waterfall {
 
         this.shoreNoise = new SimplexNoise(random);
         this.boulders = this.placeBoulders(random);
+        this.lapis = this.placeLapis(new LegacyRandomSource(seed ^ LAPIS_SALT), forest, shape);
+    }
+
+    /** The lapis lazuli that shows on the rock at the top, in few waterfalls. */
+    Set<BlockPos> lapis() {
+        return this.lapis;
     }
 
     /** Places the waterfall behind the place where the line of a root meets the wall. */
@@ -415,6 +433,11 @@ public final class Waterfall {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (Boulder boulder : this.boulders) {
             this.drawBoulder(chunk, boulder, pos);
+        }
+        for (BlockPos ore : this.lapis) {
+            if (chunkPos.equals(new ChunkPos(ore))) {
+                chunk.setBlockState(ore, Blocks.LAPIS_ORE.defaultBlockState(), false);
+            }
         }
 
         for (int x = minX; x < minX + 16; x++) {
@@ -701,6 +724,46 @@ public final class Waterfall {
             case 1 -> roll < 0.5F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
             default -> roll < 0.7F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.STONE.defaultBlockState();
         };
+    }
+
+    /**
+     * A vein in the crown of the rock on either side of the falls, on the edge of the cliff (zone 2): it starts at a top
+     * block with open air over it and goes on through its neighbours, on the crown or just under it.
+     */
+    private Set<BlockPos> placeLapis(RandomSource random, Forest forest, ForestShape shape) {
+        if (random.nextInt(LAPIS_ONE_IN) != 0) {
+            return Set.of();
+        }
+
+        List<BlockPos> crowns = new ArrayList<>();
+        for (int s = -FLANK; s <= FLANK; s++) {
+            for (int a = -REACH; a <= 0; a++) {
+                if (this.partAt(a, s) != Part.ROCK) {
+                    continue;
+                }
+                BlockPos top = new BlockPos((int)this.worldX(a, s), this.rimY - this.crumble(a, s), (int)this.worldZ(a, s));
+                if (shape.zoneAt(forest, top.getX(), top.getZ()) == ForestZone.CLIFF
+                    && this.boulders.stream().noneMatch(boulder -> this.inBoulder(boulder, top.getX(), top.getY() + 1, top.getZ()))) {
+                    crowns.add(top);
+                }
+            }
+        }
+        if (crowns.isEmpty()) {
+            return Set.of();
+        }
+
+        Set<BlockPos> vein = new LinkedHashSet<>();
+        BlockPos at = crowns.get(random.nextInt(crowns.size()));
+        vein.add(at);
+        int wanted = 2 + random.nextInt(LAPIS_BLOCKS - 1);
+        for (int attempt = 0; attempt < 20 && vein.size() < wanted; attempt++) {
+            BlockPos next = at.relative(Direction.getRandom(random));
+            if (crowns.contains(next) || crowns.contains(next.above())) {
+                vein.add(next);
+                at = next;
+            }
+        }
+        return Set.copyOf(vein);
     }
 
     // Decoration

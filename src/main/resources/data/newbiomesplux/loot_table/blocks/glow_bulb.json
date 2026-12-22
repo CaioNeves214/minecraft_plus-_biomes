@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "newbiomesplux:blocks/glow_bulb",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "newbiomesplux:glow_bulb"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "items": "minecraft:shears"
+          }
+        }
+      ]
+    }
+  ]
+}

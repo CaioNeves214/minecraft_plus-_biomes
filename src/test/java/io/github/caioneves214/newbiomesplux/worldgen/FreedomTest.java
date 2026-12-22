@@ -99,6 +99,18 @@ class FreedomTest {
         like.put(ForestBlocks.MEDIUM_CRYSTAL_BUD.get(), Blocks.MEDIUM_AMETHYST_BUD);
         like.put(ForestBlocks.LARGE_CRYSTAL_BUD.get(), Blocks.LARGE_AMETHYST_BUD);
         like.put(ForestBlocks.CRYSTAL_CLUSTER.get(), Blocks.AMETHYST_CLUSTER);
+        like.put(ForestBlocks.GLOW_BULB.get(), Blocks.ALLIUM);
+        like.put(ForestBlocks.WHITE_TUFT.get(), Blocks.AZURE_BLUET);
+        like.put(ForestBlocks.PURPLE_FLOWER.get(), Blocks.CORNFLOWER);
+        like.put(ForestBlocks.BLUE_FROND.get(), Blocks.FERN);
+        like.put(ForestBlocks.GLOW_LILY.get(), Blocks.LILY_PAD);
+        like.put(ForestBlocks.POTTED_BLUE_MUSHROOM.get(), Blocks.POTTED_BROWN_MUSHROOM);
+        like.put(ForestBlocks.POTTED_GLOW_BULB.get(), Blocks.POTTED_ALLIUM);
+        like.put(ForestBlocks.POTTED_WHITE_TUFT.get(), Blocks.POTTED_AZURE_BLUET);
+        like.put(ForestBlocks.POTTED_PURPLE_FLOWER.get(), Blocks.POTTED_CORNFLOWER);
+        like.put(ForestBlocks.POTTED_BLUE_FROND.get(), Blocks.POTTED_FERN);
+        like.put(ForestBlocks.GIANT_MUSHROOM_CAP.get(), Blocks.RED_MUSHROOM_BLOCK);
+        like.put(ForestBlocks.GIANT_MUSHROOM_STEM.get(), Blocks.MUSHROOM_STEM);
 
         // High in the air of the spawn chunk, each block alone, set without updates so that plants need no ground.
         BlockPos ours = new BlockPos(0, 300, 0);
@@ -125,6 +137,81 @@ class FreedomTest {
                 assertEquals(theirState.canHarvestBlock(this.level, theirs, this.player), ourState.canHarvestBlock(this.level, ours, this.player), "drops of " + with);
             }
         }
+    }
+
+    /** Only shears take a plant of the forest whole, the hanging curtain too: by hand or with any other tool it is lost. */
+    @Test
+    void plantsDropOnlyWithShears() {
+        BlockPos pos = new BlockPos(0, 300, 0);
+        this.level.getChunk(0, 0);
+        for (Block plant : List.<Block>of(
+            ForestBlocks.GLOW_BULB.get(), ForestBlocks.WHITE_TUFT.get(), ForestBlocks.PURPLE_FLOWER.get(), ForestBlocks.BLUE_FROND.get(),
+            ForestBlocks.BLUE_MUSHROOM.get(), ForestBlocks.GLOW_CURTAIN.get(), ForestBlocks.GLOW_LILY.get()
+        )) {
+            for (ItemStack tool : TOOLS) {
+                List<ItemStack> drops = Block.getDrops(plant.defaultBlockState(), this.level, pos, null, this.player, tool);
+                String with = plant.getDescriptionId() + " with " + tool + ": " + drops;
+                if (tool.is(Items.SHEARS)) {
+                    assertEquals(1, drops.size(), with);
+                    assertTrue(drops.get(0).is(plant.asItem()) && drops.get(0).getCount() == 1, with);
+                } else {
+                    assertTrue(drops.isEmpty(), with);
+                }
+            }
+        }
+    }
+
+    /** The plants go in the game's pot, keep their light there, and come back out; the broken pot gives back both. */
+    @Test
+    void plantsGrowInPotsAndKeepTheirLight() {
+        BlockPos pos = new BlockPos(0, 300, 0);
+        this.level.getChunk(0, 0);
+        this.player.setPos(0.5, 301.0, 2.5);
+        Map<Block, Block> pots = Map.of(
+            ForestBlocks.BLUE_MUSHROOM.get(), ForestBlocks.POTTED_BLUE_MUSHROOM.get(),
+            ForestBlocks.GLOW_BULB.get(), ForestBlocks.POTTED_GLOW_BULB.get(),
+            ForestBlocks.WHITE_TUFT.get(), ForestBlocks.POTTED_WHITE_TUFT.get(),
+            ForestBlocks.PURPLE_FLOWER.get(), ForestBlocks.POTTED_PURPLE_FLOWER.get(),
+            ForestBlocks.BLUE_FROND.get(), ForestBlocks.POTTED_BLUE_FROND.get()
+        );
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        for (Map.Entry<Block, Block> pair : pots.entrySet()) {
+            Block plant = pair.getKey();
+            String name = plant.getDescriptionId();
+            this.level.setBlockAndUpdate(pos, Blocks.FLOWER_POT.defaultBlockState());
+            this.player.getInventory().clearContent();
+            ItemStack stack = new ItemStack(plant);
+            this.player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            this.player.gameMode.useItemOn(this.player, this.level, stack, InteractionHand.MAIN_HAND, hit);
+            BlockState pot = this.level.getBlockState(pos);
+            assertTrue(pot.is(pair.getValue()), name + " in a pot: " + pot);
+            assertTrue(this.player.getMainHandItem().isEmpty(), name + " stays in the hand");
+            assertEquals(plant.defaultBlockState().getLightEmission(this.level, pos), pot.getLightEmission(this.level, pos), "light of the potted " + name);
+            List<ItemStack> drops = Block.getDrops(pot, this.level, pos, null, this.player, ItemStack.EMPTY);
+            assertTrue(drops.size() == 2 && drops.stream().anyMatch(item -> item.is(Items.FLOWER_POT)) && drops.stream().anyMatch(item -> item.is(plant.asItem())), name + " gives back " + drops);
+
+            this.player.gameMode.useItemOn(this.player, this.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+            assertTrue(this.level.getBlockState(pos).is(Blocks.FLOWER_POT), name + " does not come out of the pot");
+            assertTrue(this.player.getInventory().contains(new ItemStack(plant)), name + " is lost on the way out of the pot");
+        }
+    }
+
+    /** Each stage of the blue crystal is as low as the amethyst's: the player walks up onto it without a jump. */
+    @Test
+    void crystalsAreSteppedOverLikeAmethyst() {
+        Map<Block, Block> like = Map.of(
+            ForestBlocks.SMALL_CRYSTAL_BUD.get(), Blocks.SMALL_AMETHYST_BUD, ForestBlocks.MEDIUM_CRYSTAL_BUD.get(), Blocks.MEDIUM_AMETHYST_BUD,
+            ForestBlocks.LARGE_CRYSTAL_BUD.get(), Blocks.LARGE_AMETHYST_BUD, ForestBlocks.CRYSTAL_CLUSTER.get(), Blocks.AMETHYST_CLUSTER
+        );
+        like.forEach((ours, theirs) -> {
+            for (int i = 0; i < theirs.getStateDefinition().getPossibleStates().size(); i++) {
+                BlockState our = ours.getStateDefinition().getPossibleStates().get(i);
+                BlockState their = theirs.getStateDefinition().getPossibleStates().get(i);
+                assertEquals(their.getCollisionShape(this.level, BlockPos.ZERO).bounds(), our.getCollisionShape(this.level, BlockPos.ZERO).bounds(), our.toString());
+            }
+            double height = ours.defaultBlockState().getCollisionShape(this.level, BlockPos.ZERO).bounds().maxY;
+            assertTrue(height <= this.player.maxUpStep(), ours.getDescriptionId() + " is " + height + " high");
+        });
     }
 
     /**

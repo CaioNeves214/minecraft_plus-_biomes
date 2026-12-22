@@ -1,0 +1,32 @@
+id = "block/giant_mushroom_stem"
+perfil = "bloco"
+familia = "fungo"
+uso = "Pé dos cogumelos gigantes: cinza-lavanda, simples como o pé de cogumelo do jogo, de tons muito próximos, com duas faixas mais escuras de borda irregular que dão a volta no pé. Não brilha"
+luz = "topo-esquerda"
+ancoras = ["minecraft:block/mushroom_stem", "minecraft:block/birch_log", "minecraft:block/stripped_warped_stem"]
+
+[simbolos]
+1 = "pe.1"
+2 = "pe.2"
+3 = "pe.3"
+4 = "pe.4"
+
+[[quadro]]
+grade = """
+4434444344444344
+3443344434433443
+4332234433322343
+3221123322111232
+2211112211121122
+3212231122112213
+4323344233223344
+4444443444434444
+4434444443444434
+3344333444334434
+2333223333223333
+1222112222112221
+2112211121221112
+3223332223332232
+4334444334443443
+4444344444344444
+"""
